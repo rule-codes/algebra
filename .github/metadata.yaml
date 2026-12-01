@@ -1,0 +1,8 @@
+description: "Magma-to-field algebraic-structure witnesses bundling operations as closures, with law-verification harnesses, for Swift."
+topics:
+  - molecules
+  - algebra
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
