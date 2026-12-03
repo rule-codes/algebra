@@ -6,4 +6,3 @@ homepage: "https://rule.codes"
 readme:
   family: E
 layer: atoms
-embedded-target: Algebra # its other targets use swift-syntax or a macro, which Embedded Swift cannot build
