@@ -17,21 +17,49 @@ let package = Package(
         .library(name: "Type Algebra", targets: ["Type Algebra"]),
         .library(name: "Type Algebra Syntax", targets: ["Type Algebra Syntax"]),
         .library(name: "Algebra", targets: ["Algebra"]),
+        .library(name: "Algebra Cardinal", targets: ["Algebra Cardinal"]),
 
         .library(
             name: "Algebra Foundation Integration",
             targets: ["Algebra Foundation Integration"]
         ),
         .library(name: "Algebra Test Support", targets: ["Algebra Test Support"]),
+        .library(
+            name: "Algebra Modular",
+            targets: ["Algebra Modular"]
+        ),
     ],
     traits: [
+        .trait(name: "Cardinal", description: "Cardinal.monoid, the commutative monoid of counts under addition"),
         .trait(name: "Symmetry", description: "Absorbed swift-symmetry-algebra: Phase, Rotation and Shear as groups")
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/symmetry", branch: "main"),
+        .package(url: "https://github.com/rule-codes/addition", branch: "main"),
+        .package(url: "https://github.com/rule-codes/property", branch: "main"),
+        .package(url: "https://github.com/rule-codes/subtraction", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/carrier", branch: "main"),
     ],
     targets: [
+        .target(
+            name: "Algebra Cardinal",
+            dependencies: [
+                .target(name: "Algebra"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Cardinal"])),
+            ],
+            path: "Sources/Algebra Cardinal"
+        ),
+        .testTarget(
+            name: "Algebra Cardinal Tests",
+            dependencies: [
+                .target(name: "Algebra Cardinal")
+            ],
+            path: "Tests/Algebra Cardinal Tests"
+        ),
         .target(name: "Type Algebra", dependencies: []),
         .testTarget(name: "Type Algebra Tests", dependencies: [.target(name: "Type Algebra")]),
         .testTarget(
@@ -110,6 +138,26 @@ let package = Package(
                 .target(name: "Algebra Test Support"),
             ],
             path: "Tests/Algebra Tests"
+        ),
+        .target(
+            name: "Algebra Modular",
+            dependencies: [
+                .product(name: "Addition", package: "addition"),
+                .product(name: "Property", package: "property"),
+                .product(name: "Subtraction", package: "subtraction"),
+
+                .target(name: "Algebra"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Carrier", package: "carrier"),
+            ],
+        ),
+        .testTarget(
+            name: "Algebra Modular Tests",
+            dependencies: [
+                .target(name: "Algebra Modular")
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]

@@ -2,6 +2,8 @@
 
 Use this package when an algebraic structure over a type is a value you choose and pass around, not a protocol the type conforms to: `Int` under addition and `Int` under multiplication are two `Algebra.Monoid<Element>` values. Start from `Algebra.Magma<Element>`, `Algebra.Semigroup<Element>`, `Algebra.Monoid<Element>`, `Algebra.Group<Element>`, `Algebra.Semilattice<Element>`, `Algebra.Lattice<Element>`, `Algebra.Boolean<Element>`, `Algebra.Semiring<Element>`, `Algebra.Ring<Element>`, `Algebra.Field<Element>`, `Algebra.Module<Scalar, Vector>` or `Algebra.Vector.Space<Scalar, Element>`, and check a structure against sample elements with the checks under `Algebra.Law`. Attach `@Monoid_Macro.Monoid` to a struct to derive its product monoid. Use `Type.Expression` and `Type.Morphism` to reason about type shapes as values (isomorphisms, lenses, variance, recursion, derivatives), and `Type.Syntax.Expression` to read those shapes from SwiftSyntax and emit Swift source for them, as a macro does. With the `Symmetry` trait, `Phase`, `Rotation<2, Scalar>` and `Shear<2, Scalar>` from swift-symmetry gain a static `group` of type `Algebra.Group<Self>.Abelian`; `Phase` also has `next`, `previous` and `opposite`, `Rotation` has `concatenating(_:)` and `inverted`, and `Shear` has `composed(with:)` and `inverted`. This was swift-symmetry-algebra.
 
+Use this package for arithmetic on residues modulo n. When the modulus is only known at run time, start from `Algebra.Modular` with an `Algebra.Modular.Modulus`. Its operations take plain `Ordinal` values and return the reduced residue. When the modulus is fixed at compile time, start from `Algebra.Z<n>` (an alias for `Tagged<Algebra.Residue<n>, Ordinal>`). It gives residue values with operators and algebraic witnesses (`ring`, `semiring`, `field()`). Conform your own tag to `Algebra.Residual` to get the same API for a modulus that is not a generic value. With the `Cardinal` trait, `Algebra Cardinal` gives `Cardinal.monoid`, the commutative monoid of counts under addition.
+
 ## Laws
 
 - No initializer checks a law. `Algebra.Monoid<Element>.Commutative`, `Algebra.Group<Element>.Abelian`, `Algebra.Semilattice<Element>`, `Algebra.Ring<Element>.Commutative` and `Algebra.Semiring<Element>.Commutative` record the caller's claim of commutativity or idempotence. Nothing verifies it.
@@ -33,3 +35,13 @@ Use this package when an algebraic structure over a type is a value you choose a
 - `Rotation.group` multiplies the two matrices, with `Rotation.identity` as the identity. It inverts by transposing, which is the true inverse only when the matrix is orthogonal. Nothing renormalizes, so repeated composition drifts by floating-point rounding.
 - `Shear.group` adds the `x` factors and the `y` factors, and inverts by negating both. It is not the product of the shears' matrices.
 - The `Abelian` claim on the three symmetry groups is not checked here.
+
+### Modular arithmetic
+
+- `Algebra.Modular.add`, `Algebra.Modular.subtract` and `Algebra.Modular.reduce` accept any `Ordinal` and reduce the operands before combining them. The result always lies in `0..<m`, with no intermediate overflow for any modulus up to `UInt.max`.
+- `Algebra.Modular.successor` and `Algebra.Modular.predecessor` wrap: the successor of `m − 1` is `0`, and the predecessor of `0` is `m − 1`. Under modulus 1, every result is `0`.
+- An `Algebra.Z<n>` value always holds a representative in `0..<n`. Construction rejects any residue `≥ n`, and `+`, `-` and negation stay in that range.
+- `Algebra.Z<n>.one` is 1 reduced modulo n, so in `Algebra.Z<1>` it equals `zero`.
+- `*` multiplies the two representatives and then reduces. It fails with `arithmetic` when that raw product overflows `UInt`, even though the reduced result would fit.
+- `ring` (and `semiring`, which derives from it) exists only when `n ≥ 1` and `(n − 1)²` fits in `UInt`. Inside the ring, multiplication therefore never fails.
+- `field()` exists only when `n` is prime and `ring` exists. It tests primality by trial division on every call, and nothing is cached. The field's reciprocal of zero fails with `nonInvertible`. Every other element's reciprocal `r` satisfies `a · r = one`.
