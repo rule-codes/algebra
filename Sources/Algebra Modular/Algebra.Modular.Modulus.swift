@@ -1,29 +1,31 @@
-public import Algebra
-public import Cardinal
+#if Modular
+    public import Algebra
+    public import Cardinal
 
-extension Algebra.Modular {
+    extension Algebra.Modular {
 
-    public struct Modulus: Hashable, Comparable, Sendable {
+        public struct Modulus: Hashable, Comparable, Sendable {
 
-        public let cardinal: Cardinal
+            public let cardinal: Cardinal
 
-        @inlinable
-        public init(_ cardinal: Cardinal) throws(Self.Error) {
-            guard cardinal > Cardinal(0) else { throw .zero }
-            self.cardinal = cardinal
-        }
+            @inlinable
+            public init(_ cardinal: Cardinal) throws(Self.Error) {
+                guard cardinal > Cardinal(0) else { throw .zero }
+                self.cardinal = cardinal
+            }
 
-        @inlinable
-        public init(__unchecked cardinal: Cardinal) {
-            self.cardinal = cardinal
+            @inlinable
+            public init(__unchecked cardinal: Cardinal) {
+                self.cardinal = cardinal
+            }
         }
     }
-}
 
-extension Algebra.Modular.Modulus {
+    extension Algebra.Modular.Modulus {
 
-    @inlinable
-    public static func < (lhs: Self, rhs: Self) -> Bool {
-        lhs.cardinal < rhs.cardinal
+        @inlinable
+        public static func < (lhs: Self, rhs: Self) -> Bool {
+            lhs.cardinal < rhs.cardinal
+        }
     }
-}
+#endif

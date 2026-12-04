@@ -1,10 +1,12 @@
-public import Algebra
-public import struct Cardinal.Cardinal
+#if Modular
+    public import Algebra
+    public import struct Cardinal.Cardinal
 
-extension Algebra {
+    extension Algebra {
 
-    public protocol Residual {
+        public protocol Residual {
 
-        static var capacity: Cardinal { get }
+            static var capacity: Cardinal { get }
+        }
     }
-}
+#endif

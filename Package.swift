@@ -13,25 +13,30 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Monoid Macro", targets: ["Monoid Macro"]),
-        .library(name: "Type Algebra", targets: ["Type Algebra"]),
-        .library(name: "Type Algebra Syntax", targets: ["Type Algebra Syntax"]),
         .library(name: "Algebra", targets: ["Algebra"]),
         .library(name: "Algebra Cardinal", targets: ["Algebra Cardinal"]),
-
-        .library(
-            name: "Algebra Foundation Integration",
-            targets: ["Algebra Foundation Integration"]
-        ),
+        .library(name: "Algebra Modular", targets: ["Algebra Modular"]),
+        .library(name: "Algebra Monoid Macro", targets: ["Algebra Monoid Macro"]),
+        .library(name: "Algebra Shape", targets: ["Algebra Shape"]),
+        .library(name: "Algebra Shape Macro Support", targets: ["Algebra Shape Macro Support"]),
         .library(name: "Algebra Test Support", targets: ["Algebra Test Support"]),
-        .library(
-            name: "Algebra Modular",
-            targets: ["Algebra Modular"]
-        ),
     ],
     traits: [
         .trait(name: "Cardinal", description: "Cardinal.monoid, the commutative monoid of counts under addition"),
-        .trait(name: "Symmetry", description: "Absorbed swift-symmetry-algebra: Phase, Rotation and Shear as groups")
+        .trait(
+            name: "Modular",
+            description: "Algebra Modular: residues modulo n, Algebra.Modular and Algebra.Z<n>"
+        ),
+        .trait(
+            name: "Shape",
+            description: "Algebra Shape: type shapes as values, with Ordinal positions and Cardinal counts"
+        ),
+        .trait(
+            name: "Syntax",
+            description: "Algebra Shape Macro Support and the @Monoid macro, which take swift-syntax",
+            enabledTraits: ["Shape"]
+        ),
+        .trait(name: "Symmetry", description: "Absorbed swift-symmetry-algebra: Phase, Rotation and Shear as groups"),
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
@@ -46,6 +51,13 @@ let package = Package(
     ],
     targets: [
         .target(
+            name: "Algebra",
+            dependencies: [
+                .product(name: "Symmetry", package: "symmetry")
+            ],
+            path: "Sources/Algebra"
+        ),
+        .target(
             name: "Algebra Cardinal",
             dependencies: [
                 .target(name: "Algebra"),
@@ -53,76 +65,51 @@ let package = Package(
             ],
             path: "Sources/Algebra Cardinal"
         ),
-        .testTarget(
-            name: "Algebra Cardinal Tests",
+        .target(
+            name: "Algebra Modular",
             dependencies: [
-                .target(name: "Algebra Cardinal")
-            ],
-            path: "Tests/Algebra Cardinal Tests"
-        ),
-        .target(name: "Type Algebra", dependencies: []),
-        .testTarget(name: "Type Algebra Tests", dependencies: [.target(name: "Type Algebra")]),
-        .testTarget(
-            name: "Monoid Macro Tests",
-            dependencies: [
-                .target(name: "Monoid Macro"),
-                .target(name: "Algebra Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Type Algebra Syntax Tests",
-            dependencies: [
-                .target(name: "Type Algebra Syntax"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .target(name: "Algebra"),
+                .product(name: "Addition", package: "addition"),
+                .product(name: "Property", package: "property"),
+                .product(name: "Subtraction", package: "subtraction"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Carrier", package: "carrier"),
             ]
         ),
         .target(
-            name: "Monoid Macro",
+            name: "Algebra Shape",
             dependencies: [
-                .target(name: "Monoid Macro Plugin"),
                 .target(name: "Algebra"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
+            ]
+        ),
+        .target(
+            name: "Algebra Shape Macro Support",
+            dependencies: [
+                .target(name: "Algebra Shape"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+            ]
+        ),
+        .target(
+            name: "Algebra Monoid Macro",
+            dependencies: [
+                .target(name: "Algebra"),
+                .target(name: "Algebra Monoid Macro Plugin"),
             ]
         ),
         .macro(
-            name: "Monoid Macro Plugin",
+            name: "Algebra Monoid Macro Plugin",
             dependencies: [
-                .target(name: "Monoid Macro Core"),
+                .target(name: "Algebra Shape Macro Support"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
             ]
-        ),
-        .target(
-            name: "Monoid Macro Core",
-            dependencies: [
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .target(name: "Type Algebra Syntax"),
-            ]
-        ),
-        .target(
-            name: "Type Algebra Syntax",
-            dependencies: [
-                .target(name: "Type Algebra"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Algebra",
-            dependencies: [
-                .product(name: "Symmetry", package: "symmetry")
-            ],
-            path: "Sources/Algebra"
-        ),
-
-        .target(
-            name: "Algebra Foundation Integration",
-            dependencies: [
-                .target(name: "Algebra")
-            ],
-            path: "Sources/Algebra Foundation Integration"
         ),
         .target(
             name: "Algebra Test Support",
@@ -139,24 +126,38 @@ let package = Package(
             ],
             path: "Tests/Algebra Tests"
         ),
-        .target(
-            name: "Algebra Modular",
+        .testTarget(
+            name: "Algebra Cardinal Tests",
             dependencies: [
-                .product(name: "Addition", package: "addition"),
-                .product(name: "Property", package: "property"),
-                .product(name: "Subtraction", package: "subtraction"),
-
-                .target(name: "Algebra"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Carrier", package: "carrier"),
+                .target(name: "Algebra Cardinal")
             ],
+            path: "Tests/Algebra Cardinal Tests"
         ),
         .testTarget(
             name: "Algebra Modular Tests",
             dependencies: [
                 .target(name: "Algebra Modular")
+            ]
+        ),
+        .testTarget(
+            name: "Algebra Shape Tests",
+            dependencies: [
+                .target(name: "Algebra Shape")
+            ]
+        ),
+        .testTarget(
+            name: "Algebra Shape Macro Support Tests",
+            dependencies: [
+                .target(name: "Algebra Shape Macro Support"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+            ]
+        ),
+        .testTarget(
+            name: "Algebra Monoid Macro Tests",
+            dependencies: [
+                .target(name: "Algebra Monoid Macro"),
+                .target(name: "Algebra Test Support"),
             ]
         ),
     ],

@@ -1,0 +1,40 @@
+#if Syntax
+    public import SwiftSyntax
+    public import Algebra_Shape
+
+    extension Algebra.Shape.Syntax {
+        public struct Product {
+            public let declaration: StructDeclSyntax
+            public let properties: Algebra.Shape.Syntax.Properties
+            public let parameters: [String]
+            public let fields: [Algebra.Shape.Syntax.Expression]
+            public let access: String
+
+            public init(
+                _ declaration: StructDeclSyntax,
+                arity: Cardinal,
+                initializer: Algebra.Shape.Syntax.Initializer = .memberwise
+            ) throws(Algebra.Shape.Failure) {
+                self.declaration = declaration
+                properties = Algebra.Shape.Syntax.Properties(declaration, initializer: initializer)
+                if !properties.diagnostics.isEmpty {
+                    throw Algebra.Shape.Failure(properties.diagnostics.joined(separator: "; "))
+                }
+                guard let clause = declaration.genericParameterClause, Int(exactly: arity) == clause.parameters.count,
+                    clause.parameters.allSatisfy({ $0.inheritedType == nil }),
+                    declaration.genericWhereClause == nil
+                else {
+                    throw Algebra.Shape.Failure("requires \(Int(clamping: arity)) unconstrained type parameter(s)")
+                }
+                let names = clause.parameters.map(\.name.text)
+                parameters = names
+                fields = properties.fields.map {
+                    Algebra.Shape.Syntax.Expression($0.type, parameters: Set(names))
+                }
+                if let reason = fields.compactMap(\.diagnostic).first { throw Algebra.Shape.Failure(reason) }
+                access = Algebra.Shape.Syntax.Recursion.access(of: declaration)
+            }
+        }
+
+    }
+#endif

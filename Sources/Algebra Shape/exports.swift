@@ -1,0 +1,5 @@
+#if Shape
+    @_exported public import Algebra
+    @_exported public import Cardinal
+    @_exported public import Ordinal
+#endif
