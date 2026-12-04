@@ -49,7 +49,7 @@ let package = Package(
             name: "Algebra Cardinal",
             dependencies: [
                 .target(name: "Algebra"),
-                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Cardinal"])),
+                .product(name: "Cardinal", package: "cardinal"),
             ],
             path: "Sources/Algebra Cardinal"
         ),
