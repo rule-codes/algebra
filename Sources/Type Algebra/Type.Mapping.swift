@@ -17,6 +17,7 @@ extension Type {
         ) throws -> Self {
             switch type {
             case .zero, .unit, .atom: return .identity
+
             case .variable(let variable):
                 guard (direction == .forward ? forward : backward).contains(variable) else {
                     throw Failure(
@@ -24,22 +25,26 @@ extension Type {
                     )
                 }
                 return .transform(variable, direction)
+
             case .sum(let types):
                 return .sum(
                     try types.map {
                         try derive($0, forward: forward, backward: backward, direction: direction)
                     }
                 )
+
             case .product(let types):
                 return .product(
                     try types.map {
                         try derive($0, forward: forward, backward: backward, direction: direction)
                     }
                 )
+
             case .list(let type):
                 return .list(
                     try derive(type, forward: forward, backward: backward, direction: direction)
                 )
+
             case .exponential(let domain, let codomain):
                 return .exponential(
                     domain: try derive(
@@ -55,6 +60,7 @@ extension Type {
                         direction: direction
                     )
                 )
+
             case .effect, .opaque:
                 guard !type.variables.isEmpty else { return .identity }
                 throw Failure("mapping this constructor requires an explicit functor action")

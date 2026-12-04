@@ -112,8 +112,10 @@ extension Type.Syntax.Expression {
         case .array(let element): return .list(element.algebra)
         case .optional(let element): return .optional(element.algebra)
         case .tuple(let coordinates): return .product(coordinates.map { $0.type.algebra })
+
         case .arrow(let inputs, let output):
             return .exponential(domain: .product(inputs.map(\.algebra)), codomain: output.algebra)
+
         case .unsupported(let syntax, let names):
             return .opaque(
                 .init(syntax.trimmedDescription, scope: ["Swift"]),
@@ -133,10 +135,13 @@ extension Type.Syntax.Expression {
         case .unsupported(let syntax, _):
             return
                 "unsupported type constructor, effect, or ownership in `\(syntax.trimmedDescription)`; supply an explicit implementation"
+
         case .array(let element), .optional(let element): return element.diagnostic
         case .tuple(let fields): return fields.compactMap { $0.type.diagnostic }.first
+
         case .arrow(let inputs, let output):
             return (inputs + [output]).compactMap(\.diagnostic).first
+
         default: return nil
         }
     }
@@ -153,12 +158,14 @@ extension Type.Syntax.Expression {
         case .parameter(let name): parameters[name] ?? name
         case .array(let element): "[\(element.spelling(replacing: parameters))]"
         case .optional(let element): "(\(element.spelling(replacing: parameters)))?"
+
         case .tuple(let coordinates):
             "("
                 + coordinates.map { coordinate in
                     (coordinate.label.map { $0 == "_" ? "" : "\($0): " } ?? "")
                         + coordinate.type.spelling(replacing: parameters)
                 }.joined(separator: ", ") + ")"
+
         case .arrow(let inputs, let output):
             "(" + inputs.map { $0.spelling(replacing: parameters) }.joined(separator: ", ")
                 + ") -> " + output.spelling(replacing: parameters)

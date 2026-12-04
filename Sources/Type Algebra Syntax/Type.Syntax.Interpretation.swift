@@ -25,6 +25,7 @@ extension Type.Syntax {
             if let supplied = representations[expression] {
                 switch expression {
                 case .sum, .effect, .opaque: return supplied
+
                 default:
                     throw Type.Failure(
                         "structural representations are fixed by this interpreter; bind atoms or nominal sums instead"
@@ -35,25 +36,32 @@ extension Type.Syntax {
             switch expression {
             case .zero: result = "Swift.Never"
             case .unit: result = "Swift.Void"
+
             case .atom(let atom):
                 guard let value = atoms[atom] else {
                     throw Type.Failure("no Swift representation for atom `\(atom.name)`")
                 }
                 return value
+
             case .variable(let variable):
                 guard let value = variables[variable] else {
                     throw Type.Failure("no Swift representation for variable `\(variable.name)`")
                 }
                 return value
+
             case .product(let factors):
                 let elements = try factors.map { try type($0).trimmedDescription }
                 result =
                     elements.count == 1 ? elements[0] : "(" + elements.joined(separator: ", ") + ")"
+
             case .exponential(let domain, let codomain):
                 result = "(\(try type(domain))) -> \(try type(codomain))"
+
             case .list(let element): result = "[\(try type(element))]"
+
             case .sum:
                 throw Type.Failure("a Swift coproduct requires an explicit nominal representation")
+
             case .effect, .opaque:
                 throw Type.Failure("this constructor requires an explicit Swift representation")
             }
@@ -141,16 +149,21 @@ extension Type.Syntax {
             }
             switch map.term {
             case .identity: return "return \(value)"
+
             case .composition(let first, let second):
                 return "return \(try call(second, call(first, value, fresh: fresh), fresh: fresh))"
+
             case .projection(let index):
                 guard case .product(let factors) = map.domain else {
                     throw Type.Failure("invalid product representation")
                 }
                 return "return \(factors.count == 1 ? value : "\(value).\(index)")"
+
             case .pairing(let maps):
                 return "return \(tuple(try maps.map { try call($0, value, fresh: fresh) }))"
+
             case .injection(let index): return "return .branch\(index)(\(value))"
+
             case .elimination(let maps):
                 let branches = try maps.enumerated().map { index, branch in
                     let payload = fresh("payload").text
@@ -158,20 +171,25 @@ extension Type.Syntax {
                         "case .branch\(index)(let \(payload)): return \(try call(branch, payload, fresh: fresh))"
                 }
                 return "switch \(value) { \(branches.joined(separator: "\n")) }"
+
             case .terminal: return "return ()"
             case .initial: return "switch \(value) {}"
             case .evaluation: return "return \(value).0(\(value).1)"
+
             case .curry(let uncurried):
                 let argument = fresh("argument").text
                 return
                     "return { \(argument) in \(try call(uncurried, "(\(value), \(argument))", fresh: fresh)) }"
+
             case .uncurry(let curried):
                 return "return (\(try call(curried, "\(value).0", fresh: fresh)))(\(value).1)"
+
             case .generator(let atom):
                 guard let function = generators[atom] else {
                     throw Type.Failure("no Swift interpretation for generator `\(atom.name)`")
                 }
                 return "return (\(function))(\(value))"
+
             case .distribution:
                 guard case .sum(let alternatives) = map.codomain else {
                     throw Type.Failure("invalid distribution")
@@ -182,6 +200,7 @@ extension Type.Syntax {
                         "case .branch\(index)(let \(payload)): return .branch\(index)((\(value).0, \(payload)))"
                 }
                 return "switch \(value).1 { \(branches.joined(separator: "\n")) }"
+
             case .factorization:
                 guard case .sum(let alternatives) = map.domain else {
                     throw Type.Failure("invalid factorization")

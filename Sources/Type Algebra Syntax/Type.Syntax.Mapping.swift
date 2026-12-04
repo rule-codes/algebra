@@ -35,16 +35,19 @@ extension Type.Syntax {
         ) throws -> String {
             switch (plan, shape) {
             case (.identity, _): return value
+
             case (.transform(let variable, let direction), _):
                 guard let transform = (direction == .forward ? forward : backward)[variable.name]
                 else {
                     throw Type.Failure("missing Swift representation of a mapping")
                 }
                 return "\(transform)(\(value))"
+
             case (.list(let child), .array(let element)):
                 let variable = "element\(depth)"
                 return
                     "(\(value)).map { \(variable) in \(try emit(child, shape: element, value: variable, forward: forward, backward: backward, depth: depth + 1)) }"
+
             case (.sum(let children), .optional(let element)):
                 guard children.count == 2 else {
                     throw Type.Failure("optional mapping must have two alternatives")
@@ -52,6 +55,7 @@ extension Type.Syntax {
                 let variable = "element\(depth)"
                 return
                     "(\(value)).map { \(variable) in \(try emit(children[1], shape: element, value: variable, forward: forward, backward: backward, depth: depth + 1)) }"
+
             case (.product(let children), .tuple(let coordinates)):
                 guard children.count == coordinates.count else {
                     throw Type.Failure("tuple mapping arity mismatch")
@@ -69,6 +73,7 @@ extension Type.Syntax {
                         ))
                 }
                 return "(\(fields.joined(separator: ", ")))"
+
             case (.exponential(let domain, let codomain), .arrow(let inputs, let output)):
                 guard case .product(let children) = domain, children.count == inputs.count else {
                     throw Type.Failure("function mapping arity mismatch")
@@ -95,6 +100,7 @@ extension Type.Syntax {
                 )
                 return
                     "{ \(arguments.isEmpty ? "" : arguments.joined(separator: ", ") + " in ")\(result) }"
+
             default: throw Type.Failure("Swift representation does not match the derived mapping")
             }
         }

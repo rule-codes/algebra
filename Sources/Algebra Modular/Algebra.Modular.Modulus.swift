@@ -1,8 +1,6 @@
 public import Algebra
 public import Cardinal
 
-public import struct Cardinal.Cardinal
-
 extension Algebra.Modular {
 
     public struct Modulus: Hashable, Comparable, Sendable {

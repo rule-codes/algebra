@@ -4,7 +4,6 @@ public import Cardinal
 internal import Property
 internal import Subtraction
 
-public import struct Cardinal.Cardinal
 public import struct Ordinal.Ordinal
 public import struct Tagged.Tagged
 

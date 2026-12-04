@@ -125,13 +125,17 @@ extension Type {
             case (.unit, .unit): return true
             case (.atom(let a, _), .atom(let b)): return a == b
             case (.variable(let a, _), .variable(let b)): return a == b
+
             case (.product(let values), .product(let types)):
                 return values.count == types.count
                     && zip(values, types).allSatisfy { $0.inhabits($1) }
+
             case (.sum(let index, let value), .sum(let types)):
                 return types.indices.contains(index) && value.inhabits(types[index])
+
             case (.list(let values), .list(let type)):
                 return values.allSatisfy { $0.inhabits(type) }
+
             default: return false
             }
         }
@@ -146,27 +150,35 @@ extension Type.Morphism {
         switch term {
         case .identity: return value
         case .composition(let first, let second): return try second.apply(first.apply(value))
+
         case .projection(let index):
             guard case .product(let values) = value else { throw Type.Failure("expected product") }
             return values[index]
+
         case .pairing(let maps): return .product(try maps.map { try $0.apply(value) })
         case .injection(let index): return .sum(index, value)
+
         case .elimination(let maps):
             guard case .sum(let index, let payload) = value else {
                 throw Type.Failure("expected sum")
             }
             return try maps[index].apply(payload)
+
         case .terminal: return .unit
         case .initial: throw Type.Failure("the empty type has no values")
+
         case .distribution:
             guard case .product(let values) = value, case .sum(let index, let payload) = values[1]
             else { throw Type.Failure("expected distributive product") }
             return .sum(index, .product([values[0], payload]))
+
         case .factorization:
             guard case .sum(let index, let payload) = value, case .product(let values) = payload
             else { throw Type.Failure("expected distributive sum") }
             return .product([values[0], .sum(index, values[1])])
+
         case .generator: throw Type.Failure("a generator requires a supplied interpretation")
+
         case .evaluation, .curry, .uncurry:
             throw Type.Failure("function interpretation requires a model of exponentials")
         }

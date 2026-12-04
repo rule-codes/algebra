@@ -4,10 +4,6 @@ internal import Carrier
 public import Ordinal
 public import Tagged
 
-public import struct Cardinal.Cardinal
-public import struct Ordinal.Ordinal
-public import struct Tagged.Tagged
-
 extension Algebra {
 
     public typealias Z<let n: Int> = Tagged<Residue<n>, Ordinal>

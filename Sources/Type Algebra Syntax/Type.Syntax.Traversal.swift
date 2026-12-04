@@ -26,6 +26,7 @@ extension Type.Syntax {
                 switch (plan, shape) {
                 case (.identity, _): return try constant(shape, value)
                 case (.transform, _): return try transform(value)
+
                 case (.list(let child), .array(let element)):
                     let binding = "element\(depth)"
                     return try collection(
@@ -34,6 +35,7 @@ extension Type.Syntax {
                         binding,
                         emit(child, element, binding, depth + 1)
                     )
+
                 case (.sum(let children), .optional(let element)):
                     guard children.count == 2 else {
                         throw Type.Failure("invalid optional traversal")
@@ -45,6 +47,7 @@ extension Type.Syntax {
                         binding,
                         emit(children[1], element, binding, depth + 1)
                     )
+
                 case (.product(let children), .tuple(let coordinates)):
                     guard children.count == coordinates.count else {
                         throw Type.Failure("invalid product traversal")
@@ -61,6 +64,7 @@ extension Type.Syntax {
                         )
                     }
                     return try product(shape, parts, depth)
+
                 default: throw Type.Failure("Swift representation does not match traversal plan")
                 }
             }

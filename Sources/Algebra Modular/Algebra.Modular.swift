@@ -4,9 +4,6 @@ internal import Carrier
 public import Ordinal
 internal import Tagged
 
-public import struct Cardinal.Cardinal
-public import struct Ordinal.Ordinal
-
 extension Algebra {
 
     public enum Modular {}

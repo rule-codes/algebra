@@ -15,6 +15,7 @@ extension Type {
             case .variable(let variable): self = .variable(variable)
             case .sum(let values): self = .sum(try values.map(Self.init))
             case .product(let values): self = .product(try values.map(Self.init))
+
             default:
                 throw Failure(
                     "requires a finite polynomial; lists, functions, effects and opaque constructors need another construction"
@@ -37,8 +38,10 @@ extension Type {
             switch self {
             case .zero, .unit, .atom: return .zero
             case .variable(let found): return found == variable ? .unit : .zero
+
             case .sum(let values):
                 return .sum(values.map { $0.derivative(withRespectTo: variable) })
+
             case .product(let values):
                 return .sum(
                     values.indices.map { hole in
@@ -69,6 +72,7 @@ extension Type {
             case .unit: return 1
             case .atom(let atom): return try checked(atoms[atom])
             case .variable(let variable): return try checked(variables[variable])
+
             case .sum(let values), .product(let values):
                 let product: Bool
                 product = if case .product = self { true } else { false }

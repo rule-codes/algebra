@@ -12,6 +12,7 @@ extension Type.Syntax.Interpretation.Product {
     public var expression: String {
         switch self {
         case .value(let value): return value
+
         case .product(let fields):
             return fields.count == 1
                 ? fields[0].expression
@@ -23,6 +24,7 @@ extension Type.Syntax.Interpretation.Product {
         switch map.term {
         case .identity: return self
         case .composition(let first, let second): return try applying(first).applying(second)
+
         case .projection(let index):
             guard case .product(let fields) = self, case .product(let factors) = map.domain,
                 fields.count == factors.count, fields.indices.contains(index)
@@ -30,6 +32,7 @@ extension Type.Syntax.Interpretation.Product {
                 throw Type.Failure("product representation does not match projection")
             }
             return fields[index]
+
         case .pairing(let maps): return .product(try maps.map { try applying($0) })
         case .terminal: return .product([])
         default: throw Type.Failure("this interpretation requires a cartesian map")
