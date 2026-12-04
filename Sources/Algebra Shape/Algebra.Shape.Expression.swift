@@ -60,6 +60,8 @@
                 default: return false
                 }
             }
+            @available(*, deprecated, renamed: "hasExponential")
+            public var containsExponential: Bool { hasExponential }
 
             public func isStrictlyPositive(in variable: Variable) -> Bool {
                 switch self {

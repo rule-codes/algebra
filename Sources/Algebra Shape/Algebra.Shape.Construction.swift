@@ -45,6 +45,6 @@
             .sum(fields.map { .exponential(domain: $0.type, codomain: $0.type) })
         }
         public var indices: Algebra.Shape.Expression { .sum(fields.map { _ in .unit }) }
-        public func context(at label: String) throws(Algebra.Shape.Failure) -> Algebra.Shape.Selection { try excluding([label]) }
+        public func context(at label: String) throws(Algebra.Shape.Failure) -> Algebra.Shape.Record.Selection { try excluding([label]) }
     }
 #endif

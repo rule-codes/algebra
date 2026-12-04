@@ -42,7 +42,7 @@
             }
             public init(
                 _ algebra: Algebra.Shape.Record,
-                representation: (Algebra.Shape.Field) throws(Algebra.Shape.Failure) -> Field
+                representation: (Algebra.Shape.Record.Field) throws(Algebra.Shape.Failure) -> Field
             ) rethrows {
                 self.algebra = algebra
                 self.fields = try algebra.fields.map(representation)
@@ -61,6 +61,8 @@
                     : fields.count == 1
                         ? fields[0].type : "(" + fields.map(\.type).joined(separator: ", ") + ")"
             }
+            @available(*, deprecated, renamed: "spelling")
+            public var tupleType: String { spelling }
             public func unpacking(_ value: String) -> Interpretation.Product {
                 .product(fields.indices.map { .value(fields.count == 1 ? value : "\(value).\($0)") })
             }

@@ -1,10 +1,10 @@
 #if Shape
     extension Algebra.Shape {
         public struct Recursion: Equatable, Sendable {
-            public let kind: Fixpoint
+            public let kind: Kind
             public let variable: Variable
             public let body: Expression
-            public init(_ kind: Fixpoint, variable: Variable, body: Expression) throws(Failure) {
+            public init(_ kind: Kind, variable: Variable, body: Expression) throws(Failure) {
                 guard body.isStrictlyPositive(in: variable) else {
                     throw Failure(
                         "recursive carrier requires a strictly positive, known action in its bound variable"

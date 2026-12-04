@@ -17,10 +17,10 @@
                 let old = try Morphism.projection(domain, at: 0)
                 let replacement = try Morphism.projection(domain, at: 1)
                 let fields = try types.indices.map { field throws(Failure) in
-                    field == index ? replacement : try old.followed(by: .projection(types, at: field))
+                    field == index ? replacement : try old.followed(by: .projection(types, at: Ordinal(UInt(field))))
                 }
                 return Self(
-                    get: try .projection(types, at: index),
+                    get: try .projection(types, at: Ordinal(UInt(index))),
                     put: try .pairing(from: .product(domain), fields)
                 )
             }

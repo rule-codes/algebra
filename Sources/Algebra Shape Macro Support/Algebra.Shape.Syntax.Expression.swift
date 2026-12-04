@@ -148,6 +148,11 @@
 
     extension Algebra.Shape.Syntax.Expression {
         public var hasArrow: Bool { algebra.hasExponential }
+        @available(*, deprecated, renamed: "hasArrow")
+        public var containsArrow: Bool { hasArrow }
+
+        @available(*, deprecated, renamed: "Algebra.Shape.Polarity")
+        public typealias Polarity = Algebra.Shape.Polarity
     }
 
     extension Algebra.Shape.Syntax.Expression {

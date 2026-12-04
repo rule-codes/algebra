@@ -13,10 +13,10 @@
             public init(
                 _ declaration: StructDeclSyntax,
                 arity: Cardinal,
-                initializer: Algebra.Shape.Syntax.Initializer = .memberwise
+                memberwise initializer: Algebra.Shape.Syntax.Initializer = .required
             ) throws(Algebra.Shape.Failure) {
                 self.declaration = declaration
-                properties = Algebra.Shape.Syntax.Properties(declaration, initializer: initializer)
+                properties = Algebra.Shape.Syntax.Properties(declaration, memberwise: initializer)
                 if !properties.diagnostics.isEmpty {
                     throw Algebra.Shape.Failure(properties.diagnostics.joined(separator: "; "))
                 }
@@ -33,6 +33,22 @@
                 }
                 if let reason = fields.compactMap(\.diagnostic).first { throw Algebra.Shape.Failure(reason) }
                 access = Algebra.Shape.Syntax.Recursion.access(of: declaration)
+            }
+            @available(*, deprecated, message: "rewrite: .init($0, arity: try Cardinal($1), memberwise: $2 ? .required : .waived)")
+            @_disfavoredOverload
+            public init(_ declaration: StructDeclSyntax, arity: Int, reconstructing: Bool) throws(Algebra.Shape.Failure) {
+                guard let count = UInt(exactly: arity) else {
+                    throw Algebra.Shape.Failure("requires \(arity) unconstrained type parameter(s)")
+                }
+                try self.init(declaration, arity: Cardinal(count), memberwise: reconstructing ? .required : .waived)
+            }
+            @available(*, deprecated, message: "rewrite: .init($0, arity: try Cardinal($1))")
+            @_disfavoredOverload
+            public init(_ declaration: StructDeclSyntax, arity: Int) throws(Algebra.Shape.Failure) {
+                guard let count = UInt(exactly: arity) else {
+                    throw Algebra.Shape.Failure("requires \(arity) unconstrained type parameter(s)")
+                }
+                try self.init(declaration, arity: Cardinal(count))
             }
         }
 

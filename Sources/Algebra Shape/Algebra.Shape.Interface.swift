@@ -30,6 +30,10 @@
                     signature.operations.map { .init($0.name, $0.input) } + requests.fields
                 )
             }
+            @available(*, deprecated, renamed: "record(requesting:)")
+            public func requestRecord(children requests: Record) throws(Failure) -> Record {
+                try record(requesting: requests)
+            }
         }
     }
 #endif

@@ -24,6 +24,16 @@
                     depth: 0
                 )
             }
+            @available(*, deprecated, message: "rewrite: apply($0, to: $1, forward: $2, backward: $3)")
+            public static func apply(
+                _ type: Expression,
+                to value: String,
+                forward: [String: String],
+                backward: [String: String],
+                depth: Int
+            ) throws(Algebra.Shape.Failure) -> String {
+                try apply(type, to: value, forward: forward, backward: backward)
+            }
 
             private static func emit(
                 _ plan: Algebra.Shape.Mapping,

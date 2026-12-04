@@ -116,6 +116,10 @@
                 }
             }
         }
+        @available(*, deprecated, renamed: "validate(namespace:)")
+        public static func validateNamespace(_ declaration: some DeclGroupSyntax) throws(Algebra.Shape.Failure) {
+            try validate(namespace: declaration)
+        }
     }
 
     extension Algebra.Shape.Syntax.Recursion {

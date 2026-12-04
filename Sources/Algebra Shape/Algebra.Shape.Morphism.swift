@@ -41,14 +41,19 @@
                 }
                 return Self(domain, next.codomain, .composition(self, next))
             }
-            public static func projection(_ factors: [Expression], at index: Ordinal) throws(Failure) -> Self {
-                try projection(factors, at: Int(bitPattern: index))
-            }
-            internal static func projection(_ factors: [Expression], at index: Int) throws(Failure) -> Self {
-                guard factors.indices.contains(index) else {
+            public static func projection(_ factors: [Expression], at position: Ordinal) throws(Failure) -> Self {
+                guard let index = Int(exactly: position), factors.indices.contains(index) else {
                     throw Failure("projection index is outside the product")
                 }
                 return Self(.product(factors), factors[index], .projection(index))
+            }
+            @available(*, deprecated, message: "rewrite: projection($0, at: try Ordinal($1))")
+            @_disfavoredOverload
+            public static func projection(_ factors: [Expression], at index: Int) throws(Failure) -> Self {
+                guard let position = Ordinal(exactly: index) else {
+                    throw Failure("projection index is outside the product")
+                }
+                return try projection(factors, at: position)
             }
             public static func pairing(from domain: Expression, _ maps: [Self]) throws(Failure) -> Self {
                 guard maps.allSatisfy({ $0.domain == domain }) else {
@@ -56,14 +61,19 @@
                 }
                 return Self(domain, .product(maps.map { $0.codomain }), .pairing(maps))
             }
-            public static func injection(_ alternatives: [Expression], at index: Ordinal) throws(Failure) -> Self {
-                try injection(alternatives, at: Int(bitPattern: index))
-            }
-            internal static func injection(_ alternatives: [Expression], at index: Int) throws(Failure) -> Self {
-                guard alternatives.indices.contains(index) else {
+            public static func injection(_ alternatives: [Expression], at position: Ordinal) throws(Failure) -> Self {
+                guard let index = Int(exactly: position), alternatives.indices.contains(index) else {
                     throw Failure("injection index is outside the coproduct")
                 }
                 return Self(alternatives[index], .sum(alternatives), .injection(index))
+            }
+            @available(*, deprecated, message: "rewrite: injection($0, at: try Ordinal($1))")
+            @_disfavoredOverload
+            public static func injection(_ alternatives: [Expression], at index: Int) throws(Failure) -> Self {
+                guard let position = Ordinal(exactly: index) else {
+                    throw Failure("injection index is outside the coproduct")
+                }
+                return try injection(alternatives, at: position)
             }
             public static func elimination(to codomain: Expression, _ maps: [Self]) throws(Failure) -> Self {
                 guard maps.allSatisfy({ $0.codomain == codomain }) else {

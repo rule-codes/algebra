@@ -59,14 +59,14 @@
     func `invalid stored construction is diagnosed`(_ property: String) throws {
         let file = Parser.parse(source: "struct S { \(property) }")
         let declaration = try #require(file.statements.first?.item.as(StructDeclSyntax.self))
-        #expect(!Algebra.Shape.Syntax.Properties(declaration, initializer: .memberwise).diagnostics.isEmpty)
+        #expect(!Algebra.Shape.Syntax.Properties(declaration, memberwise: .required).diagnostics.isEmpty)
     }
 
     @Test(arguments: ["@Column(as: Text.self) var value: Int", "@Wrapped var value: Int", "@available(*, deprecated) let value: Int"])
     func `an attributed stored property is a field`(_ property: String) throws {
         let file = Parser.parse(source: "struct S { \(property) }")
         let declaration = try #require(file.statements.first?.item.as(StructDeclSyntax.self))
-        let properties = Algebra.Shape.Syntax.Properties(declaration, initializer: .memberwise)
+        let properties = Algebra.Shape.Syntax.Properties(declaration, memberwise: .required)
         #expect(properties.diagnostics.isEmpty)
         #expect(properties.fields.map(\.name) == ["value"])
     }

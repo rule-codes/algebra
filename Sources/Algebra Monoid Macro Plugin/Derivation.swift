@@ -12,7 +12,7 @@
                     "@Monoid derives product monoids on structs; sums need an explicit operation"
                 )
             }
-            let properties = Algebra.Shape.Syntax.Properties(structure, initializer: .memberwise)
+            let properties = Algebra.Shape.Syntax.Properties(structure, memberwise: .required)
             guard properties.diagnostics.isEmpty else {
                 throw Algebra.Shape.Failure(properties.diagnostics.joined(separator: "; "))
             }

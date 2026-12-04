@@ -16,8 +16,8 @@
             public let diagnostics: [String]
             public let hasCustomInitializer: Bool
 
-            public init(_ declaration: StructDeclSyntax, initializer: Initializer = .any) {
-                let requiresMemberwise = initializer == .memberwise
+            public init(_ declaration: StructDeclSyntax, memberwise initializer: Initializer = .waived) {
+                let requiresMemberwise = initializer == .required
                 self.declaration = declaration
                 var fields: [Field] = []
                 var reasons: [String] = []
@@ -80,6 +80,10 @@
                 self.fields = fields
                 diagnostics = reasons
             }
+            @available(*, deprecated, message: "rewrite: .init($0, memberwise: $1 ? .required : .waived)")
+            public init(_ declaration: StructDeclSyntax, requiresMemberwise: Bool) {
+                self.init(declaration, memberwise: requiresMemberwise ? .required : .waived)
+            }
         }
 
     }
@@ -87,5 +91,7 @@
     extension Algebra.Shape.Syntax.Properties.Field {
         public var isMutable: Bool { declaration.bindingSpecifier.tokenKind == .keyword(.var) }
         public var initial: ExprSyntax? { binding.initializer?.value }
+        @available(*, deprecated, renamed: "initial")
+        public var defaultValue: ExprSyntax? { initial }
     }
 #endif

@@ -59,7 +59,7 @@
             @Test func `composition and identity`() throws {
                 let factors: [Algebra.Shape.Expression] = [.atom(a), .atom(b)]
                 let p = try Algebra.Shape.Morphism.projection(factors, at: 0)
-                let i = try Algebra.Shape.Morphism.injection([.atom(a), .unit], at: 0)
+                let i = try Algebra.Shape.Morphism.injection([.atom(a), .unit], at: 0 as Ordinal)
                 let end = Algebra.Shape.Morphism.terminal(from: i.codomain)
                 let value = Algebra.Shape.Value.product([.atom(a, 2), .atom(b, 7)])
                 #expect(
@@ -74,7 +74,7 @@
                 #expect(throws: Algebra.Shape.Failure.self) {
                     try Algebra.Shape.Morphism.identity(.atom(a)).followed(by: .identity(.atom(b)))
                 }
-                #expect(throws: Algebra.Shape.Failure.self) { try Algebra.Shape.Morphism.projection([], at: 0) }
+                #expect(throws: Algebra.Shape.Failure.self) { try Algebra.Shape.Morphism.projection([], at: 0 as Ordinal) }
                 #expect(throws: Algebra.Shape.Failure.self) {
                     try Algebra.Shape.Morphism.pairing(from: .atom(a), [.identity(.atom(b))])
                 }
@@ -97,7 +97,7 @@
                 #expect(try record.selecting([]).projection.apply(value) == .product([]))
                 #expect(throws: Algebra.Shape.Failure.self) { try record.selecting(["a", "a"]) }
                 #expect(throws: Algebra.Shape.Failure.self) { try record.excluding(["missing"]) }
-                #expect(throws: Algebra.Shape.Failure.self) { try record.selections(limit: 3) }
+                #expect(throws: Algebra.Shape.Failure.self) { try record.selections(limit: 3 as Cardinal) }
             }
 
             @Test func `five coordinates have thirty two selections`() throws {
@@ -244,7 +244,7 @@
                 #expect(throws: Algebra.Shape.Failure.self) {
                     try Algebra.Shape.Recursion.free(layer: .variable(x), variable: x, returning: .variable(x))
                 }
-                let batch = try Algebra.Shape.Batch(
+                let batch = try Algebra.Shape.Program.Batch(
                     ["create", "delete", "create"],
                     in: signature,
                     returning: .atom(a)

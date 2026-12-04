@@ -14,16 +14,20 @@
             }
             public static func unit(_ value: Expression) throws(Failure) -> Self {
                 Self(
-                    forward: try .projection([.unit, value], at: 1),
+                    forward: try .projection([.unit, value], at: 1 as Ordinal),
                     backward: try .pairing(from: value, [.terminal(from: value), .identity(value)])
                 )
             }
+            @available(*, deprecated, renamed: "unit(_:)")
+            public static func productUnit(_ value: Expression) throws(Failure) -> Self { try unit(value) }
             public static func zero(_ value: Expression) throws(Failure) -> Self {
                 Self(
                     forward: try .elimination(to: value, [.initial(to: value), .identity(value)]),
-                    backward: try .injection([.zero, value], at: 1)
+                    backward: try .injection([.zero, value], at: 1 as Ordinal)
                 )
             }
+            @available(*, deprecated, renamed: "zero(_:)")
+            public static func sumZero(_ value: Expression) throws(Failure) -> Self { try zero(value) }
             public static func permutation(of record: Record, order: [String]) throws(Failure) -> Self {
                 guard order.count == record.fields.count else {
                     throw Failure("a permutation must include every coordinate")
