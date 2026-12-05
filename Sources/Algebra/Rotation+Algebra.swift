@@ -1,7 +1,7 @@
 #if Symmetry
     public import Symmetry
 
-    extension Rotation where N == 2, Scalar: BinaryFloatingPoint & Sendable {
+    extension Symmetry.Rotation where N == 2, Scalar: BinaryFloatingPoint & Sendable {
 
         @inlinable
         public static var group: Algebra.Group<Self>.Abelian {

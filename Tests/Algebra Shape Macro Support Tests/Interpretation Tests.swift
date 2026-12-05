@@ -24,7 +24,7 @@
                 return .identifier("_\(hint)\(counter)")
             }
             let record = try Algebra.Shape.Record([.init("left", value), .init("right", value)])
-            let projection = try Algebra.Shape.Morphism.projection([value, value], at: 1)
+            let projection = try Algebra.Shape.Morphism.projection([value, value], at: Ordinal(1))
             let curry = try projection.curried()
             let distribution = Algebra.Shape.Isomorphism.distribution(value, over: alternatives)
             let forward = try interpreter.expression(

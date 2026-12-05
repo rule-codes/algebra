@@ -1,7 +1,7 @@
 #if Symmetry
     public import Symmetry
 
-    extension Shear where N == 2, Scalar: Sendable {
+    extension Symmetry.Shear where N == 2, Scalar: Sendable {
 
         @inlinable
         public static var group: Algebra.Group<Self>.Abelian {
