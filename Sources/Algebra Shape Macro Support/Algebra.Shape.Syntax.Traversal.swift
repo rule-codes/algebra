@@ -53,7 +53,7 @@
                         guard children.count == coordinates.count else {
                             throw Algebra.Shape.Failure("invalid product traversal")
                         }
-                        let parts = try coordinates.enumerated().map { (index, coordinate) throws(Algebra.Shape.Failure) in
+                        let parts = try coordinates.enumerated().map { index, coordinate throws(Algebra.Shape.Failure) in
                             (
                                 coordinate.label,
                                 try emit(

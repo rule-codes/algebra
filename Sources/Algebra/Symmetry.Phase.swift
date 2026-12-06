@@ -10,15 +10,15 @@
                     identity: .zero,
                     combining: { lhs, rhs in
 
-                        guard let result = Symmetry.Phase(rawValue: (lhs.rawValue + rhs.rawValue) % 4) else {
-                            preconditionFailure("Phase rawValue mod 4 is always in 0...3")
+                        guard let result = Symmetry.Phase(degrees: lhs.degrees + rhs.degrees) else {
+                            preconditionFailure("a sum of quarter turns is a quarter turn")
                         }
                         return result
                     },
                     inverting: { phase in
 
-                        guard let result = Symmetry.Phase(rawValue: (4 - phase.rawValue) % 4) else {
-                            preconditionFailure("Phase rawValue mod 4 is always in 0...3")
+                        guard let result = Symmetry.Phase(degrees: -phase.degrees) else {
+                            preconditionFailure("a negated quarter turn is a quarter turn")
                         }
                         return result
                     }

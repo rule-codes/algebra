@@ -9,7 +9,7 @@
         struct `Modular arithmetic boundaries` {
             @Test
             func `modulus one maps everything to zero`() throws {
-                let one = try Algebra.Modular.Modulus(Cardinal(1))
+                let one = try Algebra.Modular.Modulus(Cardinal.one)
                 #expect(Algebra.Modular.add(Ordinal(UInt(0)), Ordinal(UInt(0)), modulus: one).rawValue == 0)
                 #expect(Algebra.Modular.reduce(Ordinal(UInt(41)), modulus: one).rawValue == 0)
                 #expect(Algebra.Modular.negate(Ordinal(UInt(0)), modulus: one).rawValue == 0)

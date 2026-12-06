@@ -61,9 +61,6 @@
                             reasons.append("does not support lazy stored property `\(name)`")
                             continue
                         }
-                        // An attribute stays the property's own: a peer macro (`@Column(as:)`) leaves the storage as declared,
-                        // and a property wrapper is initialized by the first `self.name = name`, as Swift's own memberwise
-                        // initializer does. A wrapper that cannot be initialized that way is the compiler's to diagnose.
                         if requiresMemberwise && variable.bindingSpecifier.tokenKind == .keyword(.let)
                             && binding.initializer != nil
                         {
@@ -80,10 +77,6 @@
                 self.fields = fields
                 diagnostics = reasons
             }
-            @available(*, deprecated, message: "rewrite: .init($0, memberwise: $1 ? .required : .waived)")
-            public init(_ declaration: StructDeclSyntax, requiresMemberwise: Bool) {
-                self.init(declaration, memberwise: requiresMemberwise ? .required : .waived)
-            }
         }
 
     }
@@ -91,7 +84,5 @@
     extension Algebra.Shape.Syntax.Properties.Field {
         public var isMutable: Bool { declaration.bindingSpecifier.tokenKind == .keyword(.var) }
         public var initial: ExprSyntax? { binding.initializer?.value }
-        @available(*, deprecated, renamed: "initial")
-        public var defaultValue: ExprSyntax? { initial }
     }
 #endif

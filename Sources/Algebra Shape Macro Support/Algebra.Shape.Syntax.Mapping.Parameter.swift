@@ -72,7 +72,7 @@
             let target = "\(name)<\(generics)>"
             let body: String
             if let structure {
-                let values = try structure.properties.fields.enumerated().map { (index, field) throws(Algebra.Shape.Failure) in
+                let values = try structure.properties.fields.enumerated().map { index, field throws(Algebra.Shape.Failure) in
                     field.name + ": "
                         + (try apply(
                             fields[index],
@@ -83,10 +83,10 @@
                 }
                 body = "\(target)(\(values.joined(separator: ", ")))"
             } else {
-                let branches = try cases.map { (item) throws(Algebra.Shape.Failure) in
+                let branches = try cases.map { item throws(Algebra.Shape.Failure) in
                     let payloads = Algebra.Shape.Syntax.Recursion.parameters(of: item)
                     if payloads.isEmpty { return "case .\(item.name.text): return .\(item.name.text)" }
-                    let values = try payloads.enumerated().map { (index, payload) throws(Algebra.Shape.Failure) in
+                    let values = try payloads.enumerated().map { index, payload throws(Algebra.Shape.Failure) in
                         (Algebra.Shape.Syntax.Recursion.label(of: payload).map { "\($0): " } ?? "")
                             + (try apply(
                                 Algebra.Shape.Syntax.Expression(payload.type, parameters: Set(parameters)),

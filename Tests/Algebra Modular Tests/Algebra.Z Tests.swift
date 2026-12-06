@@ -50,7 +50,7 @@
         @Test
         func `zero modulus is rejected`() {
             #expect(throws: Algebra.Modular.Modulus.Error.zero) {
-                try Algebra.Modular.Modulus(Cardinal(0))
+                try Algebra.Modular.Modulus(Cardinal.zero)
             }
         }
 

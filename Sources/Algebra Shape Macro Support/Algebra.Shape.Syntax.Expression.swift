@@ -127,7 +127,14 @@
             algebra.polarity(of: .init(parameter))
         }
         public var isTraversable: Bool { algebra.isTraversable }
-        public var isPolynomial: Bool { (try? Algebra.Shape.Polynomial(algebra)) != nil }
+        public var isPolynomial: Bool {
+            do {
+                _ = try Algebra.Shape.Polynomial(algebra)
+                return true
+            } catch {
+                return false
+            }
+        }
 
         public var diagnostic: String? {
             switch self {
@@ -148,11 +155,6 @@
 
     extension Algebra.Shape.Syntax.Expression {
         public var hasArrow: Bool { algebra.hasExponential }
-        @available(*, deprecated, renamed: "hasArrow")
-        public var containsArrow: Bool { hasArrow }
-
-        @available(*, deprecated, renamed: "Algebra.Shape.Polarity")
-        public typealias Polarity = Algebra.Shape.Polarity
     }
 
     extension Algebra.Shape.Syntax.Expression {

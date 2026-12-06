@@ -51,7 +51,7 @@
                     return value
 
                 case .product(let factors):
-                    let elements = try factors.map { (factor) throws(Algebra.Shape.Failure) in try type(factor).trimmedDescription }
+                    let elements = try factors.map { factor throws(Algebra.Shape.Failure) in try type(factor).trimmedDescription }
                     result =
                         elements.count == 1 ? elements[0] : "(" + elements.joined(separator: ", ") + ")"
 
@@ -79,7 +79,7 @@
                     throw Algebra.Shape.Failure("escaping policy names an unknown field")
                 }
                 let representation = try Record(
-                    record.fields.map { (field) throws(Algebra.Shape.Failure) in
+                    record.fields.map { field throws(Algebra.Shape.Failure) in
                         let syntax = try type(field.type)
                         let function =
                             syntax.is(FunctionTypeSyntax.self)
@@ -109,7 +109,7 @@
                 named name: TokenSyntax,
                 access: String = ""
             ) throws(Algebra.Shape.Failure) -> DeclSyntax {
-                let cases = try alternatives.enumerated().map { (alternative) throws(Algebra.Shape.Failure) in
+                let cases = try alternatives.enumerated().map { alternative throws(Algebra.Shape.Failure) in
                     "case branch\(alternative.offset)(\(try type(alternative.element)))"
                 }
                 return DeclSyntax(
@@ -161,12 +161,12 @@
                     return "return \(factors.count == 1 ? value : "\(value).\(index)")"
 
                 case .pairing(let maps):
-                    return "return \(tuple(try maps.map { (map) throws(Algebra.Shape.Failure) in try call(map, value, fresh: fresh) }))"
+                    return "return \(tuple(try maps.map { map throws(Algebra.Shape.Failure) in try call(map, value, fresh: fresh) }))"
 
                 case .injection(let index): return "return .branch\(index)(\(value))"
 
                 case .elimination(let maps):
-                    let branches = try maps.enumerated().map { (index, branch) throws(Algebra.Shape.Failure) in
+                    let branches = try maps.enumerated().map { index, branch throws(Algebra.Shape.Failure) in
                         let payload = fresh("payload").text
                         return
                             "case .branch\(index)(let \(payload)): return \(try call(branch, payload, fresh: fresh))"

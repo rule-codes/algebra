@@ -14,8 +14,8 @@
                 case .unit: self = .unit
                 case .atom(let atom): self = .atom(atom)
                 case .variable(let variable): self = .variable(variable)
-                case .sum(let values): self = .sum(try values.map { (value) throws(Failure) in try Self(value) })
-                case .product(let values): self = .product(try values.map { (value) throws(Failure) in try Self(value) })
+                case .sum(let values): self = .sum(try values.map { value throws(Failure) in try Self(value) })
+                case .product(let values): self = .product(try values.map { value throws(Failure) in try Self(value) })
 
                 default:
                     throw Failure(

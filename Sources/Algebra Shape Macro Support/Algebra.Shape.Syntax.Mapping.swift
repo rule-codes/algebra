@@ -24,16 +24,6 @@
                     depth: 0
                 )
             }
-            @available(*, deprecated, message: "rewrite: apply($0, to: $1, forward: $2, backward: $3)")
-            public static func apply(
-                _ type: Expression,
-                to value: String,
-                forward: [String: String],
-                backward: [String: String],
-                depth: Int
-            ) throws(Algebra.Shape.Failure) -> String {
-                try apply(type, to: value, forward: forward, backward: backward)
-            }
 
             private static func emit(
                 _ plan: Algebra.Shape.Mapping,
@@ -70,7 +60,7 @@
                     guard children.count == coordinates.count else {
                         throw Algebra.Shape.Failure("tuple mapping arity mismatch")
                     }
-                    let fields = try coordinates.enumerated().map { (index, coordinate) throws(Algebra.Shape.Failure) in
+                    let fields = try coordinates.enumerated().map { index, coordinate throws(Algebra.Shape.Failure) in
                         let label = coordinate.label.map { $0 == "_" ? "" : "\($0): " } ?? ""
                         return label
                             + (try emit(
@@ -89,7 +79,7 @@
                         throw Algebra.Shape.Failure("function mapping arity mismatch")
                     }
                     let arguments = inputs.indices.map { "argument\(depth)_\($0)" }
-                    let mapped = try inputs.enumerated().map { (index, input) throws(Algebra.Shape.Failure) in
+                    let mapped = try inputs.enumerated().map { index, input throws(Algebra.Shape.Failure) in
                         try emit(
                             children[index],
                             shape: input,

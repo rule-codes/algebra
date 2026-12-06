@@ -8,7 +8,7 @@
                 in signature: Algebra.Shape.Signature,
                 returning result: Algebra.Shape.Expression
             ) throws(Algebra.Shape.Failure) {
-                operations = try names.map { (name) throws(Algebra.Shape.Failure) in
+                operations = try names.map { name throws(Algebra.Shape.Failure) in
                     guard let operation = signature.operations.first(where: { $0.name == name })
                     else {
                         throw Algebra.Shape.Failure("unknown operation in applicative batch")

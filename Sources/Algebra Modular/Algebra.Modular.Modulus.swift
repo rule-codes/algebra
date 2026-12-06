@@ -10,7 +10,7 @@
 
             @inlinable
             public init(_ cardinal: Cardinal) throws(Self.Error) {
-                guard cardinal > Cardinal(0) else { throw .zero }
+                guard cardinal > Cardinal.zero else { throw .zero }
                 self.cardinal = cardinal
             }
 

@@ -34,22 +34,6 @@
                 if let reason = fields.compactMap(\.diagnostic).first { throw Algebra.Shape.Failure(reason) }
                 access = Algebra.Shape.Syntax.Recursion.access(of: declaration)
             }
-            @available(*, deprecated, message: "rewrite: .init($0, arity: try Cardinal($1), memberwise: $2 ? .required : .waived)")
-            @_disfavoredOverload
-            public init(_ declaration: StructDeclSyntax, arity: Int, reconstructing: Bool) throws(Algebra.Shape.Failure) {
-                guard let count = UInt(exactly: arity) else {
-                    throw Algebra.Shape.Failure("requires \(arity) unconstrained type parameter(s)")
-                }
-                try self.init(declaration, arity: Cardinal(count), memberwise: reconstructing ? .required : .waived)
-            }
-            @available(*, deprecated, message: "rewrite: .init($0, arity: try Cardinal($1))")
-            @_disfavoredOverload
-            public init(_ declaration: StructDeclSyntax, arity: Int) throws(Algebra.Shape.Failure) {
-                guard let count = UInt(exactly: arity) else {
-                    throw Algebra.Shape.Failure("requires \(arity) unconstrained type parameter(s)")
-                }
-                try self.init(declaration, arity: Cardinal(count))
-            }
         }
 
     }

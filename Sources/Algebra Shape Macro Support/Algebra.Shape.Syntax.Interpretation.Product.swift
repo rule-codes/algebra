@@ -34,7 +34,7 @@
                 }
                 return fields[index]
 
-            case .pairing(let maps): return .product(try maps.map { (map) throws(Algebra.Shape.Failure) in try applying(map) })
+            case .pairing(let maps): return .product(try maps.map { map throws(Algebra.Shape.Failure) in try applying(map) })
             case .terminal: return .product([])
             default: throw Algebra.Shape.Failure("this interpretation requires a cartesian map")
             }

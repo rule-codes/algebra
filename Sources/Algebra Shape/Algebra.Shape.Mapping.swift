@@ -27,14 +27,14 @@
 
                 case .sum(let types):
                     return .sum(
-                        try types.map { (type) throws(Failure) in
+                        try types.map { type throws(Failure) in
                             try derive(type, forward: forward, backward: backward, direction: direction)
                         }
                     )
 
                 case .product(let types):
                     return .product(
-                        try types.map { (type) throws(Failure) in
+                        try types.map { type throws(Failure) in
                             try derive(type, forward: forward, backward: backward, direction: direction)
                         }
                     )

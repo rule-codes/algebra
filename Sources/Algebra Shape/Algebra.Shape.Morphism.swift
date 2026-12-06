@@ -47,14 +47,6 @@
                 }
                 return Self(.product(factors), factors[index], .projection(index))
             }
-            @available(*, deprecated, message: "rewrite: projection($0, at: try Ordinal($1))")
-            @_disfavoredOverload
-            public static func projection(_ factors: [Expression], at index: Int) throws(Failure) -> Self {
-                guard let position = Ordinal(exactly: index) else {
-                    throw Failure("projection index is outside the product")
-                }
-                return try projection(factors, at: position)
-            }
             public static func pairing(from domain: Expression, _ maps: [Self]) throws(Failure) -> Self {
                 guard maps.allSatisfy({ $0.domain == domain }) else {
                     throw Failure("pairing requires a common domain")
@@ -66,14 +58,6 @@
                     throw Failure("injection index is outside the coproduct")
                 }
                 return Self(alternatives[index], .sum(alternatives), .injection(index))
-            }
-            @available(*, deprecated, message: "rewrite: injection($0, at: try Ordinal($1))")
-            @_disfavoredOverload
-            public static func injection(_ alternatives: [Expression], at index: Int) throws(Failure) -> Self {
-                guard let position = Ordinal(exactly: index) else {
-                    throw Failure("injection index is outside the coproduct")
-                }
-                return try injection(alternatives, at: position)
             }
             public static func elimination(to codomain: Expression, _ maps: [Self]) throws(Failure) -> Self {
                 guard maps.allSatisfy({ $0.codomain == codomain }) else {
@@ -126,7 +110,7 @@
                 guard case .product(let values) = value else { throw Algebra.Shape.Failure("expected product") }
                 return values[index]
 
-            case .pairing(let maps): return .product(try maps.map { (map) throws(Algebra.Shape.Failure) in try map.apply(value) })
+            case .pairing(let maps): return .product(try maps.map { map throws(Algebra.Shape.Failure) in try map.apply(value) })
             case .injection(let index): return .sum(index, value)
 
             case .elimination(let maps):

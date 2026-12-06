@@ -60,8 +60,6 @@
                 default: return false
                 }
             }
-            @available(*, deprecated, renamed: "hasExponential")
-            public var containsExponential: Bool { hasExponential }
 
             public func isStrictlyPositive(in variable: Variable) -> Bool {
                 switch self {
@@ -95,10 +93,10 @@
                 case .variable(let value): return substitutions[value] ?? self
 
                 case .sum(let values):
-                    return .sum(try values.map { (value) throws(Failure) in try value.substituting(substitutions) })
+                    return .sum(try values.map { value throws(Failure) in try value.substituting(substitutions) })
 
                 case .product(let values):
-                    return .product(try values.map { (value) throws(Failure) in try value.substituting(substitutions) })
+                    return .product(try values.map { value throws(Failure) in try value.substituting(substitutions) })
 
                 case .exponential(let domain, let codomain):
                     return .exponential(

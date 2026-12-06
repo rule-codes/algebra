@@ -1,17 +1,22 @@
 import Algebra
 import Testing
 
-@Suite struct `Bool Algebra Tests` {
-    @Suite struct Unit {
-        @Suite struct Monoid {}
-        @Suite struct Semiring {}
-        @Suite struct Semilattice {}
-        @Suite struct Lattice {}
+extension Bool {
+    @Suite struct Monoid {
+        @Suite struct Unit {}
     }
-
+    @Suite struct Semiring {
+        @Suite struct Unit {}
+    }
+    @Suite struct Semilattice {
+        @Suite struct Unit {}
+    }
+    @Suite struct Lattice {
+        @Suite struct Unit {}
+    }
 }
 
-extension `Bool Algebra Tests`.Unit.Monoid {
+extension Bool.Monoid.Unit {
     @Test
     func `conjunction monoid has identity true and combines with AND`() {
         let m = Algebra.Monoid<Bool>.conjunction
@@ -31,7 +36,7 @@ extension `Bool Algebra Tests`.Unit.Monoid {
     }
 }
 
-extension `Bool Algebra Tests`.Unit.Semiring {
+extension Bool.Semiring.Unit {
     @Test
     func `boolean semiring zero is false and one is true`() {
         let sr = Algebra.Semiring<Bool>.Commutative()
@@ -49,7 +54,7 @@ extension `Bool Algebra Tests`.Unit.Semiring {
     }
 }
 
-extension `Bool Algebra Tests`.Unit.Semilattice {
+extension Bool.Semilattice.Unit {
     @Test
     func `disjunction semilattice has identity false`() {
         let or = Algebra.Semilattice<Bool>.disjunction
@@ -82,7 +87,7 @@ extension `Bool Algebra Tests`.Unit.Semilattice {
     }
 }
 
-extension `Bool Algebra Tests`.Unit.Lattice {
+extension Bool.Lattice.Unit {
     @Test
     func `bool lattice: join is OR, meet is AND`() {
         let l = Algebra.Lattice<Bool>()
@@ -111,7 +116,7 @@ extension `Bool Algebra Tests`.Unit.Lattice {
     }
 }
 
-extension `Bool Algebra Tests`.Unit.Lattice {
+extension Bool.Lattice.Unit {
     @Test
     func `bool complement laws via native ! over the bool lattice`() {
         let l = Algebra.Lattice<Bool>()

@@ -20,13 +20,13 @@
                 guard Set(labels).count == labels.count else {
                     throw Failure("a field selection cannot repeat labels")
                 }
-                let indices = try labels.map { (label) throws(Failure) in
+                let indices = try labels.map { label throws(Failure) in
                     guard let index = fields.firstIndex(where: { $0.name == label }) else {
                         throw Failure("unknown coordinate `\(label)`")
                     }
                     return index
                 }
-                let maps = try indices.map { (index) throws(Failure) in
+                let maps = try indices.map { index throws(Failure) in
                     try Morphism.projection(fields.map { $0.type }, at: Ordinal(UInt(index)))
                 }
                 return Selection(
@@ -50,13 +50,7 @@
                     }
                     labels += labels.map { $0 + [field.name] }
                 }
-                return try labels.map { (labels) throws(Failure) in try selecting(labels) }
-            }
-            @available(*, deprecated, message: "rewrite: selections(limit: try Cardinal($0))")
-            @_disfavoredOverload
-            public func selections(limit: Int) throws(Failure) -> [Selection] {
-                guard limit > 0 else { throw Failure("selection limit must be positive") }
-                return try selections(limit: Cardinal(UInt(limit)))
+                return try labels.map { labels throws(Failure) in try selecting(labels) }
             }
         }
     }
