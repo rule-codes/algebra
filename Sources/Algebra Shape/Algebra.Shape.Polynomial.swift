@@ -23,110 +23,106 @@
                     )
                 }
             }
+        }
+    }
 
-            public var expression: Expression {
-                switch self {
-                case .zero: return .zero
-                case .unit: return .unit
-                case .atom(let value): return .atom(value)
-                case .variable(let value): return .variable(value)
-                case .sum(let values): return .sum(values.map { $0.expression })
-                case .product(let values): return .product(values.map { $0.expression })
-                }
+    extension Algebra.Shape.Polynomial {
+        public var expression: Algebra.Shape.Expression {
+            switch self {
+            case .zero: return .zero
+            case .unit: return .unit
+            case .atom(let value): return .atom(value)
+            case .variable(let value): return .variable(value)
+            case .sum(let values): return .sum(values.map { $0.expression })
+            case .product(let values): return .product(values.map { $0.expression })
             }
+        }
 
-            public func derivative(withRespectTo variable: Variable) -> Self {
-                switch self {
-                case .zero, .unit, .atom: return .zero
-                case .variable(let found): return found == variable ? .unit : .zero
+        public func derivative(withRespectTo variable: Algebra.Shape.Variable) -> Self {
+            switch self {
+            case .zero, .unit, .atom: return .zero
+            case .variable(let found): return found == variable ? .unit : .zero
 
-                case .sum(let values):
-                    return .sum(values.map { $0.derivative(withRespectTo: variable) })
+            case .sum(let values):
+                return .sum(values.map { $0.derivative(withRespectTo: variable) })
 
-                case .product(let values):
-                    return .sum(
-                        values.indices.map { hole in
-                            .product(
-                                values.enumerated().map { index, value in
-                                    index == hole ? value.derivative(withRespectTo: variable) : value
-                                }
-                            )
-                        }
-                    )
-                }
-            }
-
-            public func cardinality(
-                atoms: [Atom: Cardinal] = [:],
-                variables: [Variable: Cardinal] = [:]
-            ) throws(Failure) -> Cardinal {
-                func checked(_ value: Cardinal?) throws(Failure) -> Cardinal {
-                    guard let value else {
-                        throw Failure(
-                            "cardinality requires an interpretation for every sort"
+            case .product(let values):
+                return .sum(
+                    values.indices.map { hole in
+                        .product(
+                            values.enumerated().map { index, value in
+                                index == hole ? value.derivative(withRespectTo: variable) : value
+                            }
                         )
                     }
-                    return value
-                }
-                switch self {
-                case .zero: return .zero
-                case .unit: return .one
-                case .atom(let atom): return try checked(atoms[atom])
-                case .variable(let variable): return try checked(variables[variable])
-
-                case .sum(let values), .product(let values):
-                    let product: Bool
-                    product = if case .product = self { true } else { false }
-                    var total = product ? 1 : 0
-                    for value in values {
-                        guard let next = Int(exactly: try value.cardinality(atoms: atoms, variables: variables)) else {
-                            throw Failure("finite cardinality exceeds Int")
-                        }
-                        let result =
-                            product
-                            ? total.multipliedReportingOverflow(by: next)
-                            : total.addingReportingOverflow(next)
-                        guard !result.overflow else { throw Failure("finite cardinality exceeds Int") }
-                        total = result.partialValue
-                    }
-                    return Cardinal(UInt(total))
-                }
+                )
             }
+        }
 
-            public struct Context: Hashable, Sendable {
-                public let alternative: Int
-                public let position: Int
-                public let remainder: [Polynomial]
-            }
-
-            public func contexts(for variable: Variable) throws(Failure) -> [Context] {
-                guard case .sum(let alternatives) = self else {
-                    throw Failure("direct contexts require a sum of products")
+        public func cardinality(
+            atoms: [Algebra.Shape.Atom: Cardinal] = [:],
+            variables: [Algebra.Shape.Variable: Cardinal] = [:]
+        ) throws(Algebra.Shape.Failure) -> Cardinal {
+            func checked(_ value: Cardinal?) throws(Algebra.Shape.Failure) -> Cardinal {
+                guard let value else {
+                    throw Algebra.Shape.Failure(
+                        "cardinality requires an interpretation for every sort"
+                    )
                 }
-                var contexts: [Context] = []
-                for (alternative, term) in alternatives.enumerated() {
-                    guard case .product(let fields) = term else {
-                        throw Failure("each constructor must be a product")
+                return value
+            }
+            switch self {
+            case .zero: return .zero
+            case .unit: return .one
+            case .atom(let atom): return try checked(atoms[atom])
+            case .variable(let variable): return try checked(variables[variable])
+
+            case .sum(let values), .product(let values):
+                let product: Bool
+                product = if case .product = self { true } else { false }
+                var total = product ? 1 : 0
+                for value in values {
+                    guard let next = Int(exactly: try value.cardinality(atoms: atoms, variables: variables)) else {
+                        throw Algebra.Shape.Failure("finite cardinality exceeds Int")
                     }
-                    for (position, field) in fields.enumerated() {
-                        if field == .variable(variable) {
-                            contexts.append(
-                                Context(
-                                    alternative: alternative,
-                                    position: position,
-                                    remainder: fields.enumerated().filter { $0.offset != position }
-                                        .map { $0.element }
-                                )
+                    let result =
+                        product
+                        ? total.multipliedReportingOverflow(by: next)
+                        : total.addingReportingOverflow(next)
+                    guard !result.overflow else { throw Algebra.Shape.Failure("finite cardinality exceeds Int") }
+                    total = result.partialValue
+                }
+                return Cardinal(UInt(total))
+            }
+        }
+
+        public func contexts(for variable: Algebra.Shape.Variable) throws(Algebra.Shape.Failure) -> [Context] {
+            guard case .sum(let alternatives) = self else {
+                throw Algebra.Shape.Failure("direct contexts require a sum of products")
+            }
+            var contexts: [Context] = []
+            for (alternative, term) in alternatives.enumerated() {
+                guard case .product(let fields) = term else {
+                    throw Algebra.Shape.Failure("each constructor must be a product")
+                }
+                for (position, field) in fields.enumerated() {
+                    if field == .variable(variable) {
+                        contexts.append(
+                            Context(
+                                alternative: alternative,
+                                position: position,
+                                remainder: fields.enumerated().filter { $0.offset != position }
+                                    .map { $0.element }
                             )
-                            continue
-                        }
-                        guard !field.expression.variables.contains(variable) else {
-                            throw Failure("direct contexts do not support nested recursive positions")
-                        }
+                        )
+                        continue
+                    }
+                    guard !field.expression.variables.contains(variable) else {
+                        throw Algebra.Shape.Failure("direct contexts do not support nested recursive positions")
                     }
                 }
-                return contexts
             }
+            return contexts
         }
     }
 #endif

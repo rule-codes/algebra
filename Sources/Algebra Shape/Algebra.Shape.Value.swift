@@ -7,25 +7,27 @@
             case product([Value])
             case sum(Int, Value)
             case list([Value])
+        }
+    }
 
-            public func inhabits(_ expression: Expression) -> Bool {
-                switch (self, expression) {
-                case (.unit, .unit): return true
-                case (.atom(let a, _), .atom(let b)): return a == b
-                case (.variable(let a, _), .variable(let b)): return a == b
+    extension Algebra.Shape.Value {
+        public func inhabits(_ expression: Algebra.Shape.Expression) -> Bool {
+            switch (self, expression) {
+            case (.unit, .unit): return true
+            case (.atom(let a, _), .atom(let b)): return a == b
+            case (.variable(let a, _), .variable(let b)): return a == b
 
-                case (.product(let values), .product(let types)):
-                    return values.count == types.count
-                        && zip(values, types).allSatisfy { $0.inhabits($1) }
+            case (.product(let values), .product(let types)):
+                return values.count == types.count
+                    && zip(values, types).allSatisfy { $0.inhabits($1) }
 
-                case (.sum(let index, let value), .sum(let types)):
-                    return types.indices.contains(index) && value.inhabits(types[index])
+            case (.sum(let index, let value), .sum(let types)):
+                return types.indices.contains(index) && value.inhabits(types[index])
 
-                case (.list(let values), .list(let type)):
-                    return values.allSatisfy { $0.inhabits(type) }
+            case (.list(let values), .list(let type)):
+                return values.allSatisfy { $0.inhabits(type) }
 
-                default: return false
-                }
+            default: return false
             }
         }
     }

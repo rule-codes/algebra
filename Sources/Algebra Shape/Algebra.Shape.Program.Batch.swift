@@ -17,11 +17,14 @@
                 }
                 self.result = result
             }
-            public var inputs: Algebra.Shape.Expression { .product(operations.map { $0.input }) }
-            public var outputs: Algebra.Shape.Expression { .product(operations.map { $0.output }) }
-            public var expression: Algebra.Shape.Expression {
-                .product([inputs, .exponential(domain: outputs, codomain: result)])
-            }
+        }
+    }
+
+    extension Algebra.Shape.Program.Batch {
+        public var inputs: Algebra.Shape.Expression { .product(operations.map { $0.input }) }
+        public var outputs: Algebra.Shape.Expression { .product(operations.map { $0.output }) }
+        public var expression: Algebra.Shape.Expression {
+            .product([inputs, .exponential(domain: outputs, codomain: result)])
         }
     }
 #endif

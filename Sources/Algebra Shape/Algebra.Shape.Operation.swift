@@ -11,12 +11,15 @@
                 self.output = output
                 self.effect = effect
             }
-            public var implementation: Expression {
-                .exponential(domain: input, codomain: effect.map { .effect($0, output) } ?? output)
-            }
-            public func continuation(_ result: Expression) -> Expression {
-                .product([input, .exponential(domain: output, codomain: result)])
-            }
+        }
+    }
+
+    extension Algebra.Shape.Operation {
+        public var implementation: Algebra.Shape.Expression {
+            .exponential(domain: input, codomain: effect.map { .effect($0, output) } ?? output)
+        }
+        public func continuation(_ result: Algebra.Shape.Expression) -> Algebra.Shape.Expression {
+            .product([input, .exponential(domain: output, codomain: result)])
         }
     }
 #endif

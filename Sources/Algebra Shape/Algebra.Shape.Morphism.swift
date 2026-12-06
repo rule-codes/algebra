@@ -10,90 +10,92 @@
                 self.codomain = codomain
                 self.term = term
             }
+        }
+    }
 
-            public static func identity(_ type: Expression) -> Self { Self(type, type, .identity) }
-            public static func generator(_ name: Atom, domain: Expression, codomain: Expression) -> Self {
-                Self(domain, codomain, .generator(name))
+    extension Algebra.Shape.Morphism {
+        public static func identity(_ type: Algebra.Shape.Expression) -> Self { Self(type, type, .identity) }
+        public static func generator(_ name: Algebra.Shape.Atom, domain: Algebra.Shape.Expression, codomain: Algebra.Shape.Expression) -> Self {
+            Self(domain, codomain, .generator(name))
+        }
+        public static func distribution(
+            _ factor: Algebra.Shape.Expression,
+            over alternatives: [Algebra.Shape.Expression]
+        ) -> Self {
+            Self(
+                .product([factor, .sum(alternatives)]),
+                .sum(alternatives.map { .product([factor, $0]) }),
+                .distribution
+            )
+        }
+        public static func factorization(
+            _ factor: Algebra.Shape.Expression,
+            from alternatives: [Algebra.Shape.Expression]
+        ) -> Self {
+            Self(
+                .sum(alternatives.map { .product([factor, $0]) }),
+                .product([factor, .sum(alternatives)]),
+                .factorization
+            )
+        }
+        public func followed(by next: Self) throws(Algebra.Shape.Failure) -> Self {
+            guard codomain == next.domain else {
+                throw Algebra.Shape.Failure("composition requires matching intermediate types")
             }
-            public static func distribution(
-                _ factor: Expression,
-                over alternatives: [Expression]
-            ) -> Self {
-                Self(
-                    .product([factor, .sum(alternatives)]),
-                    .sum(alternatives.map { .product([factor, $0]) }),
-                    .distribution
-                )
+            return Self(domain, next.codomain, .composition(self, next))
+        }
+        public static func projection(_ factors: [Algebra.Shape.Expression], at position: Ordinal) throws(Algebra.Shape.Failure) -> Self {
+            guard let index = Int(exactly: position), factors.indices.contains(index) else {
+                throw Algebra.Shape.Failure("projection index is outside the product")
             }
-            public static func factorization(
-                _ factor: Expression,
-                from alternatives: [Expression]
-            ) -> Self {
-                Self(
-                    .sum(alternatives.map { .product([factor, $0]) }),
-                    .product([factor, .sum(alternatives)]),
-                    .factorization
-                )
+            return Self(.product(factors), factors[index], .projection(index))
+        }
+        public static func pairing(from domain: Algebra.Shape.Expression, _ maps: [Self]) throws(Algebra.Shape.Failure) -> Self {
+            guard maps.allSatisfy({ $0.domain == domain }) else {
+                throw Algebra.Shape.Failure("pairing requires a common domain")
             }
-            public func followed(by next: Self) throws(Failure) -> Self {
-                guard codomain == next.domain else {
-                    throw Failure("composition requires matching intermediate types")
-                }
-                return Self(domain, next.codomain, .composition(self, next))
+            return Self(domain, .product(maps.map { $0.codomain }), .pairing(maps))
+        }
+        public static func injection(_ alternatives: [Algebra.Shape.Expression], at position: Ordinal) throws(Algebra.Shape.Failure) -> Self {
+            guard let index = Int(exactly: position), alternatives.indices.contains(index) else {
+                throw Algebra.Shape.Failure("injection index is outside the coproduct")
             }
-            public static func projection(_ factors: [Expression], at position: Ordinal) throws(Failure) -> Self {
-                guard let index = Int(exactly: position), factors.indices.contains(index) else {
-                    throw Failure("projection index is outside the product")
-                }
-                return Self(.product(factors), factors[index], .projection(index))
+            return Self(alternatives[index], .sum(alternatives), .injection(index))
+        }
+        public static func elimination(to codomain: Algebra.Shape.Expression, _ maps: [Self]) throws(Algebra.Shape.Failure) -> Self {
+            guard maps.allSatisfy({ $0.codomain == codomain }) else {
+                throw Algebra.Shape.Failure("elimination requires a common codomain")
             }
-            public static func pairing(from domain: Expression, _ maps: [Self]) throws(Failure) -> Self {
-                guard maps.allSatisfy({ $0.domain == domain }) else {
-                    throw Failure("pairing requires a common domain")
-                }
-                return Self(domain, .product(maps.map { $0.codomain }), .pairing(maps))
+            return Self(.sum(maps.map { $0.domain }), codomain, .elimination(maps))
+        }
+        public static func terminal(from domain: Algebra.Shape.Expression) -> Self {
+            Self(domain, .unit, .terminal)
+        }
+        public static func initial(to codomain: Algebra.Shape.Expression) -> Self {
+            Self(.zero, codomain, .initial)
+        }
+        public static func evaluation(domain: Algebra.Shape.Expression, codomain: Algebra.Shape.Expression) -> Self {
+            Self(
+                .product([.exponential(domain: domain, codomain: codomain), domain]),
+                codomain,
+                .evaluation
+            )
+        }
+        public func curried() throws(Algebra.Shape.Failure) -> Self {
+            guard case .product(let factors) = domain, factors.count == 2 else {
+                throw Algebra.Shape.Failure("currying requires a binary product domain")
             }
-            public static func injection(_ alternatives: [Expression], at position: Ordinal) throws(Failure) -> Self {
-                guard let index = Int(exactly: position), alternatives.indices.contains(index) else {
-                    throw Failure("injection index is outside the coproduct")
-                }
-                return Self(alternatives[index], .sum(alternatives), .injection(index))
+            return Self(
+                factors[0],
+                .exponential(domain: factors[1], codomain: codomain),
+                .curry(self)
+            )
+        }
+        public func uncurried() throws(Algebra.Shape.Failure) -> Self {
+            guard case .exponential(let input, let output) = codomain else {
+                throw Algebra.Shape.Failure("uncurrying requires an exponential codomain")
             }
-            public static func elimination(to codomain: Expression, _ maps: [Self]) throws(Failure) -> Self {
-                guard maps.allSatisfy({ $0.codomain == codomain }) else {
-                    throw Failure("elimination requires a common codomain")
-                }
-                return Self(.sum(maps.map { $0.domain }), codomain, .elimination(maps))
-            }
-            public static func terminal(from domain: Expression) -> Self {
-                Self(domain, .unit, .terminal)
-            }
-            public static func initial(to codomain: Expression) -> Self {
-                Self(.zero, codomain, .initial)
-            }
-            public static func evaluation(domain: Expression, codomain: Expression) -> Self {
-                Self(
-                    .product([.exponential(domain: domain, codomain: codomain), domain]),
-                    codomain,
-                    .evaluation
-                )
-            }
-            public func curried() throws(Failure) -> Self {
-                guard case .product(let factors) = domain, factors.count == 2 else {
-                    throw Failure("currying requires a binary product domain")
-                }
-                return Self(
-                    factors[0],
-                    .exponential(domain: factors[1], codomain: codomain),
-                    .curry(self)
-                )
-            }
-            public func uncurried() throws(Failure) -> Self {
-                guard case .exponential(let input, let output) = codomain else {
-                    throw Failure("uncurrying requires an exponential codomain")
-                }
-                return Self(.product([domain, input]), output, .uncurry(self))
-            }
+            return Self(.product([domain, input]), output, .uncurry(self))
         }
     }
 

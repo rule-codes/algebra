@@ -12,24 +12,27 @@
                 self.signature = signature
                 self.children = children
             }
-            public var implementation: Record {
-                get throws(Failure) {
-                    try Record(
-                        signature.operations.map { .init($0.name, $0.implementation) } + children.fields
-                    )
-                }
-            }
-            public func requests(children requests: Record) throws(Failure) -> Expression {
-                try record(requesting: requests).alternatives
-            }
-            public func record(requesting requests: Record) throws(Failure) -> Record {
-                guard requests.fields.map({ $0.name }) == children.fields.map({ $0.name }) else {
-                    throw Failure("child requests must match the child coordinates in order")
-                }
-                return try Record(
-                    signature.operations.map { .init($0.name, $0.input) } + requests.fields
+        }
+    }
+
+    extension Algebra.Shape.Interface {
+        public var implementation: Algebra.Shape.Record {
+            get throws(Algebra.Shape.Failure) {
+                try Algebra.Shape.Record(
+                    signature.operations.map { .init($0.name, $0.implementation) } + children.fields
                 )
             }
+        }
+        public func requests(children requests: Algebra.Shape.Record) throws(Algebra.Shape.Failure) -> Algebra.Shape.Expression {
+            try record(requesting: requests).alternatives
+        }
+        public func record(requesting requests: Algebra.Shape.Record) throws(Algebra.Shape.Failure) -> Algebra.Shape.Record {
+            guard requests.fields.map({ $0.name }) == children.fields.map({ $0.name }) else {
+                throw Algebra.Shape.Failure("child requests must match the child coordinates in order")
+            }
+            return try Algebra.Shape.Record(
+                signature.operations.map { .init($0.name, $0.input) } + requests.fields
+            )
         }
     }
 #endif

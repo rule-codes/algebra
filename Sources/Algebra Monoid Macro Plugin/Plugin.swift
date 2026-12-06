@@ -6,7 +6,9 @@
         let providingMacros: [any Macro.Type] = [Derive.self]
     }
 #else
-    @main enum Plugin {
+    @main enum Plugin {}
+
+    extension Plugin {
         static func main() {}
     }
 #endif

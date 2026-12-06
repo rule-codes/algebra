@@ -14,26 +14,29 @@
                 self.variable = variable
                 self.body = body
             }
-            public static func free(
-                layer: Expression,
-                variable: Variable,
-                returning result: Expression
-            ) throws(Failure) -> Self {
-                guard !result.variables.contains(variable) else {
-                    throw Failure("free carrier would capture the result variable")
-                }
-                return try Self(.least, variable: variable, body: .sum([result, layer]))
+        }
+    }
+
+    extension Algebra.Shape.Recursion {
+        public static func free(
+            layer: Algebra.Shape.Expression,
+            variable: Algebra.Shape.Variable,
+            returning result: Algebra.Shape.Expression
+        ) throws(Algebra.Shape.Failure) -> Self {
+            guard !result.variables.contains(variable) else {
+                throw Algebra.Shape.Failure("free carrier would capture the result variable")
             }
-            public static func cofree(
-                layer: Expression,
-                variable: Variable,
-                observing result: Expression
-            ) throws(Failure) -> Self {
-                guard !result.variables.contains(variable) else {
-                    throw Failure("cofree carrier would capture the observation variable")
-                }
-                return try Self(.greatest, variable: variable, body: .product([result, layer]))
+            return try Self(.least, variable: variable, body: .sum([result, layer]))
+        }
+        public static func cofree(
+            layer: Algebra.Shape.Expression,
+            variable: Algebra.Shape.Variable,
+            observing result: Algebra.Shape.Expression
+        ) throws(Algebra.Shape.Failure) -> Self {
+            guard !result.variables.contains(variable) else {
+                throw Algebra.Shape.Failure("cofree carrier would capture the observation variable")
             }
+            return try Self(.greatest, variable: variable, body: .product([result, layer]))
         }
     }
 #endif

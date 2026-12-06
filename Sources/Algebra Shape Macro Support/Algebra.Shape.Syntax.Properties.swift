@@ -4,12 +4,6 @@
 
     extension Algebra.Shape.Syntax {
         public struct Properties {
-            public struct Field {
-                public let declaration: VariableDeclSyntax
-                public let binding: PatternBindingSyntax
-                public let name: String
-                public let type: TypeSyntax
-            }
 
             public let declaration: StructDeclSyntax
             public let fields: [Field]
@@ -79,10 +73,5 @@
             }
         }
 
-    }
-
-    extension Algebra.Shape.Syntax.Properties.Field {
-        public var isMutable: Bool { declaration.bindingSpecifier.tokenKind == .keyword(.var) }
-        public var initial: ExprSyntax? { binding.initializer?.value }
     }
 #endif

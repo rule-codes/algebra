@@ -12,15 +12,6 @@
             case arrow([Algebra.Shape.Syntax.Expression], Algebra.Shape.Syntax.Expression)
             case unsupported(TypeSyntax, Set<String>)
 
-            public struct Coordinate {
-                public let label: String?
-                public let type: Algebra.Shape.Syntax.Expression
-                public init(label: String?, type: Algebra.Shape.Syntax.Expression) {
-                    self.label = label
-                    self.type = type
-                }
-            }
-
             public init(_ syntax: TypeSyntax, parameters: Set<String>) {
                 let references = Self.references(in: syntax, parameters: parameters)
                 guard !references.isEmpty else {
