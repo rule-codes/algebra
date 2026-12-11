@@ -206,6 +206,13 @@
                 try Algebra.Shape.Polynomial.sum([.atom(Self.a), .atom(Self.a)])
                     .cardinality(atoms: [Self.a: Cardinal(UInt(Int.max))])
             }
+            #expect(throws: Algebra.Shape.Failure.self) {
+                try Algebra.Shape.Polynomial.atom(Self.a).cardinality(atoms: [Self.a: Cardinal(UInt.max)])
+            }
+            #expect(throws: Algebra.Shape.Failure.self) {
+                try Algebra.Shape.Polynomial.variable(Self.x).cardinality(variables: [Self.x: Cardinal(UInt(Int.max) + 1)])
+            }
+            #expect(try Algebra.Shape.Polynomial.atom(Self.a).cardinality(atoms: [Self.a: Cardinal(UInt(Int.max))]) == Cardinal(UInt(Int.max)))
         }
 
         @Test

@@ -69,6 +69,9 @@
                         "cardinality requires an interpretation for every sort"
                     )
                 }
+                guard Int(exactly: value) != nil else {
+                    throw Algebra.Shape.Failure("finite cardinality exceeds Int")
+                }
                 return value
             }
             switch self {
