@@ -1,6 +1,6 @@
 extension Algebra.Law {
 
-    @frozen
+    // UNFROZEN: a report of a failed law, whose fields are still being designed.
     public struct Violation<Element> {
 
         public var law: String
