@@ -1,47 +1,142 @@
 # algebra
 
-Use this package when an algebraic structure over a type is a value you choose and pass around, not a protocol the type conforms to: `Int` under addition and `Int` under multiplication are two `Algebra.Monoid<Element>` values. Start from `Algebra.Magma<Element>`, `Algebra.Semigroup<Element>`, `Algebra.Monoid<Element>`, `Algebra.Group<Element>`, `Algebra.Semilattice<Element>`, `Algebra.Lattice<Element>`, `Algebra.Boolean<Element>`, `Algebra.Semiring<Element>`, `Algebra.Ring<Element>`, `Algebra.Field<Element>`, `Algebra.Module<Scalar, Vector>` or `Algebra.Vector.Space<Scalar, Element>`, and check a structure against sample elements with the checks under `Algebra.Law`. With the `Syntax` trait, attach `@Algebra_Monoid_Macro.Monoid` to a struct to derive its product monoid. With the `Shape` trait, use `Algebra.Shape.Expression` and `Algebra.Shape.Morphism` to reason about type shapes as values (isomorphisms, lenses, variance, recursion, derivatives), and, with the `Syntax` trait (which turns on `Shape`), `Algebra.Shape.Syntax.Expression` from `Algebra Shape Macro Support` to read those shapes from SwiftSyntax and emit Swift source for them, as a macro does. Only these two traits bring in swift-syntax. With the `Symmetry` trait, `Phase`, `Rotation<2, Scalar>` and `Shear<2, Scalar>` from symmetry gain a static `group` of type `Algebra.Group<Self>.Abelian`; `Phase` also has `next`, `previous` and `opposite`, `Rotation` has `concatenating(_:)` and `inverted`, and `Shear` has `composed(with:)` and `inverted`. This was symmetry.
+Use this package when an algebraic structure over a type is a value you choose and pass around, not a protocol the type conforms to: Int under addition and Int under multiplication are two Algebra.Monoid<Element> values.
 
-Use this package for arithmetic on residues modulo n, with the `Modular` trait. When the modulus is only known at run time, start from `Algebra.Modular` with an `Algebra.Modular.Modulus`. Its operations take plain `Ordinal` values and return the reduced residue. When the modulus is fixed at compile time, start from `Algebra.Z<n>` (an alias for `Tagged<Algebra.Residue<n>, Ordinal>`). It gives residue values with operators and algebraic witnesses (`ring`, `semiring`, `field()`). Conform your own tag to `Algebra.Residual` to get the same API for a modulus that is not a generic value. With the `Cardinal` trait, `Algebra Cardinal` gives `Cardinal.monoid`, the commutative monoid of counts under addition.
+Class: atom.
+
+## Products
+
+- `Algebra` (library)
+- `Algebra Cardinal` (library)
+- `Algebra Modular` (library)
+- `Algebra Monoid Macro` (library)
+- `Algebra Shape` (library)
+- `Algebra Shape Macro Support` (library)
+- `Algebra Test Support` (library)
+
+## Traits
+
+- `Cardinal`
+- `Modular`
+- `Shape`
+- `Syntax`
+- `Symmetry`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Algebra
+
+- `Algebra` (enum)
+- `Algebra.Boolean` (struct)
+- `Algebra.Field` (struct)
+- `Algebra.Field.Error` (enum)
+- `Algebra.Field.Unit` (struct)
+- `Algebra.Group` (struct)
+- `Algebra.Group.Abelian` (struct)
+- `Algebra.Lattice` (struct)
+- `Algebra.Law` (enum)
+- `Algebra.Law.Action` (enum)
+- `Algebra.Law.Annihilation` (enum)
+- `Algebra.Law.Associativity` (enum)
+- `Algebra.Law.Commutativity` (enum)
+- `Algebra.Law.Compatibility` (enum)
+- `Algebra.Law.Distributivity` (enum)
+- `Algebra.Law.Identity` (enum)
+- `Algebra.Law.Inverse` (enum)
+- `Algebra.Law.Reciprocal` (enum)
+- `Algebra.Law.Violation` (struct)
+- `Algebra.Magma` (struct)
+- `Algebra.Module` (struct)
+- `Algebra.Monoid` (struct)
+- `Algebra.Monoid.Commutative` (struct)
+- `Algebra.Ring` (struct)
+- `Algebra.Ring.Commutative` (struct)
+- `Algebra.Semigroup` (struct)
+- `Algebra.Semilattice` (struct)
+- `Algebra.Semiring` (struct)
+- `Algebra.Semiring.Commutative` (struct)
+- `Algebra.Vector` (enum)
+- `Algebra.Vector.Space` (struct)
+
+### Algebra_Modular
+
+- `Algebra.Modular` (enum)
+- `Algebra.Modular.Error` (enum)
+- `Algebra.Modular.Modulus` (struct)
+- `Algebra.Modular.Modulus.Error` (enum)
+- `Algebra.Residual` (protocol)
+- `Algebra.Residue` (enum)
+- `Algebra.Z` (typealias)
+
+### Algebra_Monoid_Macro
+
+- `Monoid()` (macro)
+
+### Algebra_Shape
+
+- `Algebra.Shape` (enum)
+- `Algebra.Shape.Atom` (struct)
+- `Algebra.Shape.Construction` (enum)
+- `Algebra.Shape.Equation` (struct)
+- `Algebra.Shape.Expression` (enum)
+- `Algebra.Shape.Failure` (struct)
+- `Algebra.Shape.Family` (struct)
+- `Algebra.Shape.Interface` (struct)
+- `Algebra.Shape.Isomorphism` (struct)
+- `Algebra.Shape.Lens` (struct)
+- `Algebra.Shape.Mapping` (enum)
+- `Algebra.Shape.Mapping.Direction` (enum)
+- `Algebra.Shape.Morphism` (struct)
+- `Algebra.Shape.Morphism.Term` (enum)
+- `Algebra.Shape.Operation` (struct)
+- `Algebra.Shape.Polarity` (struct)
+- `Algebra.Shape.Polynomial` (enum)
+- `Algebra.Shape.Polynomial.Context` (struct)
+- `Algebra.Shape.Program` (enum)
+- `Algebra.Shape.Program.Batch` (struct)
+- `Algebra.Shape.Quotient` (struct)
+- `Algebra.Shape.Record` (struct)
+- `Algebra.Shape.Record.Field` (struct)
+- `Algebra.Shape.Record.Selection` (struct)
+- `Algebra.Shape.Recursion` (struct)
+- `Algebra.Shape.Recursion.Kind` (enum)
+- `Algebra.Shape.Refinement` (struct)
+- `Algebra.Shape.Signature` (struct)
+- `Algebra.Shape.Theory` (struct)
+- `Algebra.Shape.Value` (enum)
+- `Algebra.Shape.Variable` (struct)
+
+### Algebra_Shape_Macro_Support
+
+- `Algebra.Shape.Syntax` (enum)
+- `Algebra.Shape.Syntax.Conformance` (enum)
+- `Algebra.Shape.Syntax.Expression` (enum)
+- `Algebra.Shape.Syntax.Expression.Coordinate` (struct)
+- `Algebra.Shape.Syntax.Initializer` (enum)
+- `Algebra.Shape.Syntax.Interpretation` (struct)
+- `Algebra.Shape.Syntax.Interpretation.Product` (enum)
+- `Algebra.Shape.Syntax.Mapping` (enum)
+- `Algebra.Shape.Syntax.Mapping.Parameter` (struct)
+- `Algebra.Shape.Syntax.Product` (struct)
+- `Algebra.Shape.Syntax.Properties` (struct)
+- `Algebra.Shape.Syntax.Properties.Field` (struct)
+- `Algebra.Shape.Syntax.Record` (struct)
+- `Algebra.Shape.Syntax.Record.Field` (struct)
+- `Algebra.Shape.Syntax.Recursion` (enum)
+- `Algebra.Shape.Syntax.Traversal` (enum)
+
+### Algebra_Test_Support
+
+- `Algebra.Law.Equation` (enum)
 
 ## Laws
 
-- No initializer checks a law. `Algebra.Monoid<Element>.Commutative`, `Algebra.Group<Element>.Abelian`, `Algebra.Semilattice<Element>`, `Algebra.Ring<Element>.Commutative` and `Algebra.Semiring<Element>.Commutative` record the caller's claim of commutativity or idempotence. Nothing verifies it.
-- Each check under `Algebra.Law` walks the samples in sequence order, with the first argument in the outermost loop. It returns `nil` when the law holds and stops at the first `Algebra.Law.Violation<Element>` it finds. `Algebra.Law.Associativity.check`, `Algebra.Law.Distributivity.left` and `.right` try every triple, so their cost is cubic in the sample count. `Algebra.Law.Commutativity.check` tries every pair. `Algebra.Law.Compatibility.scalar` and `Algebra.Law.Distributivity.addition` cost scalars² × vectors, and `Algebra.Law.Distributivity.scalar` costs scalars × vectors².
-- `Algebra.Law.Violation<Element>.elements` holds the offending inputs, except for the three module laws `Algebra.Law.Compatibility.scalar`, `Algebra.Law.Distributivity.scalar` and `Algebra.Law.Distributivity.addition`, which put `[lhs, rhs]` there instead. `Algebra.Law.Annihilation.zero` checks 0 · a before a · 0 for each sample.
-- `Algebra.Law.Reciprocal.check` requires `reciprocal` to throw for `zero`: returning a value there is a violation. For every other element, `reciprocal` must return a value whose product with the element is `one`, and throwing is a violation.
-- `Algebra.Law.Equation.check` (in the test-support library) compares two observations per sample and leaves `elements` empty.
-- `leq(a, b)` on `Algebra.Semilattice<Element>` and `Algebra.Lattice<Element>` means `join(a, b) == b`, so `Algebra.Semilattice<Element>.minimum(top:)` orders elements in reverse.
-- `Algebra.Boolean<Element>` derives `exclusive` as `(a ∨ b) ∧ ¬(a ∧ b)`, `implication` as `¬a ∨ b` and `equivalence` as the negation of `exclusive`. Its `semiring` is (∨, ∧). Its `ring` is (`exclusive`, ∧), and every element is its own additive inverse.
-- `Algebra.Field<Element>.dividing(_:_:)` multiplies by `reciprocal(rhs)` and fails only when `reciprocal` throws. In `Algebra.Field<Element>.unit`, the combination of two units multiplies their elements and their inverses separately. That is the inverse of the product only because field multiplication commutes.
-- `Algebra.Monoid<Element>.transported(to:from:)` is a monoid only when the two conversions undo each other in both directions. Nothing checks this.
-- `@Algebra_Monoid_Macro.Monoid` builds the identity from each field's identity and combines field by field, in declaration order. The result satisfies associativity and identity exactly when every component monoid does. A field is any stored instance property, with or without attributes. Static and computed properties are not fields. The macro emits an error for a non-struct, a `~Copyable` struct, a struct with a custom initializer, and a struct with a `lazy`, observed, untyped, pattern-bound or initialized-`let` property. The generated `monoid` is `public` or `package` when the struct is, and internal otherwise.
-- A `Algebra.Shape.Morphism` exists only with matching domain and codomain: its constructors and `followed(by:)` throw rather than build an ill-typed map. `Algebra.Shape.Morphism.apply(_:)` throws when the value does not inhabit the domain. It cannot run `generator`, `evaluation`, `curry`, `uncurry` or `initial` terms. `Algebra.Shape.Value.inhabits(_:)` compares atoms and variables by identity and ignores their witness index.
-- `Algebra.Shape.Record` and `Algebra.Shape.Signature` reject duplicate names. `Algebra.Shape.Interface` rejects an operation and a child with the same name, and `Algebra.Shape.Interface.record(requesting:)` requires the child names in their declared order.
-- `Algebra.Shape.Record.selecting(_:)` keeps the requested order and rejects repeated or unknown labels. `Algebra.Shape.Record.excluding(_:)` rejects unknown labels and keeps the remaining fields in record order. `Algebra.Shape.Record.selections(limit:)` enumerates all 2ⁿ subproducts, and throws before the family would grow past `limit`.
-- A `Algebra.Shape.Lens` from `Algebra.Shape.Lens.coordinate(_:in:replacingWith:)` satisfies get-put, put-get and put-put. With a replacement type, `put` changes the type of that coordinate and keeps the others.
-- `Algebra.Shape.Expression.polarity(of:)` flips under an exponential's domain. Inside `effect` or `opaque` it reports `.unknown`. `Algebra.Shape.Mapping.derive(_:forward:backward:direction:)` needs every covariant occurrence in `forward` and every contravariant one in `backward`. It always throws on `effect` and `opaque`, even when the variable does not occur there.
-- `Algebra.Shape.Recursion` accepts only a strictly positive body: the bound variable may not occur in an exponential's domain or inside `effect` or `opaque`. `Algebra.Shape.Recursion.free(layer:variable:returning:)` is the least fixed point of `result + layer`, and `Algebra.Shape.Recursion.cofree(layer:variable:observing:)` is the greatest of `result × layer`. Neither may mention the bound variable in its result. `Algebra.Shape.Program.monadic(_:returning:variable:)` is the free carrier over the signature's continuations, and rejects an operation that mentions the bound variable. `Algebra.Shape.Program.interaction(_:returning:variable:)` is the greatest fixed point of that body or one more step.
-- `Algebra.Shape.Expression.substituting(_:)` substitutes through `effect`. It throws on `opaque` only when the substitution binds one of its variables.
-- `Algebra.Shape.Polynomial.cardinality(atoms:variables:)` takes `Cardinal` counts and returns a `Cardinal`. It throws when a sort is missing, and when the count does not fit in `Int`. `Algebra.Shape.Polynomial.contexts(for:)` needs a sum of products and rejects nested occurrences of the variable.
-- `Algebra.Shape.Construction.retaining(state:failure:value:)` keeps the state on failure. `Algebra.Shape.Construction.discarding(state:failure:value:)` loses it. `Algebra.Shape.Record.partial` (a product of optionals) is a different type from `Algebra.Shape.Record.optional` (an optional product).
-- `Algebra.Shape.Syntax.Expression.init(_:parameters:)` treats a type that names no parameter as a constant atom, even when it is generic. A module-qualified name is never a parameter. It recognises `[A]`, `A?`, `Array<A>`, `Optional<A>`, their `Swift.` spellings, tuples (a single unlabelled element unwraps), and plain function types. A function's parameters always form a product, even when there is only one. A function with effects, an `inout` or attributed parameter, a variadic, or any other generic becomes `unsupported`: it has a `diagnostic`, and its polarity is `.unknown`.
-- `Algebra.Shape.Syntax.Recursion.validate(_:)` accepts a recursive payload only when it is spelled `Self` or exactly the enum applied to its own parameters (whitespace aside), and only when the parameters are unconstrained. `Algebra.Shape.Syntax.Recursion.validate(namespace:)` rejects mutual recursion among the enums nested in one declaration.
-- `Algebra.Shape.Syntax.Interpretation.type(_:)` fixes the spelling of structural forms (`Swift.Never`, `Swift.Void`, tuples, functions, arrays). It accepts a supplied representation only for sums, effects and opaque constructors, and throws for any other unbound form. Generated coproduct cases are `branch0`, `branch1`, …. `Algebra.Shape.Syntax.Interpretation.record(_:named:access:escaping:)` marks function-typed fields and the fields named in `escaping` as `@escaping`, and rejects names that are not fields.
-- `Algebra.Shape.Syntax.Interpretation.Product.applying(_:)` interprets only cartesian maps: identity, composition, projection, pairing and terminal.
-- `Algebra.Shape.Syntax.Traversal.interpret(_:value:parameter:constant:transform:collection:product:)` visits positions depth-first in declaration order, and throws for shapes that are not traversable.
-- `Algebra.Shape.Syntax.Mapping.members(of:method:parameters:)` requires a struct or enum with one unconstrained generic parameter per mapping and no `where` clause. It makes every mapping argument `@escaping` once any mapping goes backward or any field holds a function.
-- With `Symmetry`: `Phase.group` adds quarter turns modulo 4, with `Phase.zero` as the identity. `next`, `previous` and `opposite` add 1, 3 and 2 quarter turns, and `!` is `opposite`.
-- `Rotation.group` multiplies the two matrices, with `Rotation.identity` as the identity. It inverts by transposing, which is the true inverse only when the matrix is orthogonal. Nothing renormalizes, so repeated composition drifts by floating-point rounding.
-- `Shear.group` adds the `x` factors and the `y` factors, and inverts by negating both. It is not the product of the shears' matrices.
-- The `Abelian` claim on the three symmetry groups is not checked here.
-
-### Modular arithmetic
-
-- `Algebra.Modular.add`, `Algebra.Modular.subtract` and `Algebra.Modular.reduce` accept any `Ordinal` and reduce the operands before combining them. The result always lies in `0..<m`, with no intermediate overflow for any modulus up to `UInt.max`.
-- `Algebra.Modular.successor` and `Algebra.Modular.predecessor` wrap: the successor of `m − 1` is `0`, and the predecessor of `0` is `m − 1`. Under modulus 1, every result is `0`.
-- An `Algebra.Z<n>` value always holds a representative in `0..<n`. Construction rejects any residue `≥ n` with `Algebra.Modular.Error.bounds`, and `+`, `-` and negation stay in that range.
-- `Algebra.Z<n>.one` is 1 reduced modulo n, so in `Algebra.Z<1>` it equals `zero`.
-- `*` multiplies the two representatives and then reduces. It fails with `Algebra.Modular.Error.arithmetic` when that raw product overflows `UInt`, even though the reduced result would fit.
-- `ring` (and `semiring`, which derives from it) exists only when `n ≥ 1` and `(n − 1)²` fits in `UInt`. Inside the ring, multiplication therefore never fails.
-- `field()` exists only when `n` is prime and `ring` exists. It tests primality by trial division on every call, and nothing is cached. The field's reciprocal of zero fails with `nonInvertible`. Every other element's reciprocal `r` satisfies `a · r = one`.
+- `Algebra.Law.Equation.check(_:over:lhs:rhs:)`
