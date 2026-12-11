@@ -157,7 +157,10 @@ let package = Package(
             name: "Algebra Monoid Macro Tests",
             dependencies: [
                 .target(name: "Algebra Monoid Macro"),
+                .target(name: "Algebra Monoid Macro Plugin"),
                 .target(name: "Algebra Test Support"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
             ]
         ),
     ],

@@ -170,3 +170,38 @@ extension Field.`Fields preserve arithmetic laws and reject invalid reciprocals`
         #expect(field.adding(true, field.negating(true)) == field.zero)
     }
 }
+
+extension Field.`Fields preserve arithmetic laws and reject invalid reciprocals` {
+    static var rationalField: Algebra.Field<Double> {
+        .init(
+            additive: .init(group: .init(identity: 0, combining: { $0 + $1 }, inverting: { -$0 })),
+            multiplicative: .init(monoid: .init(identity: 1, combining: { $0 * $1 })),
+            reciprocal: { element throws(Algebra.Field<Double>.Error) in
+                guard element != 0 else { throw .nonInvertible }
+                return 1 / element
+            }
+        )
+    }
+
+    @Test
+    func `Dividing multiplies by the reciprocal and fails only when the reciprocal throws`() throws {
+        let halving = Algebra.Field<Double>(
+            additive: Self.rationalField.additive,
+            multiplicative: Self.rationalField.multiplicative,
+            reciprocal: { _ throws(Algebra.Field<Double>.Error) in 0.5 }
+        )
+        #expect(try halving.dividing(6, 0) == 3)
+        #expect(try halving.dividing(6, 3) == 3)
+        #expect(try Self.rationalField.dividing(6, 4) == 1.5)
+        #expect(throws: Algebra.Field<Double>.Error.nonInvertible) { try Self.rationalField.dividing(6, 0) }
+    }
+
+    @Test
+    func `Combining two units multiplies their elements and their inverses separately`() throws {
+        let field = Self.rationalField
+        let product = field.unit.combining(try field.unit(2), try field.unit(4))
+        #expect(product.element == 8)
+        #expect(product.inverse == 0.125)
+        #expect(field.multiplying(product.element, product.inverse) == field.one)
+    }
+}

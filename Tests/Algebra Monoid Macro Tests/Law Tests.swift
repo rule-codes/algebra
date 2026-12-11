@@ -49,3 +49,26 @@
         )
     }
 #endif
+
+#if Syntax
+    @Monoid private struct Pair: Equatable {
+        let left: Int
+        let right: Int
+    }
+
+    @Test func `The derived identity and combination are each field's own`() {
+        let addition = Algebra.Monoid<Int>(identity: 0, combining: +)
+        let multiplication = Algebra.Monoid<Int>(identity: 1, combining: *)
+        let monoid = Pair.monoid(left: addition, right: multiplication)
+        #expect(monoid.identity == Pair(left: 0, right: 1))
+        #expect(monoid.combining(Pair(left: 2, right: 3), Pair(left: 4, right: 5)) == Pair(left: 6, right: 15))
+    }
+
+    @Test func `The product monoid fails a law when a component monoid fails it`() {
+        let addition = Algebra.Monoid<Int>(identity: 0, combining: +)
+        let subtraction = Algebra.Monoid<Int>(identity: 0, combining: -)
+        let monoid = Pair.monoid(left: addition, right: subtraction)
+        let samples = [0, 1, 2].map { Pair(left: $0, right: $0) }
+        #expect(Algebra.Law.Associativity.check(of: monoid.semigroup, over: samples) != nil)
+    }
+#endif
