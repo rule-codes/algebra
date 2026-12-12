@@ -3,7 +3,7 @@
         public struct Signature: Equatable, Sendable {
             public let operations: [Operation]
             public init(_ operations: [Operation]) throws(Failure) {
-                guard Set(operations.map { $0.name }).count == operations.count else {
+                for index in operations.indices where operations[..<index].contains(where: { $0.name == operations[index].name }) {
                     throw Failure("operation identities must be unique")
                 }
                 self.operations = operations

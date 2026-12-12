@@ -3,7 +3,7 @@
         public struct Record: Equatable, Sendable {
             public let fields: [Field]
             public init(_ fields: [Field]) throws(Failure) {
-                guard Set(fields.map { $0.name }).count == fields.count else {
+                for index in fields.indices where fields[..<index].contains(where: { $0.name == fields[index].name }) {
                     throw Failure("record labels must be unique")
                 }
                 self.fields = fields
