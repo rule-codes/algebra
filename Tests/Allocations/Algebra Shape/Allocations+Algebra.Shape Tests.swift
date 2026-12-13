@@ -103,7 +103,7 @@
         func `Algebra.Shape.Isomorphism.unit(_:) builds both sides and both terms`() {
             // CEILING: an isomorphism holds two expressions and two morphism terms, each a tree of heap values.
             Self.record("Algebra.Shape.Isomorphism.unit(_:)", expected: 7) {
-                Benchmark.consume(try? Algebra.Shape.Isomorphism.unit(Self.value))
+                do { Benchmark.consume(try Algebra.Shape.Isomorphism.unit(Self.value)) } catch {}
             }
         }
 
@@ -111,7 +111,7 @@
         func `Algebra.Shape.Isomorphism.zero(_:) builds both sides and both terms`() {
             // CEILING: an isomorphism holds two expressions and two morphism terms, each a tree of heap values.
             Self.record("Algebra.Shape.Isomorphism.zero(_:)", expected: 7) {
-                Benchmark.consume(try? Algebra.Shape.Isomorphism.zero(Self.value))
+                do { Benchmark.consume(try Algebra.Shape.Isomorphism.zero(Self.value)) } catch {}
             }
         }
 
@@ -166,7 +166,7 @@
         @Test
         func `Algebra.Shape.Record.init(_:) keeps its fields`() {
             Self.record("Algebra.Shape.Record.init(_:)", expected: 0) {
-                Benchmark.consume(try? Algebra.Shape.Record(Self.fields))
+                do { Benchmark.consume(try Algebra.Shape.Record(Self.fields)) } catch {}
             }
         }
 
@@ -174,7 +174,7 @@
         func `Algebra.Shape.Recursion.free(layer:variable:returning:) builds its expression`() {
             // CEILING: The result is an expression tree; each indirect case and each array is one heap value.
             Self.record("Algebra.Shape.Recursion.free(layer:variable:returning:)", expected: 2) {
-                Benchmark.consume(try? Algebra.Shape.Recursion.free(layer: Self.value, variable: Self.variable, returning: Self.value))
+                do { Benchmark.consume(try Algebra.Shape.Recursion.free(layer: Self.value, variable: Self.variable, returning: Self.value)) } catch {}
             }
         }
 
@@ -182,14 +182,14 @@
         func `Algebra.Shape.Recursion.cofree(layer:variable:observing:) builds its expression`() {
             // CEILING: The result is an expression tree; each indirect case and each array is one heap value.
             Self.record("Algebra.Shape.Recursion.cofree(layer:variable:observing:)", expected: 2) {
-                Benchmark.consume(try? Algebra.Shape.Recursion.cofree(layer: Self.value, variable: Self.variable, observing: Self.value))
+                do { Benchmark.consume(try Algebra.Shape.Recursion.cofree(layer: Self.value, variable: Self.variable, observing: Self.value)) } catch {}
             }
         }
 
         @Test
         func `Algebra.Shape.Signature.init(_:) keeps its operations`() {
             Self.record("Algebra.Shape.Signature.init(_:)", expected: 0) {
-                Benchmark.consume(try? Algebra.Shape.Signature(Self.operations))
+                do { Benchmark.consume(try Algebra.Shape.Signature(Self.operations)) } catch {}
             }
         }
     }

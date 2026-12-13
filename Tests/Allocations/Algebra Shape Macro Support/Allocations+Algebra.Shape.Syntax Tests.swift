@@ -57,7 +57,7 @@
         func `Algebra.Shape.Syntax.Mapping.apply(_:to:forward:backward:) derives its plan and writes its text`() {
             // CEILING: The syntax is turned into its algebra expression first, a tree of heap values. The mapping plan is derived from it and the result is a string.
             Self.record("Algebra.Shape.Syntax.Mapping.apply(_:to:forward:backward:)", expected: 4) {
-                Benchmark.consume(try? Algebra.Shape.Syntax.Mapping.apply(Self.shape, to: Self.name, forward: Self.forward))
+                do { Benchmark.consume(try Algebra.Shape.Syntax.Mapping.apply(Self.shape, to: Self.name, forward: Self.forward)) } catch {}
             }
         }
 
@@ -65,17 +65,19 @@
         func `Algebra.Shape.Syntax.Traversal.interpret(_:value:parameter:constant:transform:collection:product:) derives its plan`() {
             // CEILING: The syntax is turned into its algebra expression first, a tree of heap values. The traversal plan is derived from it.
             Self.record("Algebra.Shape.Syntax.Traversal.interpret(_:value:parameter:constant:transform:collection:product:)", expected: 4) {
-                Benchmark.consume(
-                    try? Algebra.Shape.Syntax.Traversal.interpret(
-                        Self.shape,
-                        value: Self.name,
-                        parameter: Self.name,
-                        constant: { _, _ in Self.one },
-                        transform: { _ in Self.one },
-                        collection: { _, _, _, _ in Self.one },
-                        product: { _, _, _ in Self.one }
+                do {
+                    Benchmark.consume(
+                        try Algebra.Shape.Syntax.Traversal.interpret(
+                            Self.shape,
+                            value: Self.name,
+                            parameter: Self.name,
+                            constant: { _, _ in Self.one },
+                            transform: { _ in Self.one },
+                            collection: { _, _, _, _ in Self.one },
+                            product: { _, _, _ in Self.one }
+                        )
                     )
-                )
+                } catch {}
             }
         }
     }

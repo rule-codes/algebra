@@ -14,19 +14,18 @@
 
     extension `Derivation Tests`.`The Monoid macro derives a product monoid on a plain struct` {
 
-        static func declaration(_ source: String) throws -> any DeclGroupSyntax {
-            let file = Parser.parse(source: source)
-            let item = try #require(file.statements.first?.item)
-            return try #require(item.asProtocol((any DeclGroupSyntax).self))
+        static func declaration(_ source: String) -> (any DeclGroupSyntax)? {
+            Parser.parse(source: source).statements.first?.item.asProtocol((any DeclGroupSyntax).self)
         }
 
-        static func members(_ source: String) throws -> String {
-            try Derivation.members(of: declaration(source)).map(\.description).joined()
+        static func members(_ source: String) throws(Algebra.Shape.Failure) -> String? {
+            guard let declaration = declaration(source) else { return nil }
+            return try Derivation.members(of: declaration).map(\.description).joined()
         }
 
         @Test
         func `The derived monoid combines field by field in declaration order`() throws {
-            let members = try Self.members("struct Totals { let count: Int; var label: String }")
+            let members = try #require(try Self.members("struct Totals { let count: Int; var label: String }"))
             #expect(members.contains("static func monoid(count: Algebra::Algebra.Monoid<Int>, label: Algebra::Algebra.Monoid<String>)"))
             #expect(members.contains("Self(count: count.identity, label: label.identity)"))
             #expect(
@@ -38,8 +37,10 @@
 
         @Test
         func `Static and computed properties are not fields`() throws {
-            let members = try Self.members(
-                "struct Totals { static let shared: Int = 0; var doubled: Int { count * 2 }; let count: Int }"
+            let members = try #require(
+                try Self.members(
+                    "struct Totals { static let shared: Int = 0; var doubled: Int { count * 2 }; let count: Int }"
+                )
             )
             #expect(members.contains("static func monoid(count: Algebra::Algebra.Monoid<Int>)"))
         }
@@ -67,7 +68,7 @@
             _ source: String,
             _ prefix: String
         ) throws {
-            #expect(try Self.members(source).hasPrefix(prefix))
+            #expect(try Self.members(source)?.hasPrefix(prefix) == true)
         }
     }
 #endif

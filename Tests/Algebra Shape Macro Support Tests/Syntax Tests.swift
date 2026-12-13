@@ -13,48 +13,48 @@
 
     extension `Syntax Tests`.`Swift syntax reads as a shape only where its form is known` {
 
-        static func type(_ source: String) throws -> TypeSyntax {
+        static func type(_ source: String) -> TypeSyntax? {
             let file = Parser.parse(source: "struct S<A> { let value: \(source) }")
-            let declaration = try #require(file.statements.first?.item.as(StructDeclSyntax.self))
-            return try #require(Algebra.Shape.Syntax.Properties(declaration).fields.first?.type)
+            guard let declaration = file.statements.first?.item.as(StructDeclSyntax.self) else { return nil }
+            return Algebra.Shape.Syntax.Properties(declaration).fields.first?.type
         }
 
-        static func shape(_ source: String) throws -> Algebra.Shape.Syntax.Expression {
-            Algebra.Shape.Syntax.Expression(try type(source), parameters: ["A"])
+        static func shape(_ source: String) -> Algebra.Shape.Syntax.Expression? {
+            type(source).map { Algebra.Shape.Syntax.Expression($0, parameters: ["A"]) }
         }
 
-        static func enumeration(_ source: String) throws -> EnumDeclSyntax {
-            try #require(Parser.parse(source: source).statements.first?.item.as(EnumDeclSyntax.self))
+        static func enumeration(_ source: String) -> EnumDeclSyntax? {
+            Parser.parse(source: source).statements.first?.item.as(EnumDeclSyntax.self)
         }
 
-        static func structure(_ source: String) throws -> StructDeclSyntax {
-            try #require(Parser.parse(source: source).statements.first?.item.as(StructDeclSyntax.self))
+        static func structure(_ source: String) -> StructDeclSyntax? {
+            Parser.parse(source: source).statements.first?.item.as(StructDeclSyntax.self)
         }
 
         static let a = Algebra.Shape.Variable("A")
 
         @Test
         func `A type that names no parameter is a constant atom, and a module-qualified name is never a parameter`() throws {
-            #expect(try Self.shape("Set<Int>").algebra == .atom(.init("Set<Int>", scope: ["Swift"])))
-            #expect(try Self.shape("Example.A").algebra == .atom(.init("Example.A", scope: ["Swift"])))
+            #expect(try #require(Self.shape("Set<Int>")).algebra == .atom(.init("Set<Int>", scope: ["Swift"])))
+            #expect(try #require(Self.shape("Example.A")).algebra == .atom(.init("Example.A", scope: ["Swift"])))
         }
 
         @Test
         func `Arrays, optionals and their Swift spellings are recognised`() throws {
             for source in ["[A]", "Array<A>", "Swift.Array<A>"] {
-                #expect(try Self.shape(source).algebra == .list(.variable(Self.a)))
+                #expect(try #require(Self.shape(source)).algebra == .list(.variable(Self.a)))
             }
             for source in ["A?", "Optional<A>", "Swift.Optional<A>"] {
-                #expect(try Self.shape(source).algebra == .optional(.variable(Self.a)))
+                #expect(try #require(Self.shape(source)).algebra == .optional(.variable(Self.a)))
             }
         }
 
         @Test
         func `A single unlabelled tuple element unwraps and a function's parameters always form a product`() throws {
-            #expect(try Self.shape("(A)").algebra == .variable(Self.a))
-            #expect(try Self.shape("(value: A)").algebra == .product([.variable(Self.a)]))
+            #expect(try #require(Self.shape("(A)")).algebra == .variable(Self.a))
+            #expect(try #require(Self.shape("(value: A)")).algebra == .product([.variable(Self.a)]))
             #expect(
-                try Self.shape("(A) -> Int").algebra
+                try #require(Self.shape("(A) -> Int")).algebra
                     == .exponential(domain: .product([.variable(Self.a)]), codomain: .atom(.init("Int", scope: ["Swift"])))
             )
         }
@@ -63,7 +63,7 @@
         func `A variadic, an effect or any other generic is unsupported, with a diagnostic and an unknown polarity`(
             _ source: String
         ) throws {
-            let shape = try Self.shape(source)
+            let shape = try #require(Self.shape(source))
             #expect(shape.diagnostic != nil)
             #expect(shape.polarity(of: "A") == .unknown)
         }
@@ -71,11 +71,11 @@
         @Test
         func `A recursive payload is Self or the enum applied to its own parameters, whitespace aside`() throws {
             try Algebra.Shape.Syntax.Recursion.validate(
-                Self.enumeration("indirect enum Tree<A, B> { case node(Tree< A,  B >, Self) }")
+                try #require(Self.enumeration("indirect enum Tree<A, B> { case node(Tree< A,  B >, Self) }"))
             )
             #expect(throws: Algebra.Shape.Failure.self) {
                 try Algebra.Shape.Syntax.Recursion.validate(
-                    Self.enumeration("indirect enum Tree<A, B> { case node(Tree<B, A>) }")
+                    try #require(Self.enumeration("indirect enum Tree<A, B> { case node(Tree<B, A>) }"))
                 )
             }
         }
@@ -86,7 +86,7 @@
                 "indirect enum Tree<A: Equatable> { case node(Self) }",
                 "indirect enum Tree<A> where A: Equatable { case node(Self) }",
             ] {
-                let declaration = try Self.enumeration(source)
+                let declaration = try #require(Self.enumeration(source))
                 #expect(throws: Algebra.Shape.Failure.self) { try Algebra.Shape.Syntax.Recursion.validate(declaration) }
             }
         }
@@ -189,7 +189,7 @@
         @Test
         func `Every mapping argument escapes once any mapping goes backward or any field holds a function`() throws {
             func members(_ source: String, _ parameters: [Algebra.Shape.Syntax.Mapping.Parameter]) throws -> String {
-                let declaration = try Self.structure(source)
+                let declaration = try #require(Self.structure(source))
                 return try Algebra.Shape.Syntax.Mapping.members(of: declaration, method: "map", parameters: parameters)
                     .map(\.description).joined()
             }
