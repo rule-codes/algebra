@@ -2,7 +2,7 @@
     import SwiftParser
     import SwiftSyntax
     import Testing
-    import Algebra_Shape_Macro_Support
+    import Algebra_Shape_Syntax
 
     private func type(_ source: String) -> TypeSyntax? {
         let file = Parser.parse(source: "struct S<A> { let value: \(source) }")

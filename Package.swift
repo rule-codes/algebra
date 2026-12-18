@@ -18,7 +18,7 @@ let package = Package(
         .library(name: "Algebra Modular", targets: ["Algebra Modular"]),
         .library(name: "Algebra Monoid Macro", targets: ["Algebra Monoid Macro"]),
         .library(name: "Algebra Shape", targets: ["Algebra Shape"]),
-        .library(name: "Algebra Shape Macro Support", targets: ["Algebra Shape Macro Support"]),
+        .library(name: "Algebra Shape Syntax", targets: ["Algebra Shape Syntax"]),
         .library(name: "Algebra Test Support", targets: ["Algebra Test Support"]),
     ],
     traits: [
@@ -33,7 +33,7 @@ let package = Package(
         ),
         .trait(
             name: "Syntax",
-            description: "Algebra Shape Macro Support and the @Monoid macro, which take swift-syntax",
+            description: "Algebra Shape Syntax and the @Monoid macro, which take swift-syntax",
             enabledTraits: ["Shape"]
         ),
         .trait(name: "Symmetry", description: "Absorbed swift-symmetry-algebra: Phase, Rotation and Shear as groups"),
@@ -87,7 +87,7 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Algebra Shape Macro Support",
+            name: "Algebra Shape Syntax",
             dependencies: [
                 .target(name: "Algebra Shape"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
@@ -104,7 +104,7 @@ let package = Package(
         .macro(
             name: "Algebra Monoid Macro Plugin",
             dependencies: [
-                .target(name: "Algebra Shape Macro Support"),
+                .target(name: "Algebra Shape Syntax"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
@@ -146,9 +146,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "Algebra Shape Macro Support Tests",
+            name: "Algebra Shape Syntax Tests",
             dependencies: [
-                .target(name: "Algebra Shape Macro Support"),
+                .target(name: "Algebra Shape Syntax"),
                 .product(name: "SwiftParser", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
             ]

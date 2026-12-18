@@ -3,7 +3,7 @@
     import SwiftSyntax
     import SwiftSyntaxBuilder
     import Testing
-    import Algebra_Shape_Macro_Support
+    import Algebra_Shape_Syntax
 
     enum `Syntax Tests` {}
 

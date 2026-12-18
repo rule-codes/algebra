@@ -11,7 +11,7 @@ Class: atom.
 - `Algebra Modular` (library)
 - `Algebra Monoid Macro` (library)
 - `Algebra Shape` (library)
-- `Algebra Shape Macro Support` (library)
+- `Algebra Shape Syntax` (library)
 - `Algebra Test Support` (library)
 
 ## Traits
@@ -114,7 +114,7 @@ Class: atom.
 - `Algebra.Shape.Value` (enum)
 - `Algebra.Shape.Variable` (struct)
 
-### Algebra_Shape_Macro_Support
+### Algebra_Shape_Syntax
 
 - `Algebra.Shape.Syntax` (enum)
 - `Algebra.Shape.Syntax.Conformance` (enum)

@@ -1,6 +1,6 @@
 #if Syntax
     import SwiftSyntax
-    import Algebra_Shape_Macro_Support
+    import Algebra_Shape_Syntax
     import SwiftSyntaxMacros
 
     struct Derive: MemberMacro {}
