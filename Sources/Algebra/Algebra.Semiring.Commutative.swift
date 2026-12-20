@@ -20,3 +20,11 @@ extension Algebra.Semiring.Commutative {
     @inlinable
     public var multiplicative: Algebra.Monoid<Element> { semiring.multiplicative }
 }
+
+extension Algebra.Semiring.Commutative {
+
+    @inlinable
+    public init(_ commutativeRing: Algebra.Ring<Element>.Commutative) {
+        self = commutativeRing.semiring
+    }
+}

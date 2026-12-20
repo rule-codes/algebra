@@ -94,14 +94,14 @@
 
     extension `Algebra.Z Tests`.`Edge Case` {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a residue class with a zero modulus traps`() async {
             await #expect(processExitsWith: .failure) {
                 _ = Algebra.Z<0>.zero
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a residue class with a negative modulus traps`() async {
             await #expect(processExitsWith: .failure) {
                 // swift-format-ignore

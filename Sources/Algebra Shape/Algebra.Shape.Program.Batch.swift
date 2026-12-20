@@ -8,8 +8,12 @@
                 in signature: Algebra.Shape.Signature,
                 returning result: Algebra.Shape.Expression
             ) throws(Algebra.Shape.Failure) {
+                let byName = Dictionary(
+                    signature.operations.map { ($0.name, $0) },
+                    uniquingKeysWith: { first, _ in first }
+                )
                 operations = try names.map { name throws(Algebra.Shape.Failure) in
-                    guard let operation = signature.operations.first(where: { $0.name == name })
+                    guard let operation = byName[name]
                     else {
                         throw Algebra.Shape.Failure("unknown operation in applicative batch")
                     }

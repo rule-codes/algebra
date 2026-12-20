@@ -24,8 +24,12 @@
             guard Set(labels).count == labels.count else {
                 throw Algebra.Shape.Failure("a field selection cannot repeat labels")
             }
+            let firstIndex = Dictionary(
+                fields.enumerated().map { ($0.element.name, $0.offset) },
+                uniquingKeysWith: { first, _ in first }
+            )
             let indices = try labels.map { label throws(Algebra.Shape.Failure) in
-                guard let index = fields.firstIndex(where: { $0.name == label }) else {
+                guard let index = firstIndex[label] else {
                     throw Algebra.Shape.Failure("unknown coordinate `\(label)`")
                 }
                 return index

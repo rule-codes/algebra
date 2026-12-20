@@ -114,8 +114,7 @@
                             Context(
                                 alternative: alternative,
                                 position: position,
-                                remainder: fields.enumerated().filter { $0.offset != position }
-                                    .map { $0.element }
+                                remainder: Array(fields[..<position] + fields[(position + 1)...])
                             )
                         )
                         continue

@@ -30,3 +30,29 @@ extension Algebra.Monoid.Commutative {
         combining(lhs, rhs)
     }
 }
+
+extension Algebra.Monoid.Commutative {
+
+    @inlinable
+    public init(
+        _ abelian: Algebra.Group<Element>.Abelian
+    ) {
+        self.init(monoid: .init(abelian))
+    }
+}
+
+extension Algebra.Monoid.Commutative {
+
+    @inlinable
+    public init(_ commutativeRing: Algebra.Ring<Element>.Commutative) {
+        self.init(monoid: commutativeRing.ring.multiplicative)
+    }
+}
+
+extension Algebra.Monoid.Commutative {
+
+    @inlinable
+    public init(_ semiring: Algebra.Semiring<Element>) {
+        self = semiring.additive
+    }
+}

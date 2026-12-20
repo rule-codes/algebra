@@ -29,6 +29,7 @@
                             ["static", "class"].contains($0.name.text)
                         })
                     else { continue }
+                    let isLazy = variable.modifiers.contains(where: { $0.name.text == "lazy" })
                     for binding in variable.bindings {
                         if let accessors = binding.accessorBlock {
                             if accessors.tokens(viewMode: .sourceAccurate).contains(where: {
@@ -51,7 +52,7 @@
                             )
                             continue
                         }
-                        if variable.modifiers.contains(where: { $0.name.text == "lazy" }) {
+                        if isLazy {
                             reasons.append("does not support lazy stored property `\(name)`")
                             continue
                         }

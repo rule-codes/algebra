@@ -51,3 +51,21 @@ extension Algebra.Monoid {
         )
     }
 }
+
+extension Algebra.Monoid {
+
+    @inlinable
+    public init(_ group: Algebra.Group<Element>) {
+        self.init(identity: group.identity, combining: group.combining)
+    }
+}
+
+extension Algebra.Monoid {
+
+    @inlinable
+    public init(
+        _ abelian: Algebra.Group<Element>.Abelian
+    ) {
+        self.init(identity: abelian.group.identity, combining: abelian.group.combining)
+    }
+}

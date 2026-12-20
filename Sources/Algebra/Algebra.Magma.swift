@@ -24,3 +24,27 @@ extension Algebra.Magma where Element: ~Copyable & ~Escapable {
         combining(lhs, rhs)
     }
 }
+
+extension Algebra.Magma {
+
+    @inlinable
+    public init(_ group: Algebra.Group<Element>) {
+        self.init(combining: group.combining)
+    }
+}
+
+extension Algebra.Magma {
+
+    @inlinable
+    public init(_ monoid: Algebra.Monoid<Element>) {
+        self.init(combining: monoid.combining)
+    }
+}
+
+extension Algebra.Magma {
+
+    @inlinable
+    public init(_ semigroup: Algebra.Semigroup<Element>) {
+        self.init(combining: semigroup.combining)
+    }
+}

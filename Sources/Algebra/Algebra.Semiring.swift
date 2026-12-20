@@ -55,3 +55,11 @@ extension Algebra.Semiring.Commutative {
         semiring.multiplying(lhs, rhs)
     }
 }
+
+extension Algebra.Semiring {
+
+    @inlinable
+    public init(_ ring: Algebra.Ring<Element>) {
+        self = ring.semiring
+    }
+}
