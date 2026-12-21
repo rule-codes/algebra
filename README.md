@@ -4,6 +4,19 @@ Use this package when an algebraic structure over a type is a value you choose a
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/algebra", branch: "main")`
+- `.product(name: "Algebra", package: "algebra")`
+- `.product(name: "Algebra Cardinal", package: "algebra")`
+- `.product(name: "Algebra Modular", package: "algebra")`
+- `.product(name: "Algebra Monoid Macro", package: "algebra")`
+- `.product(name: "Algebra Shape", package: "algebra")`
+- `.product(name: "Algebra Shape Syntax", package: "algebra")`
+- `.product(name: "Algebra Test Support", package: "algebra")`
+
 ## Products
 
 - `Algebra` (library)
