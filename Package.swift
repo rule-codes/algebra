@@ -61,7 +61,7 @@ let package = Package(
             name: "Algebra Cardinal",
             dependencies: [
                 .target(name: "Algebra"),
-                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Cardinal"])),
             ],
             path: "Sources/Algebra Cardinal"
         ),
@@ -69,13 +69,13 @@ let package = Package(
             name: "Algebra Modular",
             dependencies: [
                 .target(name: "Algebra"),
-                .product(name: "Addition", package: "addition"),
-                .product(name: "Property", package: "property"),
-                .product(name: "Subtraction", package: "subtraction"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Carrier", package: "carrier"),
+                .product(name: "Addition", package: "addition", condition: .when(traits: ["Modular"])),
+                .product(name: "Property", package: "property", condition: .when(traits: ["Modular"])),
+                .product(name: "Subtraction", package: "subtraction", condition: .when(traits: ["Modular"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Modular"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Modular"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Modular"])),
+                .product(name: "Carrier", package: "carrier", condition: .when(traits: ["Modular"])),
             ]
         ),
         .target(
@@ -90,8 +90,8 @@ let package = Package(
             name: "Algebra Shape Syntax",
             dependencies: [
                 .target(name: "Algebra Shape"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
             ]
         ),
         .target(
@@ -105,10 +105,10 @@ let package = Package(
             name: "Algebra Monoid Macro Plugin",
             dependencies: [
                 .target(name: "Algebra Shape Syntax"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
             ]
         ),
         .target(
