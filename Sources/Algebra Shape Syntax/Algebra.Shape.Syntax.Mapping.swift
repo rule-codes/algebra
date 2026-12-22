@@ -93,16 +93,20 @@
                     )
                 }
                 let call = "(\(value))(\(mapped.joined(separator: ", ")))"
+                let binds: Bool
+                if case .tuple = output, codomain != .identity { binds = true } else { binds = false }
                 let result = try emit(
                     codomain,
                     shape: output,
-                    value: call,
+                    value: binds ? "output\(depth)" : call,
                     forward: forward,
                     backward: backward,
                     depth: depth + 1
                 )
-                return
-                    "{ \(arguments.isEmpty ? "" : arguments.joined(separator: ", ") + " in ")\(result) }"
+                let head = arguments.isEmpty ? "" : arguments.joined(separator: ", ") + " in "
+                return binds
+                    ? "{ \(head)let output\(depth) = \(call)\nreturn \(result) }"
+                    : "{ \(head)\(result) }"
 
             default: throw Algebra.Shape.Failure("Swift representation does not match the derived mapping")
             }

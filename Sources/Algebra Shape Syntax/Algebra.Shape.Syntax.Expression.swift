@@ -12,7 +12,11 @@
             case arrow([Algebra.Shape.Syntax.Expression], Algebra.Shape.Syntax.Expression)
             case unsupported(TypeSyntax, Set<String>)
 
-            public init(_ syntax: TypeSyntax, parameters: Set<String>) {
+            public init(_ written: TypeSyntax, parameters: Set<String>) {
+                let syntax =
+                    written.as(ImplicitlyUnwrappedOptionalTypeSyntax.self).map {
+                        TypeSyntax(OptionalTypeSyntax(wrappedType: $0.wrappedType.trimmed))
+                    } ?? written
                 let references = Self.references(in: syntax, parameters: parameters)
                 guard !references.isEmpty else {
                     self = .constant(syntax)

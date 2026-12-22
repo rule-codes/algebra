@@ -55,6 +55,13 @@
             return text == "Self" || text.filter { !$0.isWhitespace } == applied
         }
 
+        private static func isConditionalCase(_ declaration: DeclSyntax) -> Bool {
+            guard let condition = declaration.as(IfConfigDeclSyntax.self) else { return false }
+            return condition.clauses.contains { clause in
+                guard case .decls(let members) = clause.elements else { return false }
+                return members.contains { $0.decl.is(EnumCaseDeclSyntax.self) || isConditionalCase($0.decl) }
+            }
+        }
         public static func validate(_ declaration: EnumDeclSyntax) throws(Algebra.Shape.Failure) {
             guard
                 declaration.genericParameterClause?.parameters.allSatisfy({ $0.inheritedType == nil })
@@ -64,6 +71,13 @@
                 throw Algebra.Shape.Failure(
                     "recursive derivation requires unconstrained regular type parameters"
                 )
+            }
+            guard !declaration.memberBlock.members.contains(where: { isConditionalCase($0.decl) }) else {
+                throw Algebra.Shape.Failure("does not support enum cases inside `#if`")
+            }
+            let names = elements(of: declaration).map(\.name.text)
+            guard Set(names).count == names.count else {
+                throw Algebra.Shape.Failure("does not support two enum cases of one name")
             }
             for item in elements(of: declaration) {
                 for parameter in parameters(of: item) {

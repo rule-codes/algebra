@@ -17,8 +17,15 @@
         public static func members(
             of declaration: some DeclGroupSyntax,
             method: String,
-            parameters mappings: [Parameter]
+            parameters requested: [Parameter]
         ) throws(Algebra.Shape.Failure) -> [DeclSyntax] {
+            let mappings = requested.map {
+                Parameter(
+                    Algebra.Shape.Syntax.Member.unused($0.target, in: declaration),
+                    forward: $0.forward,
+                    backward: $0.backward
+                )
+            }
             let parameters: [String]
             let name: String
             let fields: [Algebra.Shape.Syntax.Expression]
@@ -39,12 +46,17 @@
                 else {
                     throw Algebra.Shape.Failure("requires \(mappings.count) unconstrained generic parameter(s)")
                 }
+                try Algebra.Shape.Syntax.Recursion.validate(value)
                 parameters = generics.parameters.map(\.name.text)
                 name = value.name.text
                 structure = nil
                 cases = Algebra.Shape.Syntax.Recursion.elements(of: value)
-                fields = cases.flatMap { Algebra.Shape.Syntax.Recursion.parameters(of: $0) }.map {
-                    Algebra.Shape.Syntax.Expression($0.type, parameters: Set(parameters))
+                fields = try cases.flatMap { Algebra.Shape.Syntax.Recursion.parameters(of: $0) }.map {
+                    payload throws(Algebra.Shape.Failure) in
+                    Algebra.Shape.Syntax.Expression(
+                        try Algebra.Shape.Syntax.Member.resolving(payload.type, in: value),
+                        parameters: Set(parameters)
+                    )
                 }
             } else {
                 throw Algebra.Shape.Failure("mapping requires a struct or enum")
@@ -73,30 +85,43 @@
             let body: String
             if let structure {
                 let values = try structure.properties.fields.enumerated().map { index, field throws(Algebra.Shape.Failure) in
-                    field.name + ": "
+                    Algebra.Shape.Syntax.Member.unescaped(field.name) + ": "
                         + (try apply(
                             fields[index],
-                            to: "self.\(field.name)",
+                            to: "self.\(Algebra.Shape.Syntax.Member.unescaped(field.name))",
                             forward: forward,
                             backward: backward
                         ))
                 }
                 body = "\(target)(\(values.joined(separator: ", ")))"
             } else {
+                guard let enumeration = declaration.as(EnumDeclSyntax.self) else {
+                    throw Algebra.Shape.Failure("mapping requires a struct or enum")
+                }
+                let names = mappings.flatMap { [$0.forward, $0.backward].compactMap { $0 } }.joined(separator: ", ")
                 let branches = try cases.map { item throws(Algebra.Shape.Failure) in
+                    let element = Algebra.Shape.Syntax.Member.unescaped(item.name.text)
                     let payloads = Algebra.Shape.Syntax.Recursion.parameters(of: item)
-                    if payloads.isEmpty { return "case .\(item.name.text): return .\(item.name.text)" }
-                    let values = try payloads.enumerated().map { index, payload throws(Algebra.Shape.Failure) in
-                        (Algebra.Shape.Syntax.Recursion.label(of: payload).map { "\($0): " } ?? "")
-                            + (try apply(
-                                Algebra.Shape.Syntax.Expression(payload.type, parameters: Set(parameters)),
-                                to: "value\(index)",
-                                forward: forward,
-                                backward: backward
-                            ))
+                    if payloads.isEmpty { return "case .\(element): return .\(element)" }
+                    let labels = payloads.map {
+                        Algebra.Shape.Syntax.Recursion.label(of: $0).map { Algebra.Shape.Syntax.Member.unescaped($0) + ": " } ?? ""
                     }
-                    return
-                        "case let .\(item.name.text)(\(payloads.indices.map { "value\($0)" }.joined(separator: ", "))): return .\(item.name.text)(\(values.joined(separator: ", ")))"
+                    let bound = payloads.indices.map { "value\($0)" }.joined(separator: ", ")
+                    let values = try payloads.enumerated().map { index, payload throws(Algebra.Shape.Failure) in
+                        labels[index]
+                            + (Algebra.Shape.Syntax.Recursion.isRecursive(payload.type, in: enumeration)
+                                ? "value\(index).\(method)(\(names))"
+                                : try apply(
+                                    Algebra.Shape.Syntax.Expression(
+                                        try Algebra.Shape.Syntax.Member.resolving(payload.type, in: enumeration),
+                                        parameters: Set(parameters)
+                                    ),
+                                    to: "value\(index)",
+                                    forward: forward,
+                                    backward: backward
+                                ))
+                    }
+                    return "case let .\(element)(\(bound)): return .\(element)(\(values.joined(separator: ", ")))"
                 }
                 body = "switch self { \(branches.joined(separator: "\n")) }"
             }

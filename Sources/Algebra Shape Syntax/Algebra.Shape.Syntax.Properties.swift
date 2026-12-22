@@ -23,6 +23,9 @@
                         "requires the synthesized memberwise initializer; structs with custom initializers must define their derivation explicitly"
                     )
                 }
+                if declaration.memberBlock.members.contains(where: { Self.isConditionalStorage($0.decl) }) {
+                    reasons.append("does not support stored properties inside `#if`")
+                }
                 for member in declaration.memberBlock.members {
                     guard let variable = member.decl.as(VariableDeclSyntax.self),
                         !variable.modifiers.contains(where: {
@@ -74,5 +77,21 @@
             }
         }
 
+    }
+
+    extension Algebra.Shape.Syntax.Properties {
+        private static func isConditionalStorage(_ declaration: DeclSyntax) -> Bool {
+            guard let condition = declaration.as(IfConfigDeclSyntax.self) else { return false }
+            return condition.clauses.contains { clause in
+                guard case .decls(let members) = clause.elements else { return false }
+                return members.contains { member in
+                    if let variable = member.decl.as(VariableDeclSyntax.self) {
+                        return !variable.modifiers.contains { ["static", "class"].contains($0.name.text) }
+                            && variable.bindings.contains { $0.accessorBlock == nil }
+                    }
+                    return isConditionalStorage(member.decl)
+                }
+            }
+        }
     }
 #endif

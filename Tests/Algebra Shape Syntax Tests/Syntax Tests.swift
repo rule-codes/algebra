@@ -373,3 +373,82 @@
         }
     }
 #endif
+
+#if Syntax
+    extension `Syntax Tests` {
+        @Suite struct `A derived mapping keeps what the declaration says` {}
+    }
+
+    extension `Syntax Tests`.`A derived mapping keeps what the declaration says` {
+
+        static func map(_ source: String) throws -> String {
+            let declaration = try #require(Parser.parse(source: source).statements.first?.item.as(DeclSyntax.self))
+            if let structure = declaration.as(StructDeclSyntax.self) { return try map(structure) }
+            return try map(try #require(declaration.as(EnumDeclSyntax.self)))
+        }
+
+        static func map(_ declaration: some DeclGroupSyntax) throws -> String {
+            try Algebra.Shape.Syntax.Mapping.members(
+                of: declaration,
+                method: "map",
+                parameters: [.init("Mapped", forward: "transform")]
+            ).map(\.description).joined()
+        }
+
+        static func refuses(_ source: String) -> Bool {
+            do {
+                _ = try map(source)
+                return false
+            } catch {
+                return true
+            }
+        }
+
+        @Test
+        func `storage and cases inside an if are refused, not dropped`() {
+            #expect(Self.refuses("struct S<A> { let v: A\n #if DEBUG\n var n: Int = 0\n #endif\n }"))
+            #expect(Self.refuses("enum E<A> { case a(A)\n #if DEBUG\n case b\n #endif\n }"))
+        }
+
+        @Test
+        func `what the derivation cannot carry is refused`() {
+            #expect(Self.refuses("struct S<A> { @Wrapper var v: A }"))
+            #expect(Self.refuses("struct S<A>: ~Copyable { let v: A }"))
+            #expect(Self.refuses("struct S<A> { struct Inner {}; let inner: Inner; let v: A }"))
+        }
+
+        @Test
+        func `a function that returns a tuple is called once`() throws {
+            let text = try Self.map("struct S<A> { let run: () -> (A, A) }")
+            #expect(text.split(separator: "(self.run)()").count == 2)
+        }
+
+        @Test
+        func `cases that share a name are refused, not confused`() {
+            #expect(Self.refuses("enum E<A> { case moved(from: A), moved(to: A) }"))
+        }
+
+        @Test
+        func `a recursive payload is mapped, not copied`() throws {
+            let text = try Self.map("indirect enum L<A> { case empty; case cons(A, Self) }")
+            #expect(text.contains("value1.map(transform)"))
+        }
+
+        @Test
+        func `the derived parameter does not hide a type of the same name`() throws {
+            #expect(try Self.map("struct B<Mapped> { let v: Mapped }").contains("func map<Mapped_>"))
+        }
+
+        @Test
+        func `an alias is written out`() throws {
+            let text = try Self.map("struct S<A> { typealias Pair = (A, A); let p: Pair }")
+            #expect(text.contains("transform((self.p).0)"))
+        }
+
+        @Test
+        func `an implicitly unwrapped field is an optional one, and a keyword needs no backticks after a dot`() throws {
+            #expect(try Self.map("struct S<A> { let n: A! }").contains("(self.n).map"))
+            #expect(try Self.map("struct S<A> { let `default`: A }").contains("default: transform(self.default)"))
+        }
+    }
+#endif
