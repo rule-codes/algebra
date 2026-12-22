@@ -28,12 +28,6 @@
             Array(element.parameterClause?.parameters ?? [])
         }
 
-        public static func pattern(
-            of parameters: [EnumCaseParameterSyntax]
-        ) -> String {
-            arguments(of: parameters)
-        }
-
         public static func arguments(
             of parameters: [EnumCaseParameterSyntax]
         ) -> String {
@@ -104,12 +98,12 @@
             func reaches(_ current: String, target: String, visited: Set<String>) -> Bool {
                 if current == target { return true }
                 guard !visited.contains(current) else { return false }
-                return graph[current, default: []].contains {
+                return graph[current]?.contains {
                     reaches($0, target: target, visited: visited.union([current]))
-                }
+                } == true
             }
-            for name in names {
-                if graph[name, default: []].contains(where: { reaches($0, target: name, visited: []) }) {
+            for (name, referenced) in graph {
+                if referenced.contains(where: { reaches($0, target: name, visited: []) }) {
                     throw Algebra.Shape.Failure(
                         "mutually recursive enums require an explicit multi-sorted fixed-point representation"
                     )

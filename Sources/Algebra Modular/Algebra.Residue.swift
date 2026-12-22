@@ -12,7 +12,7 @@
 
         @inlinable
         public static var capacity: Cardinal {
-            precondition(n > 0, "Algebra.Residue<n> requires a positive modulus n")
+            precondition(n > 0)
             return Cardinal(UInt(n))
         }
     }

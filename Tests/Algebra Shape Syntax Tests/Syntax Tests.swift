@@ -5,6 +5,16 @@
     import Testing
     import Algebra_Shape_Syntax
 
+    private func parsed<Node: DeclSyntaxProtocol>(_ source: String, as type: Node.Type) throws -> Node {
+        try #require(Parser.parse(source: source).statements.first?.item.as(type))
+    }
+
+    private func expression(_ source: String, parameters: Set<String> = ["A"]) throws -> Algebra.Shape.Syntax.Expression {
+        let structure = try parsed("struct S { let value: \(source) }", as: StructDeclSyntax.self)
+        let type = try #require(Algebra.Shape.Syntax.Properties(structure).fields.first?.type)
+        return .init(type, parameters: parameters)
+    }
+
     enum `Syntax Tests` {}
 
     extension `Syntax Tests` {
@@ -203,6 +213,163 @@
             #expect(both.contains("_ restore: @escaping (T) -> A"))
             let function = try members("struct Box<A> { let make: (Int) -> A }", [.init("T", forward: "transform")])
             #expect(function.contains("_ transform: @escaping (A) -> T"))
+        }
+    }
+
+    extension `Syntax Tests`.`Swift syntax reads as a shape only where its form is known` {
+        @Test
+        func `an inherited type is found by name, qualified or not, on a struct, enum or protocol`() throws {
+            typealias Conformance = Algebra.Shape.Syntax.Conformance
+            let structure = try parsed("struct S: Swift.Sendable {}", as: StructDeclSyntax.self)
+            #expect(Conformance.contains("Sendable", in: structure))
+            #expect(!Conformance.contains("Hashable", in: structure))
+            let enumeration = try parsed("enum E: Swift::Hashable {}", as: EnumDeclSyntax.self)
+            #expect(Conformance.contains("Hashable", in: enumeration))
+            let requirement = try parsed("protocol P: Sendable {}", as: ProtocolDeclSyntax.self)
+            #expect(Conformance.contains("Sendable", in: requirement))
+            #expect(!Conformance.contains("Sendable", in: try parsed("actor A {}", as: ActorDeclSyntax.self)))
+            #expect(!Conformance.contains("Sendable", in: try parsed("struct T {}", as: StructDeclSyntax.self)))
+        }
+
+        @Test
+        func `a type is spelled again with its parameters replaced`() throws {
+            let cases: [(String, String)] = [
+                ("A", "B"),
+                ("Int", "Int"),
+                ("[A]", "[B]"),
+                ("A?", "(B)?"),
+                ("(first: A, _: Int, A)", "(first: B, Int, B)"),
+                ("(A, A) -> Int", "(B, B) -> Int"),
+                ("Set<A>", "Set<A>"),
+            ]
+            for (source, spelled) in cases {
+                #expect(try expression(source).spelling(replacing: ["A": "B"]) == spelled)
+            }
+            #expect(try expression("A").spelling(replacing: [:]) == "A")
+        }
+
+        @Test
+        func `a tuple reports the first unsupported type it holds`() throws {
+            #expect(
+                try expression("(Int, Set<A>)").diagnostic
+                    == "unsupported type constructor, effect, or ownership in `Set<A>`; supply an explicit implementation"
+            )
+            #expect(try expression("(Int, A)").diagnostic == nil)
+        }
+
+        @Test
+        func `a stored property says whether it is mutable and how it starts`() throws {
+            let structure = try parsed(
+                "struct S { let fixed: Int = 1; var free: Int }",
+                as: StructDeclSyntax.self
+            )
+            let fields = Algebra.Shape.Syntax.Properties(structure).fields
+            #expect(fields.map(\.isMutable) == [false, true])
+            #expect(fields.map { $0.initial?.trimmedDescription } == ["1", nil])
+        }
+
+        @Test
+        func `a record writes its spelling, unpacking, declarations and initializer`() throws {
+            let record = try Algebra.Shape.Syntax.Record([
+                .init("first", type: "Int", label: "_", initial: "0", mutable: false),
+                .init("second", type: "String", access: "private "),
+            ])
+            #expect(record.spelling == "(Int, String)")
+            #expect(record.unpacking("value").expression == "(value.0, value.1)")
+            #expect(record.declarations(access: "public ") == ["public let first: Int = 0", "private var second: String"])
+            #expect(
+                try record.initializer(access: "public ", prelude: "check()")
+                    == "public init(_ first: Int = 0, second: String) {\ncheck()\nself.first = first\nself.second = second\n}"
+            )
+            #expect(
+                try record.initializer(access: "", parameters: ["second"])
+                    == "init(second: String) {\nself.second = second\n}"
+            )
+            let single = try record.selecting(["second"])
+            #expect(single.spelling == "String")
+            #expect(single.unpacking("value").expression == "value")
+            #expect(try record.selecting([]).spelling == "Void")
+        }
+
+        @Test
+        func `the payloads of a case give their labels and the arguments that name them`() throws {
+            typealias Recursion = Algebra.Shape.Syntax.Recursion
+            let enumeration = try parsed("enum E { case empty, full(count: Int, _ other: E, Int) }", as: EnumDeclSyntax.self)
+            let elements = Recursion.elements(of: enumeration)
+            #expect(Recursion.parameters(of: elements[0]).isEmpty)
+            let parameters = Recursion.parameters(of: elements[1])
+            #expect(parameters.map { Recursion.label(of: $0) } == ["count", nil, nil])
+            #expect(Recursion.arguments(of: parameters) == "count: value0, value1, value2")
+        }
+
+        @Test
+        func `a recursive enum is a sum of products with its own occurrences as the variable`() throws {
+            let variable = Algebra.Shape.Variable("X")
+            let list = try parsed("enum List<A> { case end; indirect case node(A, List<A>) }", as: EnumDeclSyntax.self)
+            #expect(
+                try Algebra.Shape.Syntax.Recursion.polynomial(of: list, variable: variable)
+                    == .sum([
+                        .product([]),
+                        .product([.atom(.init("A", scope: ["Swift"])), .variable(variable)]),
+                    ])
+            )
+        }
+
+        @Test
+        func `an enum without generic parameters recurses through its own name`() throws {
+            typealias Recursion = Algebra.Shape.Syntax.Recursion
+            let chain = try parsed("enum Chain { case end; indirect case link(Int, Chain) }", as: EnumDeclSyntax.self)
+            let type = try #require(Recursion.parameters(of: Recursion.elements(of: chain)[1]).last?.type)
+            #expect(Recursion.isRecursive(type, in: chain))
+            #expect(throws: Never.self) { try Recursion.validate(chain) }
+        }
+
+        @Test
+        func `a namespace rejects mutually recursive enums and takes one that refers one way`() throws {
+            typealias Recursion = Algebra.Shape.Syntax.Recursion
+            let mutual = try parsed(
+                "enum N { enum A { case b(B) }; enum B { case a(A) } }",
+                as: EnumDeclSyntax.self
+            )
+            #expect(throws: Algebra.Shape.Failure.self) { try Recursion.validate(namespace: mutual) }
+            let oneWay = try parsed("enum N { enum A { case b(B) }; enum B { case end } }", as: EnumDeclSyntax.self)
+            #expect(throws: Never.self) { try Recursion.validate(namespace: oneWay) }
+        }
+
+        @Test
+        func `the mapping members of an enum rebuild each case with its payloads transformed`() throws {
+            let enumeration = try parsed(
+                "public enum Value<A> { case none, one(item: A), many([A], A?, (A, label: A)) }",
+                as: EnumDeclSyntax.self
+            )
+            let members = try Algebra.Shape.Syntax.Mapping.members(
+                of: enumeration,
+                method: "map",
+                parameters: [.init("B", forward: "transform")]
+            )
+            let source = try #require(members.first).description
+            #expect(
+                source == """
+                    public func map<B>(_ transform: (A) -> B) -> Value<B> {
+                        switch self { case .none: return .none
+                    case let .one(value0): return .one(item: transform(value0))
+                    case let .many(value0, value1, value2): return .many((value0).map { element0 in transform(element0) }, (value1).map { element0 in transform(element0) }, (transform((value2).0), label: transform((value2).1))) }
+                    }
+                    """
+            )
+        }
+
+        @Test
+        func `mapping members need a struct or an enum with the parameters they map`() throws {
+            typealias Mapping = Algebra.Shape.Syntax.Mapping
+            let other = try parsed("actor A {}", as: ActorDeclSyntax.self)
+            #expect(throws: Algebra.Shape.Failure.self) {
+                try Mapping.members(of: other, method: "map", parameters: [.init("B", forward: "f")])
+            }
+            let constrained = try parsed("enum E<A: Sendable> { case one(A) }", as: EnumDeclSyntax.self)
+            #expect(throws: Algebra.Shape.Failure.self) {
+                try Mapping.members(of: constrained, method: "map", parameters: [.init("B", forward: "f")])
+            }
         }
     }
 #endif

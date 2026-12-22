@@ -5,7 +5,7 @@
     import Testing
     import Algebra_Shape_Syntax
 
-    #if os(macOS)
+    #if os(macOS) || os(Linux)
         @Test func `handwritten algebra materializes and runs as swift`() throws {
             let atom = Algebra.Shape.Atom("Number", scope: ["Study"])
             let value = Algebra.Shape.Expression.atom(atom)
@@ -47,6 +47,39 @@
                 appliedTo: ExprSyntax(stringLiteral: "(3, 9)"),
                 fresh: fresh
             )
+            let number = ExprSyntax(stringLiteral: "4")
+            let identity = Algebra.Shape.Morphism.identity(value)
+            let doubling = Algebra.Shape.Morphism.generator(.init("double"), domain: value, codomain: value)
+            let doubled = Algebra.Shape.Syntax.Interpretation(
+                atoms: [atom: TypeSyntax(stringLiteral: "Int")],
+                representations: [.sum(alternatives): TypeSyntax(stringLiteral: "Choice")],
+                generators: [
+                    .init("double"): ExprSyntax(stringLiteral: "{ $0 * 2 }"),
+                    .init("zero"): ExprSyntax(stringLiteral: "{ (_: Void) -> Int in 0 }"),
+                ]
+            )
+            func apply(_ map: Algebra.Shape.Morphism, _ argument: String) throws -> ExprSyntax {
+                try doubled.expression(map, appliedTo: ExprSyntax(stringLiteral: argument), fresh: fresh)
+            }
+            let composed = try apply(doubling.followed(by: doubling), "3")
+            let paired = try apply(.pairing(from: value, [identity, doubling]), "4")
+            let injected = try apply(.injection(alternatives, at: Ordinal(0)), "4")
+            let eliminated = try apply(
+                .elimination(to: value, [doubling, .generator(.init("zero"), domain: .unit, codomain: value)]),
+                "Choice.branch0(21)"
+            )
+            let terminated = try apply(.terminal(from: value), "\(number)")
+            let evaluated = try apply(.evaluation(domain: value, codomain: value), "({ (x: Int) in x + 1 }, 4)")
+            let impossible = try interpreter.expression(
+                .initial(to: value),
+                appliedTo: ExprSyntax(stringLiteral: "nothing"),
+                fresh: fresh
+            )
+            let single = try interpreter.expression(
+                .projection([value], at: Ordinal(0)),
+                appliedTo: number,
+                fresh: fresh
+            )
             let source = """
                 \(try interpreter.record(record, named: .identifier("Pair")))
                 \(try interpreter.coproduct(alternatives, named: .identifier("Choice")))
@@ -63,11 +96,19 @@
                 let function = \(curried)
                 precondition(function(11) == 11)
                 precondition(\(uncurried) == 9)
+                precondition(\(composed) == 12)
+                precondition(\(paired) == (4, 8))
+                guard case .branch0(4) = \(injected) else { preconditionFailure("wrong injection") }
+                precondition(\(eliminated) == 42)
+                let terminal: Void = \(terminated)
+                precondition(\(evaluated) == 5)
+                precondition(\(single) == 4)
+                func absurd(_ nothing: Never) -> Int { \(impossible) }
                 """
             let process = Process()
             let input = Pipe()
             let output = Pipe()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
             process.arguments = ["swift", "-swift-version", "6", "-"]
             process.standardInput = input
             process.standardOutput = output
@@ -92,6 +133,15 @@
         #expect(throws: Algebra.Shape.Failure.self) { try interpreter.type(.atom(.init("Unknown"))) }
         #expect(throws: Algebra.Shape.Failure.self) { try interpreter.type(.sum([.unit, .unit])) }
         #expect(throws: Algebra.Shape.Failure.self) { try interpreter.type(.effect(.init("Async"), .unit)) }
+    }
+
+    @Test func `interpreting a generator needs its supplied function`() throws {
+        let atom = Algebra.Shape.Atom("Number")
+        let interpreter = Algebra.Shape.Syntax.Interpretation(atoms: [atom: TypeSyntax(stringLiteral: "Int")])
+        let map = Algebra.Shape.Morphism.generator(.init("double"), domain: .atom(atom), codomain: .atom(atom))
+        #expect(throws: Algebra.Shape.Failure.self) {
+            try interpreter.expression(map, appliedTo: ExprSyntax(stringLiteral: "1")) { .identifier($0) }
+        }
     }
 
     @Test func `product interpretation follows maps and retains representation`() throws {

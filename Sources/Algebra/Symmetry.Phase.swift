@@ -9,21 +9,33 @@
                 group: .init(
                     identity: .zero,
                     combining: { lhs, rhs in
-
-                        guard let result = Symmetry.Phase(degrees: lhs.degrees + rhs.degrees) else {
-                            preconditionFailure("a sum of quarter turns is a quarter turn")
+                        switch rhs {
+                        case .zero: lhs
+                        case .quarter: lhs.turned
+                        case .half: lhs.turned.turned
+                        case .threeQuarter: lhs.turned.turned.turned
                         }
-                        return result
                     },
                     inverting: { phase in
-
-                        guard let result = Symmetry.Phase(degrees: -phase.degrees) else {
-                            preconditionFailure("a negated quarter turn is a quarter turn")
+                        switch phase {
+                        case .zero: .zero
+                        case .quarter: .threeQuarter
+                        case .half: .half
+                        case .threeQuarter: .quarter
                         }
-                        return result
                     }
                 )
             )
+        }
+
+        @inlinable
+        package var turned: Symmetry.Phase {
+            switch self {
+            case .zero: .quarter
+            case .quarter: .half
+            case .half: .threeQuarter
+            case .threeQuarter: .zero
+            }
         }
 
         @inlinable

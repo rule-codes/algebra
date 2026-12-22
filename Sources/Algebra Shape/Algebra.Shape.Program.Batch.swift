@@ -8,10 +8,7 @@
                 in signature: Algebra.Shape.Signature,
                 returning result: Algebra.Shape.Expression
             ) throws(Algebra.Shape.Failure) {
-                let byName = Dictionary(
-                    signature.operations.map { ($0.name, $0) },
-                    uniquingKeysWith: { first, _ in first }
-                )
+                let byName = Dictionary(uniqueKeysWithValues: signature.operations.map { ($0.name, $0) })
                 operations = try names.map { name throws(Algebra.Shape.Failure) in
                     guard let operation = byName[name]
                     else {

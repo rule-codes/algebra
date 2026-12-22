@@ -84,4 +84,32 @@
             #expect(Algebra.Law.Commutativity.check(of: Rotation.group.combining, over: [upper, lower]) != nil)
         }
     }
+
+    extension `Symmetry Tests`.`Phase, Rotation and Shear are groups` {
+        @Test
+        func `a phase composes by adding quarter turns and its inverse undoes it`() {
+            for a in Symmetry.Phase.allCases {
+                #expect(a.composed(with: a.inverse) == .zero)
+                for b in Symmetry.Phase.allCases {
+                    #expect(a.composed(with: b).rawValue == (a.rawValue + b.rawValue) % 4)
+                }
+            }
+        }
+
+        @Test
+        func `a rotation concatenated with its inverted rotation is the identity`() {
+            let quarter = Symmetry.Rotation<2, Double>(cos: 0, sin: 1)
+            #expect(quarter.concatenating(quarter.inverted) == .identity)
+            #expect(quarter.concatenating(quarter) != .identity)
+        }
+
+        @Test
+        func `a shear composes by adding its factors and inverts by negating them`() {
+            let shear = Symmetry.Shear<2, Double>(x: 2, y: -3)
+            let undone = shear.composed(with: shear.inverted)
+            #expect(undone.x == 0)
+            #expect(undone.y == 0)
+            #expect(shear.inverted.x == -2)
+        }
+    }
 #endif

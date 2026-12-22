@@ -281,4 +281,147 @@
             }
         }
     }
+
+    extension `Laws Tests`.Shape {
+        static let derivedVariable = Algebra.Shape.Variable("X")
+        static var first: Algebra.Shape.Expression { Algebra.Shape.Expression.atom(a) }
+        static var second: Algebra.Shape.Expression { Algebra.Shape.Expression.atom(b) }
+
+        static func record() throws -> Algebra.Shape.Record {
+            try Algebra.Shape.Record([.init("a", first), .init("b", second)])
+        }
+
+        @Test
+        func `each construction has the shape of the effect it describes`() {
+            let v = Self.first
+            let e = Self.second
+            let truth = Algebra.Shape.Expression.sum([.unit, .unit])
+            typealias Construction = Algebra.Shape.Construction
+            #expect(Construction.predicate(on: v) == .exponential(domain: v, codomain: truth))
+            #expect(Construction.reader(environment: e, value: v) == .exponential(domain: e, codomain: v))
+            #expect(Construction.state(e, value: v) == .exponential(domain: e, codomain: .product([v, e])))
+            #expect(Construction.writer(output: e, value: v) == .product([v, e]))
+            #expect(Construction.exception(failure: e, value: v) == .sum([e, v]))
+            #expect(
+                Construction.continuation(answer: e, value: v)
+                    == .exponential(domain: .exponential(domain: v, codomain: e), codomain: e)
+            )
+        }
+
+        @Test
+        func `a record derives its eliminator, transformations, indices, endomorphism and contexts`() throws {
+            let record = try Self.record()
+            let a = Self.first
+            let b = Self.second
+            #expect(
+                record.eliminator(returning: .unit)
+                    == .product([.exponential(domain: a, codomain: .unit), .exponential(domain: b, codomain: .unit)])
+            )
+            #expect(
+                record.transformations
+                    == .sum([.exponential(domain: a, codomain: a), .exponential(domain: b, codomain: b)])
+            )
+            #expect(record.indices == .sum([.unit, .unit]))
+            #expect(record.endomorphism == .exponential(domain: record.expression, codomain: record.expression))
+            #expect(try record.context(at: "a").record.fields.map(\.name) == ["b"])
+            #expect(throws: Algebra.Shape.Failure.self) { try record.context(at: "c") }
+        }
+
+        @Test
+        func `a family is the sum and product of its fibers and looks one up by index`() throws {
+            let family = try Algebra.Shape.Family(Self.record())
+            #expect(family.sum == .sum([Self.first, Self.second]))
+            #expect(family.product == .product([Self.first, Self.second]))
+            #expect(try family.fiber(at: "b") == Self.second)
+            #expect(throws: Algebra.Shape.Failure.self) { try family.fiber(at: "c") }
+        }
+
+        @Test
+        func `quotient, refinement and theory keep what they are built from`() throws {
+            let quotient = Algebra.Shape.Quotient(Self.first, by: b)
+            #expect(quotient.base == Self.first)
+            #expect(quotient.relation == b)
+            let refinement = Algebra.Shape.Refinement(Self.first, satisfying: b)
+            #expect(refinement.base == Self.first)
+            #expect(refinement.predicate == b)
+            let signature = try Algebra.Shape.Signature([.init("read", input: Self.first, output: Self.second)])
+            let identity = Algebra.Shape.Morphism.identity(Self.first)
+            let theory = try Algebra.Shape.Theory(signature: signature, equations: [.init(identity, identity)])
+            #expect(theory.signature == signature)
+            #expect(theory.equations.count == 1)
+        }
+
+        @Test
+        func `a signature derives exchanges, requests and the step of a state machine`() throws {
+            let signature = try Algebra.Shape.Signature([
+                .init("read", input: Self.first, output: Self.second),
+                .init("write", input: Self.second, output: .unit, effect: a),
+            ])
+            let state = Algebra.Shape.Expression.variable(Self.derivedVariable)
+            #expect(
+                signature.exchanges
+                    == .sum([.product([Self.first, Self.second]), .product([Self.second, .unit])])
+            )
+            #expect(signature.requests == .list(.sum([Self.first, Self.second])))
+            #expect(
+                signature.machine(state: state)
+                    == .product([
+                        .exponential(domain: Self.first, codomain: .product([Self.second, state])),
+                        .exponential(domain: Self.second, codomain: .effect(a, .product([.unit, state]))),
+                    ])
+            )
+            #expect(
+                signature.operations[1].implementation
+                    == .exponential(domain: Self.second, codomain: .effect(a, .unit))
+            )
+        }
+
+        @Test
+        func `an applicative batch gathers the inputs and outputs of the operations it names`() throws {
+            let signature = try Algebra.Shape.Signature([
+                .init("read", input: Self.first, output: Self.second),
+                .init("write", input: Self.second, output: .unit),
+            ])
+            let batch = try Algebra.Shape.Program.Batch(["write", "read"], in: signature, returning: .unit)
+            #expect(batch.inputs == .product([Self.second, Self.first]))
+            #expect(
+                batch.expression
+                    == .product([batch.inputs, .exponential(domain: .product([.unit, Self.second]), codomain: .unit)])
+            )
+            #expect(throws: Algebra.Shape.Failure.self) {
+                try Algebra.Shape.Program.Batch(["close"], in: signature, returning: .unit)
+            }
+        }
+
+        @Test
+        func `substitution reaches every position of a sum, product, function and list`() throws {
+            let x = Algebra.Shape.Expression.variable(Self.derivedVariable)
+            let shape = Algebra.Shape.Expression.sum([x, .product([x, .list(.exponential(domain: x, codomain: x))])])
+            #expect(
+                try shape.substituting([Self.derivedVariable: .unit])
+                    == .sum([.unit, .product([.unit, .list(.exponential(domain: .unit, codomain: .unit))])])
+            )
+            #expect(try x.substituting([:]) == x)
+        }
+
+        @Test
+        func `a function inside a sum or product makes the whole exponential`() {
+            let function = Algebra.Shape.Expression.exponential(domain: .unit, codomain: .unit)
+            #expect(Algebra.Shape.Expression.sum([.unit, function]).hasExponential)
+            #expect(!Algebra.Shape.Expression.product([.unit, .unit]).hasExponential)
+        }
+
+        @Test
+        func `a polynomial turns back into the expression it came from`() throws {
+            let shape = Algebra.Shape.Expression.sum([.zero, .product([.unit, Self.first, .variable(Self.derivedVariable)])])
+            #expect(try Algebra.Shape.Polynomial(shape).expression == shape)
+        }
+
+        @Test
+        func `a value inhabits a list only when every element does`() {
+            let values = Algebra.Shape.Value.list([.unit, .unit])
+            #expect(values.inhabits(.list(.unit)))
+            #expect(!values.inhabits(.list(.zero)))
+        }
+    }
 #endif

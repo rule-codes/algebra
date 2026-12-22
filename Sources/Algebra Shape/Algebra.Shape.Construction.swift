@@ -42,7 +42,6 @@
         public func eliminator(returning result: Algebra.Shape.Expression) -> Algebra.Shape.Expression {
             .product(fields.map { .exponential(domain: $0.type, codomain: result) })
         }
-        public var replacement: Algebra.Shape.Expression { alternatives }
         public var transformations: Algebra.Shape.Expression {
             .sum(fields.map { .exponential(domain: $0.type, codomain: $0.type) })
         }

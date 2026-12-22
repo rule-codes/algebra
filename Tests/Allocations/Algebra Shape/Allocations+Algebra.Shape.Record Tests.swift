@@ -85,17 +85,6 @@
         }
 
         @Test
-        func `Algebra.Shape.Record.replacement builds its expression`() {
-            // CEILING: The result is an expression tree; each indirect case and each array is one heap value.
-            Self.record("Algebra.Shape.Record.replacement", expected: 2) {
-                guard
-                    let record = Self.shapeRecord
-                else { return }
-                Benchmark.consume(record.replacement)
-            }
-        }
-
-        @Test
         func `Algebra.Shape.Record.transformations builds its expression`() {
             // CEILING: The result is an expression tree; each indirect case and each array is one heap value.
             Self.record("Algebra.Shape.Record.transformations", expected: 4) {

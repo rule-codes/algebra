@@ -109,4 +109,40 @@
             }
         }
     }
+
+    extension `Algebra.Z Tests`.Unit {
+        @Test
+        func `moduli are ordered by their cardinal`() throws {
+            let five = try Algebra.Modular.Modulus(Cardinal(5))
+            let seven = try Algebra.Modular.Modulus(Cardinal(7))
+            #expect(five < seven)
+            #expect(!(seven < five))
+        }
+
+        @Test
+        func `compound assignment wraps as the operator it names does`() throws {
+            var value = try Algebra.Z<5>(Ordinal(UInt(3)))
+            let four = try Algebra.Z<5>(Ordinal(UInt(4)))
+            value += four
+            #expect(value.underlying.rawValue == 2)
+            value -= four
+            #expect(value.underlying.rawValue == 3)
+            try value *= four
+            #expect(value.underlying.rawValue == 2)
+        }
+
+        @Test
+        func `the residue ring multiplies modulo n and negates additively`() throws {
+            let ring = try #require(Algebra.Z<5>.ring)
+            let three = try Algebra.Z<5>(Ordinal(UInt(3)))
+            let four = try Algebra.Z<5>(Ordinal(UInt(4)))
+            #expect(ring.multiplying(three, four).underlying.rawValue == 2)
+            #expect(ring.adding(three, ring.negating(three)) == .zero)
+        }
+
+        @Test
+        func `a residue class holds as many residues as its modulus`() {
+            #expect(Algebra.Residue<7>.capacity == Cardinal(7))
+        }
+    }
 #endif
