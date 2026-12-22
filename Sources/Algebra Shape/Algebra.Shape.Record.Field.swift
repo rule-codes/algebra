@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     extension Algebra.Shape.Record {
         public struct Field: Equatable, Sendable {
             public let name: String

@@ -29,11 +29,6 @@ extension Algebra.Semilattice {
     ) -> Element {
         combining(lhs, rhs)
     }
-
-    @inlinable
-    public func join(_ lhs: borrowing Element, _ rhs: borrowing Element) -> Element {
-        combining(lhs, rhs)
-    }
 }
 
 extension Algebra.Semilattice {

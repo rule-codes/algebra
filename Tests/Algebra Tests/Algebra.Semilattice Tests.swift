@@ -26,12 +26,6 @@ extension Semilattice.`Semilattices preserve idempotent combination bounds and i
     }
 
     @Test
-    func `join is alias for combining`() {
-        let maxL = Algebra.Semilattice<Int>(identity: .min, combining: max)
-        #expect(maxL.join(3, 7) == maxL.combining(3, 7))
-    }
-
-    @Test
     func `convenience init produces correct semilattice`() {
         let direct = Algebra.Semilattice<Int>(identity: 0, combining: { Swift::max($0, $1) })
         #expect(direct.identity == 0)
@@ -142,5 +136,18 @@ extension Semilattice.`Semilattices preserve idempotent combination bounds and i
         #expect(l.leq(7, 3) == true)
         #expect(l.leq(3, 7) == false)
         #expect(l.leq(5, 5) == true)
+    }
+
+    @Test
+    func `The maximum's bottom is an identity only for elements not below it, and nothing checks it`() {
+        let atLeastZero = Algebra.Semilattice<Int>.maximum(bottom: 0)
+        #expect(atLeastZero(atLeastZero.identity, -5) == 0)
+    }
+
+    @Test
+    func `The maximum of doubles needs elements other than NaN, which has no place in the order`() {
+        let largest = Algebra.Semilattice<Double>.maximum(bottom: -.infinity)
+        #expect(largest(.nan, 1).isNaN)
+        #expect(largest(1, .nan) == 1)
     }
 }

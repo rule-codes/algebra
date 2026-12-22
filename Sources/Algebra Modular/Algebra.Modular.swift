@@ -1,9 +1,7 @@
 #if Modular
     public import Algebra
     public import Cardinal
-    internal import Carrier
     public import Ordinal
-    internal import Tagged
 
     extension Algebra {
 

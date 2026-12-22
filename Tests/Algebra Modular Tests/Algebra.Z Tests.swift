@@ -41,7 +41,7 @@
             #expect((a + b).underlying.rawValue == 2)
             #expect((a - b).underlying.rawValue == 4)
             #expect((-a).underlying.rawValue == 2)
-            #expect(try (a * b).underlying.rawValue == 2)
+            #expect((a * b).underlying.rawValue == 2)
         }
     }
 
@@ -68,7 +68,7 @@
 
         @Test
         func `ring witnesses use modular identities`() throws {
-            let ring = try #require(Algebra.Z<6>.ring)
+            let ring = Algebra.Z<6>.ring
             let value = try Algebra.Z<6>(Ordinal(UInt(4)))
 
             #expect(ring.ring.additive.combining(value, ring.ring.additive.identity).underlying.rawValue == 4)
@@ -127,13 +127,13 @@
             #expect(value.underlying.rawValue == 2)
             value -= four
             #expect(value.underlying.rawValue == 3)
-            try value *= four
+            value *= four
             #expect(value.underlying.rawValue == 2)
         }
 
         @Test
         func `the residue ring multiplies modulo n and negates additively`() throws {
-            let ring = try #require(Algebra.Z<5>.ring)
+            let ring = Algebra.Z<5>.ring
             let three = try Algebra.Z<5>(Ordinal(UInt(3)))
             let four = try Algebra.Z<5>(Ordinal(UInt(4)))
             #expect(ring.multiplying(three, four).underlying.rawValue == 2)

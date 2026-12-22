@@ -46,5 +46,14 @@
             let b = Cardinal(UInt(5))
             #expect(monoid.combining(a, b) == monoid.combining(b, a))
         }
+
+        #if os(macOS) || os(Linux)
+            @Test(.timeLimit(.minutes(1)))
+            func `combining traps when the sum overflows`() async {
+                await #expect(processExitsWith: .failure) {
+                    _ = Cardinal.monoid.combining(Cardinal(UInt.max), Cardinal.one)
+                }
+            }
+        #endif
     }
 #endif

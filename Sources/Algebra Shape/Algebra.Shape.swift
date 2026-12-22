@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     public import Algebra
 
     extension Algebra {

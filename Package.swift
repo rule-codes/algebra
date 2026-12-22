@@ -33,57 +33,44 @@ let package = Package(
         ),
         .trait(
             name: "Syntax",
-            description: "Algebra Shape Syntax and the @Monoid macro, which take swift-syntax",
-            enabledTraits: ["Shape"]
+            description: "Algebra Shape, Algebra Shape Syntax and the @Monoid macro, which take swift-syntax"
         ),
         .trait(name: "Symmetry", description: "Absorbed swift-symmetry-algebra: Phase and Rotation as groups"),
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/symmetry", branch: "main"),
-        .package(url: "https://github.com/rule-codes/addition", branch: "main"),
-        .package(url: "https://github.com/rule-codes/property", branch: "main"),
-        .package(url: "https://github.com/rule-codes/subtraction", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
-        .package(url: "https://github.com/rule-codes/carrier", branch: "main"),
     ],
     targets: [
         .target(
             name: "Algebra",
             dependencies: [
-                .product(name: "Symmetry", package: "symmetry")
-            ],
-            path: "Sources/Algebra"
+                .product(name: "Symmetry", package: "symmetry", condition: .when(traits: ["Symmetry"]))
+            ]
         ),
         .target(
             name: "Algebra Cardinal",
             dependencies: [
                 .target(name: "Algebra"),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Cardinal"])),
-            ],
-            path: "Sources/Algebra Cardinal"
+            ]
         ),
         .target(
             name: "Algebra Modular",
             dependencies: [
                 .target(name: "Algebra"),
-                .product(name: "Addition", package: "addition", condition: .when(traits: ["Modular"])),
-                .product(name: "Property", package: "property", condition: .when(traits: ["Modular"])),
-                .product(name: "Subtraction", package: "subtraction", condition: .when(traits: ["Modular"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Modular"])),
                 .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Modular"])),
-                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Modular"])),
-                .product(name: "Carrier", package: "carrier", condition: .when(traits: ["Modular"])),
             ]
         ),
         .target(
             name: "Algebra Shape",
             dependencies: [
                 .target(name: "Algebra"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Shape", "Syntax"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Shape", "Syntax"])),
             ]
         ),
         .target(
@@ -123,15 +110,13 @@ let package = Package(
             dependencies: [
                 .target(name: "Algebra"),
                 .target(name: "Algebra Test Support"),
-            ],
-            path: "Tests/Algebra Tests"
+            ]
         ),
         .testTarget(
             name: "Algebra Cardinal Tests",
             dependencies: [
                 .target(name: "Algebra Cardinal")
-            ],
-            path: "Tests/Algebra Cardinal Tests"
+            ]
         ),
         .testTarget(
             name: "Algebra Modular Tests",

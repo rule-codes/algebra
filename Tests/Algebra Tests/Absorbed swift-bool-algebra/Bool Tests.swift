@@ -79,11 +79,11 @@ extension Bool.Semilattice.Unit {
     }
 
     @Test
-    func `callAsFunction and join alias combining`() {
+    func `callAsFunction aliases combining`() {
         let or = Algebra.Semilattice<Bool>.disjunction
         #expect(or(true, false) == or.combining(true, false))
         let and = Algebra.Semilattice<Bool>.conjunction
-        #expect(and.join(true, true) == and.combining(true, true))
+        #expect(and(true, true) == and.combining(true, true))
     }
 }
 
