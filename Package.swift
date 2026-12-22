@@ -149,8 +149,8 @@ let package = Package(
             name: "Algebra Shape Syntax Tests",
             dependencies: [
                 .target(name: "Algebra Shape Syntax"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
             ]
         ),
         .testTarget(
@@ -159,8 +159,8 @@ let package = Package(
                 .target(name: "Algebra Monoid Macro"),
                 .target(name: "Algebra Monoid Macro Plugin"),
                 .target(name: "Algebra Test Support"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
             ]
         ),
     ],
