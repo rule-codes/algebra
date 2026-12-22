@@ -240,7 +240,7 @@
                 ("A?", "(B)?"),
                 ("(first: A, _: Int, A)", "(first: B, Int, B)"),
                 ("(A, A) -> Int", "(B, B) -> Int"),
-                ("Set<A>", "Set<A>"),
+                ("Set<A>", "Set<B>"),
             ]
             for (source, spelled) in cases {
                 #expect(try expression(source).spelling(replacing: ["A": "B"]) == spelled)
@@ -279,7 +279,7 @@
             #expect(record.declarations(access: "public ") == ["public let first: Int = 0", "private var second: String"])
             #expect(
                 try record.initializer(access: "public ", prelude: "check()")
-                    == "public init(_ first: Int = 0, second: String) {\ncheck()\nself.first = first\nself.second = second\n}"
+                    == "public init(second: String) {\ncheck()\nself.second = second\n}"
             )
             #expect(
                 try record.initializer(access: "", parameters: ["second"])

@@ -12,6 +12,16 @@
     }
 
     extension Algebra.Shape.Record {
+        public func eliminator(returning result: Algebra.Shape.Expression) -> Algebra.Shape.Expression {
+            .product(fields.map { .exponential(domain: $0.type, codomain: result) })
+        }
+        public var transformations: Algebra.Shape.Expression {
+            .sum(fields.map { .exponential(domain: $0.type, codomain: $0.type) })
+        }
+        public var indices: Algebra.Shape.Expression { .sum(fields.map { _ in .unit }) }
+        public func context(at label: String) throws(Algebra.Shape.Failure) -> Algebra.Shape.Record.Selection { try excluding([label]) }
+    }
+    extension Algebra.Shape.Record {
         public var expression: Algebra.Shape.Expression { .product(fields.map { $0.type }) }
         public var alternatives: Algebra.Shape.Expression { .sum(fields.map { $0.type }) }
         public var partial: Algebra.Shape.Expression { .product(fields.map { .optional($0.type) }) }

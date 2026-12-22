@@ -32,4 +32,8 @@
             }
         }
     }
+
+    extension Algebra.Shape.Syntax.Record.Field {
+        var isSettled: Bool { !mutable && initial != nil }
+    }
 #endif

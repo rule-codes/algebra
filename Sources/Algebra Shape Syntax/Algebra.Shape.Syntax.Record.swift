@@ -46,7 +46,7 @@
             }
         }
         public var parameters: String {
-            fields.map { field in
+            fields.filter { !$0.isSettled }.map { field in
                 let name =
                     field.label == field.binding ? field.binding : "\(field.label) \(field.binding)"
                 return "\(name): \(field.argument)" + (field.initial.map { " = \($0)" } ?? "")
@@ -58,11 +58,29 @@
             prelude: String = ""
         ) throws(Algebra.Shape.Failure) -> String {
             let record = try selected.map(selecting) ?? self
-            let assignments = record.fields.map { "self.\($0.name) = \($0.binding)" }.joined(
+            let assignments = record.fields.filter { !$0.isSettled }.map { "self.\($0.name) = \($0.binding)" }.joined(
                 separator: "\n"
             )
             return
                 "\(access)init(\(record.parameters)) {\n\(prelude.isEmpty ? "" : prelude + "\n")\(assignments)\n}"
+        }
+    }
+    extension Algebra.Shape.Syntax.Record {
+        public func projecting(_ value: String) -> Algebra.Shape.Syntax.Interpretation.Product {
+            .product(fields.map { .value("\(value).\($0.name)") })
+        }
+
+        public func constructing(
+            _ name: String,
+            from value: Algebra.Shape.Syntax.Interpretation.Product
+        ) throws(Algebra.Shape.Failure) -> String {
+            guard case .product(let components) = value, components.count == fields.count else {
+                throw Algebra.Shape.Failure("record construction requires one value per field")
+            }
+            return name + "("
+                + zip(fields, components).filter { field, _ in !field.isSettled }.map { field, component in
+                    (field.label == "_" ? "" : "\(field.label): ") + component.expression
+                }.joined(separator: ", ") + ")"
         }
     }
 #endif

@@ -83,11 +83,12 @@
             case .sum(let values), .product(let values):
                 let product: Bool
                 product = if case .product = self { true } else { false }
+                let counts = try values.map { value throws(Algebra.Shape.Failure) in
+                    Int(clamping: try value.cardinality(atoms: atoms, variables: variables))
+                }
+                if product && counts.contains(0) { return .zero }
                 var total = product ? 1 : 0
-                for value in values {
-                    guard let next = Int(exactly: try value.cardinality(atoms: atoms, variables: variables)) else {
-                        throw Algebra.Shape.Failure("finite cardinality exceeds Int")
-                    }
+                for next in counts {
                     let result =
                         product
                         ? total.multipliedReportingOverflow(by: next)

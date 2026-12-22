@@ -47,12 +47,12 @@
 
     extension Algebra.Shape.Syntax.Recursion {
         public static func isRecursive(_ type: TypeSyntax, in declaration: EnumDeclSyntax) -> Bool {
-            let text = type.trimmedDescription
+            let text = Algebra.Shape.Syntax.Member.expanded(type, in: declaration).trimmedDescription
             let parameters = declaration.genericParameterClause?.parameters.map(\.name.text) ?? []
             let applied =
                 declaration.name.text
                 + (parameters.isEmpty ? "" : "<" + parameters.joined(separator: ",") + ">")
-            return text == "Self" || text.filter { !$0.isWhitespace } == applied
+            return text == "Self" || text == declaration.name.text || text.filter { !$0.isWhitespace } == applied
         }
 
         private static func isConditionalCase(_ declaration: DeclSyntax) -> Bool {
@@ -82,9 +82,10 @@
             for item in elements(of: declaration) {
                 for parameter in parameters(of: item) {
                     let text = parameter.type.trimmedDescription
-                    let mentionsSelf = parameter.type.tokens(viewMode: .sourceAccurate).contains {
-                        $0.text == "Self" || $0.text == declaration.name.text
-                    }
+                    let mentionsSelf = mentions(
+                        ["Self", declaration.name.text],
+                        in: Algebra.Shape.Syntax.Member.expanded(parameter.type, in: declaration)
+                    )
                     if mentionsSelf && !isRecursive(parameter.type, in: declaration) {
                         throw Algebra.Shape.Failure(
                             "recursive occurrences must be direct regular payloads of Self, not `\(text)`; nested, nonuniform, and mutually recursive forms require an explicit derivation"
@@ -96,16 +97,41 @@
     }
 
     extension Algebra.Shape.Syntax.Recursion {
+        private static func mentions(_ names: Set<String>, in type: TypeSyntax) -> Bool {
+            final class Mentions: SyntaxVisitor {
+                let names: Set<String>
+                var found = false
+                init(_ names: Set<String>) {
+                    self.names = names
+                    super.init(viewMode: .sourceAccurate)
+                }
+                override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
+                    if node.moduleSelector?.moduleName.text != "Swift" && names.contains(node.name.text) { found = true }
+                    return .visitChildren
+                }
+                override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind {
+                    if node.baseType.trimmedDescription != "Swift" && names.contains(node.name.text) { found = true }
+                    return .visitChildren
+                }
+            }
+            let visitor = Mentions(names)
+            visitor.walk(type)
+            return visitor.found
+        }
+    }
+
+    extension Algebra.Shape.Syntax.Recursion {
         public static func validate(namespace declaration: some DeclGroupSyntax) throws(Algebra.Shape.Failure) {
             let declarations = declaration.memberBlock.members.compactMap {
                 $0.decl.as(EnumDeclSyntax.self)
             }
             let names = Set(declarations.map(\.name.text))
+            let owner = declaration.asProtocol((any NamedDeclSyntax).self)?.name.text
             var graph: [String: Set<String>] = [:]
             for enumeration in declarations {
                 graph[enumeration.name.text] = Set(
                     elements(of: enumeration).flatMap { parameters(of: $0) }.flatMap {
-                        Algebra.Shape.Syntax.Expression.references(in: $0.type, parameters: names)
+                        Algebra.Shape.Syntax.Member.references(in: $0.type, to: names, through: owner)
                     }
                 ).subtracting([enumeration.name.text])
             }

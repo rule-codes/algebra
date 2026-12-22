@@ -59,7 +59,7 @@
                     elements.count == 1 ? elements[0] : "(" + elements.joined(separator: ", ") + ")"
 
             case .exponential(let domain, let codomain):
-                result = "(\(try type(domain))) -> \(try type(codomain))"
+                result = "(\(try parameter(domain))) -> \(try type(codomain))"
 
             case .list(let element): result = "[\(try type(element))]"
 
@@ -84,15 +84,10 @@
             let representation = try Algebra.Shape.Syntax.Record(
                 record.fields.map { field throws(Algebra.Shape.Failure) in
                     let syntax = try type(field.type)
-                    let function =
-                        syntax.is(FunctionTypeSyntax.self)
-                        || syntax.as(AttributedTypeSyntax.self)?.baseType.is(
-                            FunctionTypeSyntax.self
-                        ) == true
                     return .init(
                         field.name,
                         type: syntax.trimmedDescription,
-                        argument: (function || escaping.contains(field.name) ? "@escaping " : "")
+                        argument: (Self.isFunction(syntax) || escaping.contains(field.name) ? "@escaping " : "")
                             + syntax.trimmedDescription
                     )
                 }
@@ -130,8 +125,22 @@
             let body = try body(map, value: argument, fresh: fresh)
             return ExprSyntax(
                 stringLiteral:
-                    "({ (\(argument): \(try type(map.domain))) -> \(try type(map.codomain)) in \(body) })(\(value))"
+                    "({ (\(argument): \(try parameter(map.domain))) -> \(try type(map.codomain)) in \(body) })(\(value))"
             )
+        }
+
+        private func parameter(_ expression: Algebra.Shape.Expression) throws(Algebra.Shape.Failure) -> String {
+            let syntax = try type(expression)
+            return (Self.isFunction(syntax) ? "@escaping " : "") + syntax.trimmedDescription
+        }
+
+        private static func isFunction(_ type: TypeSyntax) -> Bool {
+            if type.is(FunctionTypeSyntax.self) { return true }
+            if let attributed = type.as(AttributedTypeSyntax.self) { return isFunction(attributed.baseType) }
+            guard let tuple = type.as(TupleTypeSyntax.self), tuple.elements.count == 1,
+                let element = tuple.elements.first, element.firstName == nil
+            else { return false }
+            return isFunction(element.type)
         }
 
         private func call(
@@ -182,8 +191,12 @@
 
             case .curry(let uncurried):
                 let argument = fresh("argument").text
+                var signature = argument
+                if case .exponential(let input, _) = map.codomain, Self.isFunction(try type(input)) {
+                    signature = "(\(argument): \(try parameter(input)))"
+                }
                 return
-                    "return { \(argument) in \(try call(uncurried, "(\(value), \(argument))", fresh: fresh)) }"
+                    "return { \(signature) in \(try call(uncurried, "(\(value), \(argument))", fresh: fresh)) }"
 
             case .uncurry(let curried):
                 return "return (\(try call(curried, "\(value).0", fresh: fresh)))(\(value).1)"

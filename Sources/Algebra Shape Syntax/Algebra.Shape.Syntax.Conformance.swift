@@ -7,20 +7,16 @@
 
     extension Algebra.Shape.Syntax.Conformance {
         public static func contains(_ name: String, in declaration: some DeclGroupSyntax) -> Bool {
-            let inheritance: InheritanceClauseSyntax?
-            if let value = declaration.as(StructDeclSyntax.self) {
-                inheritance = value.inheritanceClause
-            } else if let value = declaration.as(EnumDeclSyntax.self) {
-                inheritance = value.inheritanceClause
-            } else if let value = declaration.as(ProtocolDeclSyntax.self) {
-                inheritance = value.inheritanceClause
-            } else {
-                return false
+            declaration.inheritanceClause?.inheritedTypes.contains { names($0.type, name) } ?? false
+        }
+
+        private static func names(_ type: TypeSyntax, _ name: String) -> Bool {
+            if let attributed = type.as(AttributedTypeSyntax.self) { return names(attributed.baseType, name) }
+            if let composition = type.as(CompositionTypeSyntax.self) {
+                return composition.elements.contains { names($0.type, name) }
             }
-            return inheritance?.inheritedTypes.contains {
-                let spelling = $0.type.trimmedDescription
-                return spelling == name || spelling == "Swift." + name || spelling == "Swift::" + name
-            } ?? false
+            let spelling = type.trimmedDescription
+            return spelling == name || spelling == "Swift." + name || spelling == "Swift::" + name
         }
     }
 #endif

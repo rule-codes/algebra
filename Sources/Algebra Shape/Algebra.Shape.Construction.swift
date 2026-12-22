@@ -37,15 +37,4 @@
             .exponential(domain: state, codomain: .sum([failure, .product([value, state])]))
         }
     }
-
-    extension Algebra.Shape.Record {
-        public func eliminator(returning result: Algebra.Shape.Expression) -> Algebra.Shape.Expression {
-            .product(fields.map { .exponential(domain: $0.type, codomain: result) })
-        }
-        public var transformations: Algebra.Shape.Expression {
-            .sum(fields.map { .exponential(domain: $0.type, codomain: $0.type) })
-        }
-        public var indices: Algebra.Shape.Expression { .sum(fields.map { _ in .unit }) }
-        public func context(at label: String) throws(Algebra.Shape.Failure) -> Algebra.Shape.Record.Selection { try excluding([label]) }
-    }
 #endif

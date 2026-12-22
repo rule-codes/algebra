@@ -15,9 +15,7 @@
                 self.declaration = declaration
                 var fields: [Field] = []
                 var reasons: [String] = []
-                hasCustomInitializer = declaration.memberBlock.members.contains {
-                    $0.decl.is(InitializerDeclSyntax.self)
-                }
+                hasCustomInitializer = declaration.memberBlock.members.contains { Self.isInitializer($0.decl) }
                 if requiresMemberwise && hasCustomInitializer {
                     reasons.append(
                         "requires the synthesized memberwise initializer; structs with custom initializers must define their derivation explicitly"
@@ -33,11 +31,10 @@
                         })
                     else { continue }
                     let isLazy = variable.modifiers.contains(where: { $0.name.text == "lazy" })
-                    for binding in variable.bindings {
-                        if let accessors = binding.accessorBlock {
-                            if accessors.tokens(viewMode: .sourceAccurate).contains(where: {
-                                ["willSet", "didSet"].contains($0.text)
-                            }) {
+                    let bindings = Array(variable.bindings)
+                    for (index, binding) in bindings.enumerated() {
+                        if binding.accessorBlock != nil {
+                            if Self.isObserved(binding) {
                                 reasons.append("does not support observed stored properties")
                             }
                             continue
@@ -49,7 +46,7 @@
                             continue
                         }
                         let name = identifier.identifier.text
-                        guard let type = binding.typeAnnotation?.type else {
+                        guard let type = Self.annotation(of: bindings[index...]) else {
                             reasons.append(
                                 "requires stored property `\(name)` to have an explicit type annotation"
                             )
@@ -80,6 +77,29 @@
     }
 
     extension Algebra.Shape.Syntax.Properties {
+        private static func isObserved(_ binding: PatternBindingSyntax) -> Bool {
+            guard case .accessors(let accessors) = binding.accessorBlock?.accessors else { return false }
+            return accessors.contains { ["willSet", "didSet"].contains($0.accessorSpecifier.text) }
+        }
+
+        private static func annotation(of bindings: ArraySlice<PatternBindingSyntax>) -> TypeSyntax? {
+            for binding in bindings {
+                if let annotation = binding.typeAnnotation { return annotation.type }
+                guard binding.initializer == nil, binding.accessorBlock == nil else { return nil }
+            }
+            return nil
+        }
+
+        private static func isInitializer(_ declaration: DeclSyntax) -> Bool {
+            guard let condition = declaration.as(IfConfigDeclSyntax.self) else {
+                return declaration.is(InitializerDeclSyntax.self)
+            }
+            return condition.clauses.contains { clause in
+                guard case .decls(let members) = clause.elements else { return false }
+                return members.contains { isInitializer($0.decl) }
+            }
+        }
+
         private static func isConditionalStorage(_ declaration: DeclSyntax) -> Bool {
             guard let condition = declaration.as(IfConfigDeclSyntax.self) else { return false }
             return condition.clauses.contains { clause in
@@ -87,7 +107,7 @@
                 return members.contains { member in
                     if let variable = member.decl.as(VariableDeclSyntax.self) {
                         return !variable.modifiers.contains { ["static", "class"].contains($0.name.text) }
-                            && variable.bindings.contains { $0.accessorBlock == nil }
+                            && variable.bindings.contains { $0.accessorBlock == nil || isObserved($0) }
                     }
                     return isConditionalStorage(member.decl)
                 }

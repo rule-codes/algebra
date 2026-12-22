@@ -67,7 +67,9 @@
                 }
                 let name: String?
                 let arguments: GenericArgumentListSyntax?
-                if let identifier = syntax.as(IdentifierTypeSyntax.self) {
+                if let identifier = syntax.as(IdentifierTypeSyntax.self),
+                    identifier.moduleSelector.map({ $0.moduleName.text == "Swift" }) ?? true
+                {
                     name = identifier.name.text
                     arguments = identifier.genericArgumentClause?.arguments
                 } else if let member = syntax.as(MemberTypeSyntax.self),
@@ -121,6 +123,7 @@
         public func polarity(of parameter: String) -> Algebra.Shape.Polarity {
             algebra.polarity(of: .init(parameter))
         }
+        public var hasArrow: Bool { algebra.hasExponential }
         public var isTraversable: Bool { algebra.isTraversable }
         public var isPolynomial: Bool {
             do {
@@ -149,13 +152,11 @@
     }
 
     extension Algebra.Shape.Syntax.Expression {
-        public var hasArrow: Bool { algebra.hasExponential }
-    }
-
-    extension Algebra.Shape.Syntax.Expression {
         public func spelling(replacing parameters: [String: String]) -> String {
             switch self {
-            case .constant(let type), .unsupported(let type, _): type.trimmedDescription
+            case .constant(let type), .unsupported(let type, _):
+                Renaming(parameters).rewrite(type).trimmedDescription
+
             case .parameter(let name): parameters[name] ?? name
             case .array(let element): "[\(element.spelling(replacing: parameters))]"
             case .optional(let element): "(\(element.spelling(replacing: parameters)))?"
@@ -170,6 +171,31 @@
             case .arrow(let inputs, let output):
                 "(" + inputs.map { $0.spelling(replacing: parameters) }.joined(separator: ", ")
                     + ") -> " + output.spelling(replacing: parameters)
+            }
+        }
+    }
+
+    extension Algebra.Shape.Syntax.Expression {
+        private final class Renaming: SyntaxRewriter {
+            let parameters: [String: String]
+
+            init(_ parameters: [String: String]) {
+                self.parameters = parameters
+                super.init(viewMode: .sourceAccurate)
+            }
+
+            override func visit(_ node: IdentifierTypeSyntax) -> TypeSyntax {
+                if node.moduleSelector == nil, node.genericArgumentClause == nil,
+                    let renamed = parameters[node.name.text]
+                {
+                    return TypeSyntax(
+                        node.with(
+                            \.name,
+                            .identifier(renamed, leadingTrivia: node.name.leadingTrivia, trailingTrivia: node.name.trailingTrivia)
+                        )
+                    )
+                }
+                return super.visit(node)
             }
         }
     }

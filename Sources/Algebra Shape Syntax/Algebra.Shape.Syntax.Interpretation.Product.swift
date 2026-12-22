@@ -40,23 +40,4 @@
             }
         }
     }
-
-    extension Algebra.Shape.Syntax.Record {
-        public func projecting(_ value: String) -> Algebra.Shape.Syntax.Interpretation.Product {
-            .product(fields.map { .value("\(value).\($0.name)") })
-        }
-
-        public func constructing(
-            _ name: String,
-            from value: Algebra.Shape.Syntax.Interpretation.Product
-        ) throws(Algebra.Shape.Failure) -> String {
-            guard case .product(let components) = value, components.count == fields.count else {
-                throw Algebra.Shape.Failure("record construction requires one value per field")
-            }
-            return name + "("
-                + zip(fields, components).map { field, component in
-                    (field.label == "_" ? "" : "\(field.label): ") + component.expression
-                }.joined(separator: ", ") + ")"
-        }
-    }
 #endif
