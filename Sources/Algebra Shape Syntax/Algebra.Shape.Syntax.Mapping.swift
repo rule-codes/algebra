@@ -93,8 +93,7 @@
                     )
                 }
                 let call = "(\(value))(\(mapped.joined(separator: ", ")))"
-                let binds: Bool
-                if case .tuple = output, codomain != .identity { binds = true } else { binds = false }
+                let binds = if case .tuple = output, codomain != .identity { true } else { false }
                 let result = try emit(
                     codomain,
                     shape: output,
