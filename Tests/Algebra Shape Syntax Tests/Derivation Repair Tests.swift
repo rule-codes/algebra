@@ -303,5 +303,14 @@
             let polynomial = Algebra.Shape.Polynomial.product([.atom(atom), .atom(atom), .zero])
             #expect(try polynomial.cardinality(atoms: [atom: 9_223_372_036_854_775_807]) == 0)
         }
+
+        @Test
+        func `a parameter named self does not shadow the value being initialized`() throws {
+            let record = try Algebra.Shape.Syntax.Record([.init("`self`", type: "Int"), .init("self_", type: "Int")])
+            let initializer = try record.initializer(access: "")
+
+            #expect(initializer.contains("self.`self` = self__"))
+            #expect(initializer.contains("`self` self__: Int"))
+        }
     }
 #endif

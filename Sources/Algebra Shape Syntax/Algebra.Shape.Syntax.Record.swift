@@ -45,10 +45,16 @@
                     + ($0.initial.map { " = \($0)" } ?? "")
             }
         }
+        private func internalName(of field: Field) -> String {
+            guard field.binding.filter({ $0 != "`" }) == "self" else { return field.binding }
+            var name = "self_"
+            while fields.contains(where: { $0.binding == name }) { name += "_" }
+            return name
+        }
         public var parameters: String {
             fields.filter { !$0.isSettled }.map { field in
-                let name =
-                    field.label == field.binding ? field.binding : "\(field.label) \(field.binding)"
+                let binding = internalName(of: field)
+                let name = field.label == binding ? binding : "\(field.label) \(binding)"
                 return "\(name): \(field.argument)" + (field.initial.map { " = \($0)" } ?? "")
             }.joined(separator: ", ")
         }
@@ -58,7 +64,7 @@
             prelude: String = ""
         ) throws(Algebra.Shape.Failure) -> String {
             let record = try selected.map(selecting) ?? self
-            let assignments = record.fields.filter { !$0.isSettled }.map { "self.\($0.name) = \($0.binding)" }.joined(
+            let assignments = record.fields.filter { !$0.isSettled }.map { "self.\($0.name) = \(record.internalName(of: $0))" }.joined(
                 separator: "\n"
             )
             return

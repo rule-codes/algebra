@@ -62,6 +62,9 @@
                 return members.contains { $0.decl.is(EnumCaseDeclSyntax.self) || isConditionalCase($0.decl) }
             }
         }
+        public static func hasConditionalCases(_ declaration: EnumDeclSyntax) -> Bool {
+            declaration.memberBlock.members.contains { isConditionalCase($0.decl) }
+        }
         public static func validate(_ declaration: EnumDeclSyntax) throws(Algebra.Shape.Failure) {
             guard
                 declaration.genericParameterClause?.parameters.allSatisfy({ $0.inheritedType == nil })
@@ -72,7 +75,7 @@
                     "recursive derivation requires unconstrained regular type parameters"
                 )
             }
-            guard !declaration.memberBlock.members.contains(where: { isConditionalCase($0.decl) }) else {
+            guard !hasConditionalCases(declaration) else {
                 throw Algebra.Shape.Failure("does not support enum cases inside `#if`")
             }
             let names = elements(of: declaration).map(\.name.text)
