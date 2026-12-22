@@ -36,7 +36,7 @@ let package = Package(
             description: "Algebra Shape Syntax and the @Monoid macro, which take swift-syntax",
             enabledTraits: ["Shape"]
         ),
-        .trait(name: "Symmetry", description: "Absorbed swift-symmetry-algebra: Phase, Rotation and Shear as groups"),
+        .trait(name: "Symmetry", description: "Absorbed swift-symmetry-algebra: Phase and Rotation as groups"),
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
