@@ -20,3 +20,7 @@ extension Algebra.Law {
         }
     }
 }
+
+extension Algebra.Law.Violation: Swift.Sendable where Element: Swift.Sendable {}
+extension Algebra.Law.Violation: Swift.Equatable where Element: Swift.Equatable {}
+extension Algebra.Law.Violation: Swift.Hashable where Element: Swift.Hashable {}
