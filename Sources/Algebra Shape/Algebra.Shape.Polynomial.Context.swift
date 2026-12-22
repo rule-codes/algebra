@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     extension Algebra.Shape.Polynomial {
         public struct Context: Hashable, Sendable {
             public let alternative: Int

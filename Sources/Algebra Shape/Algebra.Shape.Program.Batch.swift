@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     extension Algebra.Shape.Program {
         public struct Batch: Equatable, Sendable {
             public let operations: [Algebra.Shape.Operation]

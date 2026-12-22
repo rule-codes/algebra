@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     import Testing
     import Algebra_Shape
 

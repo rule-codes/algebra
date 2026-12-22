@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     extension Algebra.Shape {
         public struct Recursion: Equatable, Sendable {
             public let kind: Kind

@@ -7,8 +7,6 @@
         public enum Error: Swift::Error, Hashable, Sendable {
 
             case bounds(Ordinal)
-
-            case arithmetic
         }
     }
 #endif

@@ -21,24 +21,15 @@
                         let d =
                             lhs.matrix[1][0] * rhs.matrix[0][1]
                             + lhs.matrix[1][1] * rhs.matrix[1][1]
-                        var m = InlineArray<2, InlineArray<2, Scalar>>(
-                            repeating: InlineArray<2, Scalar>(repeating: .zero)
-                        )
-                        m[0][0] = a
-                        m[0][1] = b
-                        m[1][0] = c
-                        m[1][1] = d
-                        return Self(matrix: m)
+                        return Self(matrix: [[a, b], [c, d]])
                     },
                     inverting: { rotation in
-                        var m = InlineArray<2, InlineArray<2, Scalar>>(
-                            repeating: InlineArray<2, Scalar>(repeating: .zero)
+                        Self(
+                            matrix: [
+                                [rotation.matrix[0][0], rotation.matrix[1][0]],
+                                [rotation.matrix[0][1], rotation.matrix[1][1]],
+                            ]
                         )
-                        m[0][0] = rotation.matrix[0][0]
-                        m[0][1] = rotation.matrix[1][0]
-                        m[1][0] = rotation.matrix[0][1]
-                        m[1][1] = rotation.matrix[1][1]
-                        return Self(matrix: m)
                     }
                 )
             )

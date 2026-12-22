@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     extension Algebra.Shape {
         public struct Isomorphism: Equatable, Sendable {
             public let forward: Morphism

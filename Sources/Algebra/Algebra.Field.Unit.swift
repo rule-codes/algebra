@@ -3,9 +3,9 @@ extension Algebra.Field {
     @frozen
     public struct Unit {
 
-        public var element: Element
+        public let element: Element
 
-        public var inverse: Element
+        public let inverse: Element
 
         @usableFromInline
         internal init(element: Element, inverse: Element) {
