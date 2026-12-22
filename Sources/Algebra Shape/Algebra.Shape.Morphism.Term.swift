@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     extension Algebra.Shape.Morphism {
         public indirect enum Term: Equatable, Sendable {
             case identity

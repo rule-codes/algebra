@@ -15,7 +15,9 @@
                 self.declaration = declaration
                 var fields: [Field] = []
                 var reasons: [String] = []
-                hasCustomInitializer = declaration.memberBlock.members.contains { Self.isInitializer($0.decl) }
+                hasCustomInitializer = declaration.memberBlock.members.contains {
+                    Self.declaresInitializer($0.decl)
+                }
                 if requiresMemberwise && hasCustomInitializer {
                     reasons.append(
                         "requires the synthesized memberwise initializer; structs with custom initializers must define their derivation explicitly"
@@ -90,13 +92,12 @@
             return nil
         }
 
-        private static func isInitializer(_ declaration: DeclSyntax) -> Bool {
-            guard let condition = declaration.as(IfConfigDeclSyntax.self) else {
-                return declaration.is(InitializerDeclSyntax.self)
-            }
+        private static func declaresInitializer(_ declaration: DeclSyntax) -> Bool {
+            if declaration.is(InitializerDeclSyntax.self) { return true }
+            guard let condition = declaration.as(IfConfigDeclSyntax.self) else { return false }
             return condition.clauses.contains { clause in
                 guard case .decls(let members) = clause.elements else { return false }
-                return members.contains { isInitializer($0.decl) }
+                return members.contains { declaresInitializer($0.decl) }
             }
         }
 

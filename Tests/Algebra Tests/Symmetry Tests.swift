@@ -23,6 +23,15 @@
         }
 
         @Test
+        func `Rotation's group laws need a rotation, and nothing checks it`() {
+            let scaled = Rotation(cos: 2, sin: 0)
+            #expect(scaled.concatenating(scaled.inverted) == Self.matrix(4, 0, 0, 4))
+            let reflection = Self.matrix(1, 0, 0, -1)
+            let quarter = Rotation(.quarter)
+            #expect(reflection.concatenating(quarter) != quarter.concatenating(reflection))
+        }
+
+        @Test
         func `The phase group adds quarter turns modulo four with zero as its identity`() {
             let group = Symmetry.Phase.group
             #expect(group.identity == .zero)

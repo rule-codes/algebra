@@ -19,43 +19,50 @@
         }
 
         @Test
-        func `Tagged.init(_:) checks its residue`() {
-            Self.record("Tagged.init(_:)", expected: 0) {
+        func `Algebra.Modular.Element.init(_:) checks its residue`() {
+            Self.record("Algebra.Modular.Element.init(_:)", expected: 0) {
                 do { Benchmark.consume(try Algebra.Z<5>(Self.ordinal)) } catch {}
             }
         }
 
         @Test
-        func `Tagged.zero reduces zero`() {
-            Self.record("Tagged.zero", expected: 0) {
+        func `Algebra.Modular.Element.zero reduces zero`() {
+            Self.record("Algebra.Modular.Element.zero", expected: 0) {
                 Benchmark.consume(Algebra.Z<5>.zero)
             }
         }
 
         @Test
-        func `Tagged.one reduces one`() {
-            Self.record("Tagged.one", expected: 0) {
+        func `Algebra.Modular.Element.one reduces one`() {
+            Self.record("Algebra.Modular.Element.one", expected: 0) {
                 Benchmark.consume(Algebra.Z<5>.one)
             }
         }
 
         @Test
-        func `Tagged.negated negates its residue`() {
-            Self.record("Tagged.negated", expected: 0) {
+        func `Algebra.Modular.Element.negated negates its residue`() {
+            Self.record("Algebra.Modular.Element.negated", expected: 0) {
                 Benchmark.consume(Self.three.negated)
             }
         }
 
         @Test
-        func `Tagged.+(_:_:) adds two residues`() {
-            Self.record("Tagged.+(_:_:)", expected: 0) {
+        func `Algebra.Modular.Element.<(_:_:) compares two residues`() {
+            Self.record("Algebra.Modular.Element.<(_:_:)", expected: 0) {
+                Benchmark.consume(Self.three < Self.four)
+            }
+        }
+
+        @Test
+        func `Algebra.Modular.Element.+(_:_:) adds two residues`() {
+            Self.record("Algebra.Modular.Element.+(_:_:)", expected: 0) {
                 Benchmark.consume(Self.three + Self.four)
             }
         }
 
         @Test
-        func `Tagged.+=(_:_:) adds in place`() {
-            Self.record("Tagged.+=(_:_:)", expected: 0) {
+        func `Algebra.Modular.Element.+=(_:_:) adds in place`() {
+            Self.record("Algebra.Modular.Element.+=(_:_:)", expected: 0) {
                 var value = Self.three
                 value += Self.four
                 Benchmark.consume(value)
@@ -63,15 +70,15 @@
         }
 
         @Test
-        func `Tagged.-(_:_:) subtracts two residues`() {
-            Self.record("Tagged.-(_:_:)", expected: 0) {
+        func `Algebra.Modular.Element.-(_:_:) subtracts two residues`() {
+            Self.record("Algebra.Modular.Element.-(_:_:)", expected: 0) {
                 Benchmark.consume(Self.three - Self.four)
             }
         }
 
         @Test
-        func `Tagged.-=(_:_:) subtracts in place`() {
-            Self.record("Tagged.-=(_:_:)", expected: 0) {
+        func `Algebra.Modular.Element.-=(_:_:) subtracts in place`() {
+            Self.record("Algebra.Modular.Element.-=(_:_:)", expected: 0) {
                 var value = Self.three
                 value -= Self.four
                 Benchmark.consume(value)
@@ -79,45 +86,45 @@
         }
 
         @Test
-        func `Tagged.prefix -(_:) negates a residue`() {
-            Self.record("Tagged.prefix -(_:)", expected: 0) {
+        func `Algebra.Modular.Element.prefix -(_:) negates a residue`() {
+            Self.record("Algebra.Modular.Element.prefix -(_:)", expected: 0) {
                 Benchmark.consume(-Self.three)
             }
         }
 
         @Test
-        func `Tagged.*(_:_:) multiplies two residues`() {
-            Self.record("Tagged.*(_:_:)", expected: 0) {
-                do { Benchmark.consume(try Self.three * Self.four) } catch {}
+        func `Algebra.Modular.Element.*(_:_:) multiplies two residues`() {
+            Self.record("Algebra.Modular.Element.*(_:_:)", expected: 0) {
+                Benchmark.consume(Self.three * Self.four)
             }
         }
 
         @Test
-        func `Tagged.*=(_:_:) multiplies in place`() {
-            Self.record("Tagged.*=(_:_:)", expected: 0) {
+        func `Algebra.Modular.Element.*=(_:_:) multiplies in place`() {
+            Self.record("Algebra.Modular.Element.*=(_:_:)", expected: 0) {
                 var value = Self.three
-                do { try value *= Self.four } catch {}
+                value *= Self.four
                 Benchmark.consume(value)
             }
         }
 
         @Test
-        func `Tagged.ring keeps its operations in closures`() {
-            Self.record("Tagged.ring", expected: 0) {
+        func `Algebra.Modular.Element.ring keeps its operations in closures`() {
+            Self.record("Algebra.Modular.Element.ring", expected: 0) {
                 Benchmark.consume(Algebra.Z<5>.ring)
             }
         }
 
         @Test
-        func `Tagged.semiring keeps its operations in closures`() {
-            Self.record("Tagged.semiring", expected: 0) {
+        func `Algebra.Modular.Element.semiring keeps its operations in closures`() {
+            Self.record("Algebra.Modular.Element.semiring", expected: 0) {
                 Benchmark.consume(Algebra.Z<5>.semiring)
             }
         }
 
         @Test
-        func `Tagged.field() keeps its operations in closures`() {
-            Self.record("Tagged.field()", expected: 0) {
+        func `Algebra.Modular.Element.field() keeps its operations in closures`() {
+            Self.record("Algebra.Modular.Element.field()", expected: 0) {
                 Benchmark.consume(Algebra.Z<5>.field())
             }
         }

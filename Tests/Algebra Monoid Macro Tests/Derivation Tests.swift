@@ -36,6 +36,12 @@
         }
 
         @Test
+        func `A public struct's monoid is public whatever its fields' types, which the macro cannot see`() throws {
+            let members = try #require(try Self.members("public struct Totals { let count: Hidden }"))
+            #expect(members.hasPrefix("public static func monoid(count: Algebra::Algebra.Monoid<Hidden>)"))
+        }
+
+        @Test
         func `Static and computed properties are not fields`() throws {
             let members = try #require(
                 try Self.members(

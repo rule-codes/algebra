@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     extension Algebra.Shape {
         public indirect enum Mapping: Equatable, Sendable {
             case identity

@@ -132,4 +132,11 @@
         #expect(throws: Algebra.Shape.Failure.self) { try positions("(A) -> Int") }
         #expect(throws: Algebra.Shape.Failure.self) { try positions("Unknown<A>") }
     }
+    @Test func `an initializer inside a conditional block is a custom initializer`() throws {
+        let file = Parser.parse(source: "struct S { var a: Int\n#if DEBUG\ninit(b: Int) { a = b }\n#endif\n}")
+        let declaration = try #require(file.statements.first?.item.as(StructDeclSyntax.self))
+        let analysis = Algebra.Shape.Syntax.Properties(declaration, memberwise: .required)
+        #expect(analysis.hasCustomInitializer)
+        #expect(!analysis.diagnostics.isEmpty)
+    }
 #endif

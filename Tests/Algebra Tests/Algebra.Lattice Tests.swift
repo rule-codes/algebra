@@ -105,3 +105,13 @@ extension Lattice.`Lattices preserve join meet bounds and induced ordering` {
         #expect(l.leq(5, 5) == true)
     }
 }
+
+extension Lattice.`Lattices preserve join meet bounds and induced ordering` {
+
+    @Test
+    func `An ordered lattice's bottom and top must bound every element, and nothing checks it`() {
+        let digits = Algebra.Lattice<Int>.ordered(bottom: 0, top: 10)
+        #expect(digits.join(digits.bottom, -1) == 0)
+        #expect(digits.meet(digits.top, 20) == 10)
+    }
+}

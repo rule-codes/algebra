@@ -22,8 +22,21 @@
             static var capacity: Cardinal { Cardinal(UInt(4_294_967_311)) }
         }
 
-        typealias Large = Tagged<Capacity<62>, Ordinal>
-        typealias Edge = Tagged<Capacity<32>, Ordinal>
+        enum Mersenne: Algebra.Residual {
+            static var capacity: Cardinal { Cardinal(UInt(2_305_843_009_213_693_951)) }
+        }
+
+        enum Largest: Algebra.Residual {
+            static var capacity: Cardinal { Cardinal(UInt.max - 58) }
+        }
+
+        enum Carmichael: Algebra.Residual {
+            static var capacity: Cardinal { Cardinal(UInt(561)) }
+        }
+
+        enum Pseudoprime: Algebra.Residual {
+            static var capacity: Cardinal { Cardinal(UInt(3_215_031_751)) }
+        }
 
         @Test
         func `Adding, subtracting and reducing accept any ordinal and reduce it first`() throws {
@@ -49,33 +62,48 @@
         }
 
         @Test
-        func `Multiplying fails when the raw product overflows, even when the reduced result would fit`() throws {
-            let large = try Large(Ordinal(UInt(1) << 32))
-            #expect(throws: Algebra.Modular.Error.arithmetic) { try large * large }
+        func `Multiplying reduces the full-width product, so a large modulus never fails`() throws {
+            typealias Residue = Algebra.Modular.Element<Mersenne>
+            let minusOne = -Residue.one
+            #expect(minusOne * minusOne == Residue.one)
+            let large = try Algebra.Modular.Element<Capacity<62>>(Ordinal(UInt(1) << 32))
+            #expect(large * large == .zero)
         }
 
         @Test
-        func `A ring exists only while the square of the largest residue fits`() throws {
-            #expect(Edge.ring != nil)
-            #expect(Tagged<Successor<32>, Ordinal>.ring == nil)
-            #expect(Large.ring == nil)
-            #expect(Large.semiring == nil)
+        func `Every capacity has a ring that multiplies as the operator does`() throws {
+            typealias Residue = Algebra.Modular.Element<Successor<32>>
+            let largest = try Residue(Ordinal(UInt(4_294_967_296)))
+            #expect(Residue.ring.multiplying(largest, largest) == largest * largest)
+            #expect((largest * largest).underlying.rawValue == 1)
         }
 
         @Test
-        func `Inside the ring, multiplication never fails`() throws {
-            let ring = try #require(Edge.ring)
-            let largest = try Edge(Ordinal(UInt(4_294_967_295)))
-            #expect(ring.multiplying(largest, largest) == (try largest * largest))
-            #expect(ring.multiplying(largest, largest).underlying.rawValue == 1)
-        }
-
-        @Test
-        func `A field exists only for a prime modulus with a ring`() {
+        func `A field exists only for a prime modulus, however large`() {
             #expect(Algebra.Z<1>.field() == nil)
+            #expect(Algebra.Z<2>.field() != nil)
             #expect(Algebra.Z<6>.field() == nil)
             #expect(Algebra.Z<7>.field() != nil)
-            #expect(Tagged<Prime, Ordinal>.field() == nil)
+            #expect(Algebra.Z<1369>.field() == nil)
+            #expect(Algebra.Modular.Element<Carmichael>.field() == nil)
+            #expect(Algebra.Modular.Element<Pseudoprime>.field() == nil)
+            #expect(Algebra.Modular.Element<Successor<32>>.field() == nil)
+            #expect(Algebra.Modular.Element<Prime>.field() != nil)
+            #expect(Algebra.Modular.Element<Mersenne>.field() != nil)
+            #expect(Algebra.Modular.Element<Largest>.field() != nil)
+        }
+
+        @Test
+        func `The reciprocal under a large prime multiplies to one`() throws {
+            typealias Residue = Algebra.Modular.Element<Largest>
+            let field = try #require(Residue.field())
+            let element = try Residue(Ordinal(UInt(1_234_567_890_123)))
+            #expect(element * (try field.reciprocal(element)) == .one)
+        }
+
+        @Test
+        func `A residue takes no integer literal, so it cannot start outside its class`() {
+            #expect(!(Algebra.Z<5>.self is any ExpressibleByIntegerLiteral.Type))
         }
 
         @Test

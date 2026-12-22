@@ -1,4 +1,4 @@
-#if Shape
+#if Shape || Syntax
     extension Algebra.Shape {
         public struct Refinement: Equatable, Sendable {
             public let base: Expression

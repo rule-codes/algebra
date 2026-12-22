@@ -1,5 +1,4 @@
 #if Modular
-    public import Algebra
     public import Cardinal
     public import Ordinal
 
@@ -28,34 +27,25 @@
         }
 
         @inlinable
-        init(_ a: Ordinal, times b: Ordinal, modulo modulus: Cardinal) throws(Algebra.Modular.Error) {
-            let lhs = a.rawValue
-            let (product, overflow) = lhs.multipliedReportingOverflow(by: b.rawValue)
-            guard !overflow else { throw .arithmetic }
-            self.init(product % modulus.rawValue)
-        }
-
-        @inlinable
-        init(fullWidth a: Ordinal, times b: Ordinal, modulo modulus: Cardinal) {
+        init(_ a: Ordinal, times b: Ordinal, modulo modulus: Cardinal) {
             let m = modulus.rawValue
             let product = (a.rawValue % m).multipliedFullWidth(by: b.rawValue % m)
             self.init(m.dividingFullWidth(product).remainder)
         }
 
         @inlinable
-        init(inverting a: Ordinal, modulo modulus: Cardinal) {
-            let m = Int(bitPattern: modulus)
-            var oldR = Int(bitPattern: a)
-            var r = m
-            var oldS = 1
-            var s = 0
-            while r != 0 {
-                let q = oldR / r
-                (oldR, r) = (r, oldR - q * r)
-                (oldS, s) = (s, oldS - q * s)
+        init(_ base: Ordinal, power exponent: UInt, modulo modulus: Cardinal) {
+            var result = Ordinal(UInt(1) % modulus.rawValue)
+            var square = base
+            var remaining = exponent
+            while remaining > 0 {
+                if !remaining.isMultiple(of: 2) {
+                    result = Ordinal(result, times: square, modulo: modulus)
+                }
+                square = Ordinal(square, times: square, modulo: modulus)
+                remaining >>= 1
             }
-            let result = oldS % m
-            self.init(UInt(result < 0 ? result + m : result))
+            self = result
         }
     }
 #endif
