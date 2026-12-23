@@ -242,7 +242,7 @@
                     let payloads = Algebra.Shape.Syntax.Recursion.parameters(of: item)
                     if payloads.isEmpty { return "case .\(element): return .\(element)" }
                     let labels = payloads.map {
-                        Algebra.Shape.Syntax.Recursion.label(of: $0).map { Algebra.Shape.Syntax.Member.unescaped($0) + ": " } ?? ""
+                        Algebra.Shape.Syntax.Recursion.label(of: $0).map { Algebra.Shape.Syntax.Recursion.argument($0) + ": " } ?? ""
                     }
                     let values = payloads.indices.map { Self.bound("value\($0)", avoiding: functions) }
                     let bound = values.joined(separator: ", ")

@@ -21,6 +21,41 @@
                 : modifiers.contains { $0.name.text == "package" } ? "package " : ""
         }
 
+        public static func isUnavailable(_ element: EnumCaseElementSyntax) -> Bool {
+            availabilities(of: element).contains { arguments in
+                arguments.first?.argument.trimmedDescription == "*"
+                    && arguments.contains { $0.argument.trimmedDescription == "unavailable" }
+            }
+        }
+
+        public static func conditions(of element: EnumCaseElementSyntax) -> [String] {
+            availabilities(of: element).compactMap { arguments in
+                let texts = arguments.map { $0.argument.trimmedDescription }
+                guard let first = texts.first, first != "*", first.lowercased() != "swift" else { return nil }
+                if first.contains(where: \.isWhitespace) {
+                    return "#available(\(texts.joined(separator: ", ")))"
+                }
+                for argument in arguments.dropFirst() {
+                    guard case .availabilityLabeledArgument(let labeled) = argument.argument,
+                        labeled.label.text == "introduced"
+                    else { continue }
+                    return "#available(\(first) \(labeled.value.trimmedDescription), *)"
+                }
+                return nil
+            }
+        }
+
+        private static func availabilities(of element: EnumCaseElementSyntax) -> [AvailabilityArgumentListSyntax] {
+            let attributes = element.parent?.parent?.as(EnumCaseDeclSyntax.self)?.attributes ?? []
+            return attributes.compactMap { attribute in
+                guard case .attribute(let attribute) = attribute,
+                    attribute.attributeName.trimmedDescription == "available",
+                    case .availability(let arguments) = attribute.arguments
+                else { return nil }
+                return arguments
+            }
+        }
+
         public static func elements(
             of declaration: EnumDeclSyntax
         ) -> [EnumCaseElementSyntax] {
@@ -40,8 +75,16 @@
         ) -> String {
             parameters.enumerated().map { index, parameter in
                 guard let label = label(of: parameter) else { return "value\(index)" }
-                return "\(label): value\(index)"
+                return "\(argument(label)): value\(index)"
             }.joined(separator: ", ")
+        }
+
+        static func argument(_ label: String) -> String {
+            guard label.count > 2, label.hasPrefix("`"), label.hasSuffix("`") else { return label }
+            let bare = String(label.dropFirst().dropLast())
+            let isWord =
+                bare.first?.isNumber == false && bare.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" }
+            return isWord && bare != "_" && bare != "inout" ? bare : label
         }
 
         public static func label(
