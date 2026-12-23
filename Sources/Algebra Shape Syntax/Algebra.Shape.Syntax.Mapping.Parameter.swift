@@ -12,3 +12,7 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Syntax.Mapping.Parameter: Swift.Sendable {}
+extension Algebra.Shape.Syntax.Mapping.Parameter: Swift.Equatable {}
+extension Algebra.Shape.Syntax.Mapping.Parameter: Swift.Hashable {}

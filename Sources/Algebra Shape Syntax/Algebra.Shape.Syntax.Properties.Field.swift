@@ -16,3 +16,5 @@
         public var initial: ExprSyntax? { binding.initializer?.value }
     }
 #endif
+
+extension Algebra.Shape.Syntax.Properties.Field: Swift.Sendable {}

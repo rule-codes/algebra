@@ -7,3 +7,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Record.Selection: Swift.Hashable {}

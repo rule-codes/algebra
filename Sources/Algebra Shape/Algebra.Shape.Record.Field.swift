@@ -10,3 +10,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Record.Field: Swift.Hashable {}

@@ -69,3 +69,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Record: Swift.Hashable {}

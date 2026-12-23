@@ -10,3 +10,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Quotient: Swift.Hashable {}

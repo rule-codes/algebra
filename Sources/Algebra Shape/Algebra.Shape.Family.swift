@@ -17,3 +17,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Family: Swift.Hashable {}

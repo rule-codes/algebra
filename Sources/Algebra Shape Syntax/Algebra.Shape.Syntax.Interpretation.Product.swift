@@ -41,3 +41,7 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Syntax.Interpretation.Product: Swift.Sendable {}
+extension Algebra.Shape.Syntax.Interpretation.Product: Swift.Equatable {}
+extension Algebra.Shape.Syntax.Interpretation.Product: Swift.Hashable {}

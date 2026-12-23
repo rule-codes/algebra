@@ -94,3 +94,7 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Syntax.Record: Swift.Sendable {}
+extension Algebra.Shape.Syntax.Record: Swift.Equatable {}
+extension Algebra.Shape.Syntax.Record: Swift.Hashable {}

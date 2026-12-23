@@ -29,3 +29,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Program.Batch: Swift.Hashable {}

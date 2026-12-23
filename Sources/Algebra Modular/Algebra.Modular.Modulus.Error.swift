@@ -3,7 +3,7 @@
 
     extension Algebra.Modular.Modulus {
 
-        public enum Error: Swift::Error, Hashable, Sendable {
+        public enum Error: Swift::Error, Hashable {
 
             case zero
         }

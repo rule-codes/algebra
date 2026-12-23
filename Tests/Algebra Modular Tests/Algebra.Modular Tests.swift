@@ -56,6 +56,16 @@
         }
 
         @Test
+        func `Residues are ordered as their representatives and form a semiring`() throws {
+            let two = try Algebra.Z<7>(Ordinal(UInt(2)))
+            let five = try Algebra.Z<7>(Ordinal(UInt(5)))
+            #expect(two < five)
+            #expect(!(five < two))
+            let semiring = Algebra.Z<7>.semiring.semiring
+            #expect(semiring.multiplicative.combining(semiring.additive.combining(two, five), five) == .zero)
+        }
+
+        @Test
         func `One is one reduced modulo n, so in Z of one it equals zero`() {
             #expect(Algebra.Z<1>.one == Algebra.Z<1>.zero)
             #expect(Algebra.Z<5>.one.underlying.rawValue == 1)

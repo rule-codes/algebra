@@ -58,3 +58,5 @@
 
     }
 #endif
+
+extension Algebra.Shape.Syntax.Product: Swift.Sendable {}

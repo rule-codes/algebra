@@ -18,3 +18,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Morphism.Term: Swift.Hashable {}

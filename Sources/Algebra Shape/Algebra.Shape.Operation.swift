@@ -23,3 +23,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Operation: Swift.Hashable {}

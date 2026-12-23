@@ -232,3 +232,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Syntax.Interpretation: Swift.Sendable {}

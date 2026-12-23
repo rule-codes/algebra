@@ -4,7 +4,7 @@
 
     extension Algebra.Modular {
 
-        public enum Error: Swift::Error, Hashable, Sendable {
+        public enum Error: Swift::Error, Hashable {
 
             case bounds(Ordinal)
         }

@@ -13,3 +13,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Equation: Swift.Hashable {}

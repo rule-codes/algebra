@@ -142,3 +142,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Morphism: Swift.Hashable {}

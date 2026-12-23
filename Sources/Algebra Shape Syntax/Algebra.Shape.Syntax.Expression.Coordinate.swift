@@ -12,3 +12,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Syntax.Expression.Coordinate: Swift.Sendable {}

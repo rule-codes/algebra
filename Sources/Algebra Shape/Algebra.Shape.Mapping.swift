@@ -70,3 +70,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Mapping: Swift.Hashable {}

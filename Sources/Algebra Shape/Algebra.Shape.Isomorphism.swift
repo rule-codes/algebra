@@ -38,3 +38,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Isomorphism: Swift.Hashable {}

@@ -32,3 +32,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Value: Swift.Hashable {}

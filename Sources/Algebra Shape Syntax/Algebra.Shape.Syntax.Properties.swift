@@ -116,3 +116,5 @@
         }
     }
 #endif
+
+extension Algebra.Shape.Syntax.Properties: Swift.Sendable {}

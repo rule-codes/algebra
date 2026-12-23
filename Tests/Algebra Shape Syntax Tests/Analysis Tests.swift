@@ -146,6 +146,12 @@
         #expect(positions == ["A (root).0", "Rest element1"])
     }
 
+    @Test func `a static property inside a conditional block is not conditional storage`() throws {
+        let file = Parser.parse(source: "struct S { var a: Int\n#if DEBUG\nstatic var b: Int = 1\n#endif\n}")
+        let declaration = try #require(file.statements.first?.item.as(StructDeclSyntax.self))
+        #expect(Algebra.Shape.Syntax.Properties(declaration, memberwise: .required).diagnostics.isEmpty)
+    }
+
     @Test func `an initializer inside a conditional block is a custom initializer`() throws {
         let file = Parser.parse(source: "struct S { var a: Int\n#if DEBUG\ninit(b: Int) { a = b }\n#endif\n}")
         let declaration = try #require(file.statements.first?.item.as(StructDeclSyntax.self))
