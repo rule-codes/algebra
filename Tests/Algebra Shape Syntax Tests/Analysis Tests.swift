@@ -132,6 +132,20 @@
         #expect(throws: Algebra.Shape.Failure.self) { try positions("(A) -> Int") }
         #expect(throws: Algebra.Shape.Failure.self) { try positions("Unknown<A>") }
     }
+
+    @Test func `traversal over several parameters says which one each position holds`() throws {
+        let positions: [String] = try Algebra.Shape.Syntax.Traversal.interpret(
+            Algebra.Shape.Syntax.Expression(try #require(type("(A, [Rest], Int)")), parameters: ["A", "Rest"]),
+            value: "root",
+            parameters: ["A", "Rest"],
+            constant: { _, _ in [] },
+            transform: { ["\($0) \($1)"] },
+            collection: { _, _, _, positions in positions },
+            product: { _, fields, _ in fields.flatMap { $0.1 } }
+        )
+        #expect(positions == ["A (root).0", "Rest element1"])
+    }
+
     @Test func `an initializer inside a conditional block is a custom initializer`() throws {
         let file = Parser.parse(source: "struct S { var a: Int\n#if DEBUG\ninit(b: Int) { a = b }\n#endif\n}")
         let declaration = try #require(file.statements.first?.item.as(StructDeclSyntax.self))

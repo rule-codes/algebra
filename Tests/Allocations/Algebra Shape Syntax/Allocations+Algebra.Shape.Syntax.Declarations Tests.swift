@@ -177,7 +177,7 @@
 
         @Test
         func `Algebra.Shape.Syntax.Recursion.access(of:) reads its modifiers`() {
-            Self.record("Algebra.Shape.Syntax.Recursion.access(of:)", expected: 0) {
+            Self.record("Algebra.Shape.Syntax.Recursion.access(of:in:)", expected: 0) {
                 guard
                     let enumeration = Self.syntaxEnum
                 else { return }

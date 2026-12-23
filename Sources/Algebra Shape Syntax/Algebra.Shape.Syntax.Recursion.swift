@@ -8,10 +8,52 @@
     }
 
     extension Algebra.Shape.Syntax.Recursion {
-        public static func access(of declaration: some DeclGroupSyntax) -> String {
-            declaration.modifiers.contains { $0.name.tokenKind == .keyword(.public) }
+        public static func access(of declaration: some DeclGroupSyntax, in lexicalContext: [Syntax] = []) -> String {
+            let states: (DeclModifierSyntax) -> Bool = {
+                $0.detail == nil && ["open", "public", "package", "internal", "fileprivate", "private"].contains($0.name.text)
+            }
+            let modifiers =
+                declaration.modifiers.contains(where: states)
+                ? declaration.modifiers
+                : lexicalContext.first?.as(ExtensionDeclSyntax.self)?.modifiers ?? declaration.modifiers
+            return modifiers.contains { $0.name.tokenKind == .keyword(.public) }
                 ? "public "
-                : declaration.modifiers.contains { $0.name.text == "package" } ? "package " : ""
+                : modifiers.contains { $0.name.text == "package" } ? "package " : ""
+        }
+
+        public static func isUnavailable(_ element: EnumCaseElementSyntax) -> Bool {
+            availabilities(of: element).contains { arguments in
+                arguments.first?.argument.trimmedDescription == "*"
+                    && arguments.contains { $0.argument.trimmedDescription == "unavailable" }
+            }
+        }
+
+        public static func conditions(of element: EnumCaseElementSyntax) -> [String] {
+            availabilities(of: element).compactMap { arguments in
+                let texts = arguments.map { $0.argument.trimmedDescription }
+                guard let first = texts.first, first != "*", first.lowercased() != "swift" else { return nil }
+                if first.contains(where: \.isWhitespace) {
+                    return "#available(\(texts.joined(separator: ", ")))"
+                }
+                for argument in arguments.dropFirst() {
+                    guard case .availabilityLabeledArgument(let labeled) = argument.argument,
+                        labeled.label.text == "introduced"
+                    else { continue }
+                    return "#available(\(first) \(labeled.value.trimmedDescription), *)"
+                }
+                return nil
+            }
+        }
+
+        private static func availabilities(of element: EnumCaseElementSyntax) -> [AvailabilityArgumentListSyntax] {
+            let attributes = element.parent?.parent?.as(EnumCaseDeclSyntax.self)?.attributes ?? []
+            return attributes.compactMap { attribute in
+                guard case .attribute(let attribute) = attribute,
+                    attribute.attributeName.trimmedDescription == "available",
+                    case .availability(let arguments) = attribute.arguments
+                else { return nil }
+                return arguments
+            }
         }
 
         public static func elements(
@@ -33,8 +75,16 @@
         ) -> String {
             parameters.enumerated().map { index, parameter in
                 guard let label = label(of: parameter) else { return "value\(index)" }
-                return "\(label): value\(index)"
+                return "\(argument(label)): value\(index)"
             }.joined(separator: ", ")
+        }
+
+        static func argument(_ label: String) -> String {
+            guard label.count > 2, label.hasPrefix("`"), label.hasSuffix("`") else { return label }
+            let bare = String(label.dropFirst().dropLast())
+            let isWord =
+                bare.first?.isNumber == false && bare.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" }
+            return isWord && bare != "_" && bare != "inout" ? bare : label
         }
 
         public static func label(
@@ -47,12 +97,18 @@
 
     extension Algebra.Shape.Syntax.Recursion {
         public static func isRecursive(_ type: TypeSyntax, in declaration: EnumDeclSyntax) -> Bool {
-            let text = Algebra.Shape.Syntax.Member.expanded(type, in: declaration).trimmedDescription
+            let text = unparenthesized(Algebra.Shape.Syntax.Member.expanded(type, in: declaration)).trimmedDescription
             let parameters = declaration.genericParameterClause?.parameters.map(\.name.text) ?? []
             let applied =
                 declaration.name.text
                 + (parameters.isEmpty ? "" : "<" + parameters.joined(separator: ",") + ">")
             return text == "Self" || text == declaration.name.text || text.filter { !$0.isWhitespace } == applied
+        }
+
+        private static func unparenthesized(_ type: TypeSyntax) -> TypeSyntax {
+            let elements = type.as(TupleTypeSyntax.self)?.elements
+            guard elements?.count == 1, let element = elements?.first, element.firstName == nil else { return type }
+            return unparenthesized(element.type)
         }
 
         private static func isConditionalCase(_ declaration: DeclSyntax) -> Bool {
@@ -65,7 +121,14 @@
         public static func hasConditionalCases(_ declaration: EnumDeclSyntax) -> Bool {
             declaration.memberBlock.members.contains { isConditionalCase($0.decl) }
         }
-        public static func validate(_ declaration: EnumDeclSyntax) throws(Algebra.Shape.Failure) {
+        public static func validate(
+            _ declaration: EnumDeclSyntax,
+            in lexicalContext: [Syntax]? = nil
+        ) throws(Algebra.Shape.Failure) {
+            let suppresses = declaration.inheritanceClause?.inheritedTypes.contains { $0.type.is(SuppressedTypeSyntax.self) }
+            guard suppresses != true else {
+                throw Algebra.Shape.Failure("does not support a type that suppresses `Copyable` or `Escapable`")
+            }
             guard
                 declaration.genericParameterClause?.parameters.allSatisfy({ $0.inheritedType == nil })
                     ?? true,
@@ -86,7 +149,8 @@
                 for parameter in parameters(of: item) {
                     let text = parameter.type.trimmedDescription
                     let mentionsSelf = mentions(
-                        ["Self", declaration.name.text],
+                        declaration.name.text,
+                        within: lexicalContext.map(path(of:)),
                         in: Algebra.Shape.Syntax.Member.expanded(parameter.type, in: declaration)
                     )
                     if mentionsSelf && !isRecursive(parameter.type, in: declaration) {
@@ -100,24 +164,54 @@
     }
 
     extension Algebra.Shape.Syntax.Recursion {
-        private static func mentions(_ names: Set<String>, in type: TypeSyntax) -> Bool {
+        private static func path(of lexicalContext: [Syntax]) -> [String] {
+            lexicalContext.reversed().flatMap { node -> [String] in
+                if let value = node.as(ExtensionDeclSyntax.self) { return components(of: value.extendedType) }
+                return node.asProtocol((any NamedDeclSyntax).self).map { [$0.name.text] } ?? []
+            }
+        }
+
+        private static func components(of type: TypeSyntax) -> [String] {
+            if let member = type.as(MemberTypeSyntax.self) { return components(of: member.baseType) + [member.name.text] }
+            return type.as(IdentifierTypeSyntax.self).map { [$0.name.text] } ?? []
+        }
+
+        private static func mentions(_ name: String, within path: [String]?, in type: TypeSyntax) -> Bool {
             final class Mentions: SyntaxVisitor {
-                let names: Set<String>
+                let name: String
+                let path: [String]?
+                var scopes: Set<SyntaxIdentifier> = []
                 var found = false
-                init(_ names: Set<String>) {
-                    self.names = names
+                init(_ name: String, path: [String]?) {
+                    self.name = name
+                    self.path = path
                     super.init(viewMode: .sourceAccurate)
                 }
+                private func encloses(_ base: [String]) -> Bool {
+                    guard let path else { return base != ["Swift"] }
+                    guard !path.isEmpty, !base.isEmpty else { return false }
+                    return path.suffix(base.count).elementsEqual(base) || base.dropFirst().elementsEqual(path)
+                }
+                private func isItself(_ type: TypeSyntax) -> Bool {
+                    if let value = type.as(IdentifierTypeSyntax.self) {
+                        return value.moduleSelector?.moduleName.text != "Swift"
+                            && ["Self", name].contains(value.name.text)
+                    }
+                    guard let value = type.as(MemberTypeSyntax.self) else { return false }
+                    return value.name.text == name
+                        && encloses(Algebra.Shape.Syntax.Recursion.components(of: value.baseType))
+                }
                 override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
-                    if node.moduleSelector?.moduleName.text != "Swift" && names.contains(node.name.text) { found = true }
+                    if !scopes.contains(node.id) && isItself(TypeSyntax(node)) { found = true }
                     return .visitChildren
                 }
                 override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind {
-                    if node.baseType.trimmedDescription != "Swift" && names.contains(node.name.text) { found = true }
+                    if !scopes.contains(node.id) && isItself(TypeSyntax(node)) { found = true }
+                    if scopes.contains(node.id) || path != nil && isItself(node.baseType) { scopes.insert(node.baseType.id) }
                     return .visitChildren
                 }
             }
-            let visitor = Mentions(names)
+            let visitor = Mentions(name, path: path)
             visitor.walk(type)
             return visitor.found
         }
