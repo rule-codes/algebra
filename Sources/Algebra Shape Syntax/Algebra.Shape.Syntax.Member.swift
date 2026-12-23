@@ -45,6 +45,7 @@
                     nested.insert(value.name.text)
                 }
             }
+            guard !nested.isEmpty else { return result }
             let owner = declaration.asProtocol((any NamedDeclSyntax).self)?.name.text
             let refused = references(in: result, to: nested, through: owner)
             guard refused.isEmpty else {

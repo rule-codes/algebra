@@ -133,8 +133,8 @@
 
         @Test
         func `Algebra.Shape.Syntax.Product.init(_:arity:memberwise:) reads its declaration`() {
-            // CEILING: The properties of the declaration are read through SwiftSyntax nodes and kept in arrays.
-            Self.record("Algebra.Shape.Syntax.Product.init(_:arity:memberwise:)", expected: 7) {
+            // CEILING: The properties of the declaration are read through SwiftSyntax nodes and kept in arrays; its inheritance and the aliases and nested types of its members are read to refuse what a mapping cannot carry.
+            Self.record("Algebra.Shape.Syntax.Product.init(_:arity:memberwise:)", expected: 8) {
                 guard
                     let declaration = Self.syntaxStruct
                 else { return }
@@ -166,8 +166,8 @@
 
         @Test
         func `Algebra.Shape.Syntax.Recursion.polynomial(of:variable:) builds its polynomial`() {
-            // CEILING: The enumeration is validated, then each case and parameter is read through SwiftSyntax nodes into a polynomial tree.
-            Self.record("Algebra.Shape.Syntax.Recursion.polynomial(of:variable:)", expected: 233) {
+            // CEILING: The enumeration is validated (conditional cases, duplicate names, aliases of itself), then each case and parameter is read through SwiftSyntax nodes into a polynomial tree.
+            Self.record("Algebra.Shape.Syntax.Recursion.polynomial(of:variable:)", expected: 243) {
                 guard
                     let enumeration = Self.syntaxEnum
                 else { return }
@@ -209,8 +209,8 @@
 
         @Test
         func `Algebra.Shape.Syntax.Mapping.members(of:method:parameters:) writes its members`() {
-            // CEILING: The declaration is read as a product first; the result is Swift text parsed into syntax nodes.
-            Self.record("Algebra.Shape.Syntax.Mapping.members(of:method:parameters:)", expected: 13) {
+            // CEILING: The declaration is read as a product first, its tokens are collected to name the generic parameter apart, and each property is visited for the struct itself; the result is Swift text parsed into syntax nodes.
+            Self.record("Algebra.Shape.Syntax.Mapping.members(of:method:parameters:)", expected: 24) {
                 guard
                     let declaration = Self.syntaxStruct
                 else { return }
@@ -336,8 +336,8 @@
 
         @Test
         func `Algebra.Shape.Syntax.Record.constructing(_:from:) writes its text`() {
-            // CEILING: The result is written as strings from each field.
-            Self.record("Algebra.Shape.Syntax.Record.constructing(_:from:)", expected: 3) {
+            // CEILING: The result is written as strings from each field that is not already settled, in an array that grows.
+            Self.record("Algebra.Shape.Syntax.Record.constructing(_:from:)", expected: 4) {
                 guard
                     let record = Self.syntaxRecord,
                     let product = Self.syntaxProduct

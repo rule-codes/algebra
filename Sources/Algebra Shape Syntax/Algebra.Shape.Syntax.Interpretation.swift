@@ -131,7 +131,7 @@
 
         private func parameter(_ expression: Algebra.Shape.Expression) throws(Algebra.Shape.Failure) -> String {
             let syntax = try type(expression)
-            return (Self.isFunction(syntax) ? "@escaping " : "") + syntax.trimmedDescription
+            return (Self.isFunction(syntax) ? "@escaping " : "") + syntax.description
         }
 
         private static func isFunction(_ type: TypeSyntax) -> Bool {

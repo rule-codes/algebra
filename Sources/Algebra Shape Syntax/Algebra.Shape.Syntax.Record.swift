@@ -46,13 +46,16 @@
             }
         }
         private func internalName(of field: Field) -> String {
-            guard field.binding.filter({ $0 != "`" }) == "self" else { return field.binding }
+            guard field.binding == "self" || field.binding == "`self`" else { return field.binding }
             var name = "self_"
             while fields.contains(where: { $0.binding == name }) { name += "_" }
             return name
         }
+        private var assignable: [Field] {
+            fields.contains(where: \.isSettled) ? fields.filter { !$0.isSettled } : fields
+        }
         public var parameters: String {
-            fields.filter { !$0.isSettled }.map { field in
+            assignable.map { field in
                 let binding = internalName(of: field)
                 let name = field.label == binding ? binding : "\(field.label) \(binding)"
                 return "\(name): \(field.argument)" + (field.initial.map { " = \($0)" } ?? "")
@@ -64,7 +67,7 @@
             prelude: String = ""
         ) throws(Algebra.Shape.Failure) -> String {
             let record = try selected.map(selecting) ?? self
-            let assignments = record.fields.filter { !$0.isSettled }.map { "self.\($0.name) = \(record.internalName(of: $0))" }.joined(
+            let assignments = record.assignable.map { "self.\($0.name) = \(record.internalName(of: $0))" }.joined(
                 separator: "\n"
             )
             return
@@ -84,8 +87,9 @@
                 throw Algebra.Shape.Failure("record construction requires one value per field")
             }
             return name + "("
-                + zip(fields, components).filter { field, _ in !field.isSettled }.map { field, component in
-                    (field.label == "_" ? "" : "\(field.label): ") + component.expression
+                + zip(fields, components).compactMap { field, component -> String? in
+                    guard !field.isSettled else { return nil }
+                    return (field.label == "_" ? "" : "\(field.label): ") + component.expression
                 }.joined(separator: ", ") + ")"
         }
     }

@@ -21,13 +21,13 @@
                     throw Algebra.Shape.Failure(properties.diagnostics.joined(separator: "; "))
                 }
                 let suppressed = declaration.inheritanceClause?.inheritedTypes.contains {
-                    $0.type.trimmedDescription.hasPrefix("~")
+                    $0.type.is(SuppressedTypeSyntax.self)
                 }
                 guard suppressed != true else {
                     throw Algebra.Shape.Failure("does not support a type that suppresses `Copyable` or `Escapable`")
                 }
-                let plain = ["usableFromInline", "available", "preconcurrency", "safe", "unsafe", "_spi", "exclusivity"]
-                for field in properties.fields {
+                for field in properties.fields where !field.declaration.attributes.isEmpty {
+                    let plain = ["usableFromInline", "available", "preconcurrency", "safe", "unsafe", "_spi", "exclusivity"]
                     let isPlain = field.declaration.attributes.allSatisfy { element in
                         element.as(AttributeSyntax.self).map { plain.contains($0.attributeName.trimmedDescription) } ?? false
                     }
