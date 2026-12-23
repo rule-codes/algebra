@@ -362,6 +362,14 @@
             #expect(initializer.contains("self.`self` = self__"))
             #expect(initializer.contains("`self` self__: Int"))
         }
+
+        @Test
+        func `a field named as a keyword is constructed with a bare label`() throws {
+            let record = try Algebra.Shape.Syntax.Record([.init("`public`", type: "Int"), .init("`inout`", type: "Int")])
+            let construction = try record.constructing("T", from: .product(record.fields.map { .value($0.binding) }))
+
+            #expect(construction == "T(public: `public`, `inout`: `inout`)")
+        }
     }
 #endif
 

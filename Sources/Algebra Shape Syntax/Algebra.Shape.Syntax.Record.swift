@@ -89,7 +89,7 @@
             return name + "("
                 + zip(fields, components).compactMap { field, component -> String? in
                     guard !field.isSettled else { return nil }
-                    return (field.label == "_" ? "" : "\(field.label): ") + component.expression
+                    return (field.label == "_" ? "" : "\(Algebra.Shape.Syntax.Recursion.argument(field.label)): ") + component.expression
                 }.joined(separator: ", ") + ")"
         }
     }
