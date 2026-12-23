@@ -314,3 +314,68 @@
         }
     }
 #endif
+
+#if Syntax
+    extension `Derivation Repair Tests` {
+        @Test(arguments: [
+            ("enum T {}", "public extension NS {}", "public "),
+            ("enum T {}", "package extension NS {}", "package "),
+            ("internal enum T {}", "public extension NS {}", ""),
+            ("private enum T {}", "public extension NS {}", ""),
+            ("enum T {}", "extension NS {}", ""),
+            ("enum T {}", "public struct NS {}", ""),
+            ("public enum T {}", "extension NS {}", "public "),
+        ])
+        func `an enum takes the access of the extension that holds it`(
+            _ source: String,
+            _ enclosing: String,
+            _ expected: String
+        ) throws {
+            let declaration = try Self.enumeration(source)
+            let context = try #require(Parser.parse(source: enclosing).statements.first?.item.as(DeclSyntax.self))
+            #expect(Algebra.Shape.Syntax.Recursion.access(of: declaration, in: [SwiftSyntax.Syntax(context)]) == expected)
+        }
+
+        @Test(arguments: [
+            "indirect enum Node { case leaf(XML.Node), pair(Node, Node) }",
+            "indirect enum Tree { enum Kind {}; case leaf(Tree.Kind), node(Tree, Tree) }",
+            "indirect enum Tree { enum Kind {}; case leaf(Self.Kind), node(Tree, Self) }",
+            "indirect enum Value<S> { case leaf(Box<S>.Value), node(Value) }",
+        ])
+        func `a type of the enum's name elsewhere, or nested in the enum, is not the enum`(_ source: String) throws {
+            let declaration = try Self.enumeration(source)
+            #expect(throws: Never.self) { try Algebra.Shape.Syntax.Recursion.validate(declaration, in: []) }
+        }
+
+        @Test(arguments: [
+            "indirect enum Node { case node(NS.Node) }",
+            "indirect enum Node { case node(Inner.NS.Node) }",
+            "indirect enum Node { case node(Module.Outer.NS.Node) }",
+            "indirect enum Node { case node(Outer.NS.Node) }",
+            "indirect enum Node { case node([Node].Element) }",
+            "indirect enum Node { case node(Box<Node>.Value) }",
+            "indirect enum Node { case node(Node<Self>.Kind) }",
+            "indirect enum Node { case node(Self?) }",
+        ])
+        func `the enum inside another type stays refused within its own scope`(_ source: String) throws {
+            let declaration = try Self.enumeration(source)
+            let context = try [Self.enumeration("enum NS {}"), Self.enumeration("enum Inner {}")].map { SwiftSyntax.Syntax($0) }
+            let outer = try [Self.enumeration("enum NS {}"), Self.enumeration("enum Outer {}")].map { SwiftSyntax.Syntax($0) }
+            #expect(throws: Algebra.Shape.Failure.self) {
+                try Algebra.Shape.Syntax.Recursion.validate(declaration, in: source.contains("Inner") ? context : outer)
+            }
+        }
+
+        @Test
+        func `a parenthesized payload is the payload`() throws {
+            let declaration = try Self.enumeration("indirect enum T { case node((T), ((Self))) }")
+            #expect(throws: Never.self) { try Algebra.Shape.Syntax.Recursion.validate(declaration) }
+        }
+
+        @Test(arguments: ["~Copyable", "~Escapable", "~Swift.Copyable"])
+        func `an enum that suppresses a capability is refused`(_ suppressed: String) throws {
+            let declaration = try Self.enumeration("indirect enum T: \(suppressed) { case leaf, node(T) }")
+            #expect(throws: Algebra.Shape.Failure.self) { try Algebra.Shape.Syntax.Recursion.validate(declaration) }
+        }
+    }
+#endif
