@@ -147,16 +147,6 @@
             return visitor.found
         }
 
-        private static func isUnavailable(_ element: EnumCaseElementSyntax) -> Bool {
-            guard let declaration = element.parent?.parent?.as(EnumCaseDeclSyntax.self) else { return false }
-            return declaration.attributes.contains { attribute in
-                guard let arguments = attribute.as(AttributeSyntax.self)?.arguments?.as(AvailabilityArgumentListSyntax.self),
-                    arguments.first?.argument.trimmedDescription == "*"
-                else { return false }
-                return arguments.contains { $0.argument.trimmedDescription == "unavailable" }
-            }
-        }
-
         public static func members(
             of declaration: some DeclGroupSyntax,
             method: String,
@@ -195,10 +185,6 @@
                     value.genericWhereClause == nil
                 else {
                     throw Algebra.Shape.Failure("requires \(mappings.count) unconstrained generic parameter(s)")
-                }
-                guard value.inheritanceClause?.inheritedTypes.contains(where: { $0.type.is(SuppressedTypeSyntax.self) }) != true
-                else {
-                    throw Algebra.Shape.Failure("does not support a type that suppresses `Copyable` or `Escapable`")
                 }
                 try Algebra.Shape.Syntax.Recursion.validate(value)
                 parameters = generics.parameters.map(\.name.text)
@@ -251,7 +237,7 @@
                 body = ".init(\(values.joined(separator: ", ")))"
             } else if let enumeration = declaration.as(EnumDeclSyntax.self) {
                 let names = mappings.flatMap { [$0.forward, $0.backward].compactMap { $0 } }.joined(separator: ", ")
-                let branches = try cases.filter { !Self.isUnavailable($0) }.map { item throws(Algebra.Shape.Failure) in
+                let branches = try cases.filter { !Algebra.Shape.Syntax.Recursion.isUnavailable($0) }.map { item throws(Algebra.Shape.Failure) in
                     let element = Algebra.Shape.Syntax.Member.unescaped(item.name.text)
                     let payloads = Algebra.Shape.Syntax.Recursion.parameters(of: item)
                     if payloads.isEmpty { return "case .\(element): return .\(element)" }
