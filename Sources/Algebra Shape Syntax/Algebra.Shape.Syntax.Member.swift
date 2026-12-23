@@ -31,10 +31,48 @@
             in declaration: some DeclGroupSyntax
         ) throws(Algebra.Shape.Failure) -> TypeSyntax {
             let result = expanded(type, in: declaration)
+            let owner = declaration.asProtocol((any NamedDeclSyntax).self)?.name.text
             var nested: Set<String> = []
-            for member in declaration.memberBlock.members {
+            var conditional: [TypeAliasDeclSyntax] = []
+            collect(declaration.memberBlock.members, conditional: false, nested: &nested, aliases: &conditional)
+            if !conditional.isEmpty {
+                let parameters =
+                    declaration.asProtocol((any WithGenericParametersSyntax).self)?.genericParameterClause?.parameters
+                    .map(\.name.text) ?? []
+                let dependent = Set(parameters + ["Self", owner].compactMap { $0 })
+                    .union(nested)
+                    .union(conditional.map(\.name.text))
+                for alias in conditional
+                where alias.genericParameterClause != nil
+                    || !references(in: expanded(alias.initializer.value, in: declaration), to: dependent, through: owner)
+                        .isEmpty
+                {
+                    nested.insert(alias.name.text)
+                }
+            }
+            guard !nested.isEmpty else { return result }
+            let refused = references(in: result, to: nested, through: owner)
+            guard refused.isEmpty else {
+                throw Algebra.Shape.Failure(
+                    "does not support the nested type or conditional type alias `\(refused.sorted().joined(separator: "`, `"))` in a stored type; supply an explicit implementation"
+                )
+            }
+            return result
+        }
+
+        private static func collect(
+            _ members: MemberBlockItemListSyntax,
+            conditional: Bool,
+            nested: inout Set<String>,
+            aliases: inout [TypeAliasDeclSyntax]
+        ) {
+            for member in members {
                 if let alias = member.decl.as(TypeAliasDeclSyntax.self) {
-                    if alias.genericParameterClause != nil { nested.insert(alias.name.text) }
+                    if conditional {
+                        aliases.append(alias)
+                    } else if alias.genericParameterClause != nil {
+                        nested.insert(alias.name.text)
+                    }
                 } else if let value = member.decl.as(StructDeclSyntax.self) {
                     nested.insert(value.name.text)
                 } else if let value = member.decl.as(EnumDeclSyntax.self) {
@@ -43,17 +81,13 @@
                     nested.insert(value.name.text)
                 } else if let value = member.decl.as(ActorDeclSyntax.self) {
                     nested.insert(value.name.text)
+                } else if let condition = member.decl.as(IfConfigDeclSyntax.self) {
+                    for clause in condition.clauses {
+                        guard case .decls(let inner) = clause.elements else { continue }
+                        collect(inner, conditional: true, nested: &nested, aliases: &aliases)
+                    }
                 }
             }
-            guard !nested.isEmpty else { return result }
-            let owner = declaration.asProtocol((any NamedDeclSyntax).self)?.name.text
-            let refused = references(in: result, to: nested, through: owner)
-            guard refused.isEmpty else {
-                throw Algebra.Shape.Failure(
-                    "does not support the nested type `\(refused.sorted().joined(separator: "`, `"))` in a stored type; supply an explicit implementation"
-                )
-            }
-            return result
         }
 
         static func expanded(_ type: TypeSyntax, in declaration: some DeclGroupSyntax) -> TypeSyntax {

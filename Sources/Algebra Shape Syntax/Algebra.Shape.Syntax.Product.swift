@@ -38,7 +38,7 @@
                     }
                 }
                 guard let clause = declaration.genericParameterClause, Int(exactly: arity) == clause.parameters.count,
-                    clause.parameters.allSatisfy({ $0.inheritedType == nil }),
+                    clause.parameters.allSatisfy({ $0.specifier == nil && $0.inheritedType == nil }),
                     declaration.genericWhereClause == nil
                 else {
                     throw Algebra.Shape.Failure("requires \(Int(clamping: arity)) unconstrained type parameter(s)")

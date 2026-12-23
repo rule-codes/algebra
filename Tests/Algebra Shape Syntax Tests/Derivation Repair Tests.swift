@@ -246,6 +246,56 @@
             #expect(throws: Algebra.Shape.Failure.self) { try Self.members(of: structure) }
         }
 
+        #if os(macOS) || os(Linux)
+            @Test
+            func `an unavailable case is left out of the mapping`() throws {
+                let source = "enum E<A> { case value(A), gone\n@available(*, unavailable)\ncase old, older(A) }"
+                let members = try Self.members(of: try Self.enumeration(source))
+                #expect(!members.contains("case .old"))
+                try Self.swift("\(source)\nextension E {\n\(members)\n}\n")
+            }
+
+            @Test(arguments: [
+                "struct S<A> { let Score: A }",
+                "struct transform<A> { let value: A }",
+            ])
+            func `a struct named like a stored property or a mapping function is still built`(_ source: String) throws {
+                let structure = try Self.structure(source.replacingOccurrences(of: "S<A>", with: "Score<A>"))
+                let members = try Self.members(of: structure)
+                try Self.swift("\(structure.description)\nextension \(structure.name.text) {\n\(members)\n}\n")
+            }
+        #endif
+
+        @Test(arguments: [
+            "struct S<A> {\n#if os(Linux)\ntypealias X = A\n#else\ntypealias X = Int\n#endif\nlet v: X }",
+            "struct S<A> { typealias Y = X\n#if DEBUG\ntypealias X = [A]\n#endif\nlet v: Y }",
+            "struct S<A> {\n#if DEBUG\n#if os(Linux)\nstruct I {}\n#endif\n#endif\nlet v: A; let inner: I? }",
+        ])
+        func `a type declared inside if that could follow a parameter is refused`(_ source: String) throws {
+            let structure = try Self.structure(source)
+            #expect(throws: Algebra.Shape.Failure.self) { try Self.members(of: structure) }
+        }
+
+        @Test
+        func `an alias inside if that names no parameter stays a constant`() throws {
+            let structure = try Self.structure("struct S<A> {\n#if DEBUG\ntypealias X = Int\n#endif\nlet v: A; let n: X }")
+            #expect(try Self.members(of: structure).contains("n: self.n"))
+        }
+
+        @Test(arguments: ["~Copyable", "~Escapable"])
+        func `an enum that suppresses a conformance is refused`(_ suppressed: String) throws {
+            let enumeration = try Self.enumeration("enum E<A>: \(suppressed) { case value(A) }")
+            #expect(throws: Algebra.Shape.Failure.self) { try Self.members(of: enumeration) }
+        }
+
+        @Test
+        func `a parameter pack is refused`() throws {
+            let structure = try Self.structure("struct S<each A> { let v: Int }")
+            #expect(throws: Algebra.Shape.Failure.self) { try Self.members(of: structure) }
+            let enumeration = try Self.enumeration("enum E<each A> { case value }")
+            #expect(throws: Algebra.Shape.Failure.self) { try Self.members(of: enumeration) }
+        }
+
         @Test
         func `an alias of Self is a recursive payload`() throws {
             let enumeration = try Self.enumeration("indirect enum L<A> { typealias N = Self; case end, cons(A, N) }")
