@@ -231,6 +231,6 @@
             }
         }
     }
-#endif
 
-extension Algebra.Shape.Syntax.Interpretation: Swift.Sendable {}
+    extension Algebra.Shape.Syntax.Interpretation: Swift.Sendable {}
+#endif

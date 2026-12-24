@@ -35,6 +35,6 @@
             )
         }
     }
-#endif
 
-extension Algebra.Shape.Interface: Swift.Hashable {}
+    extension Algebra.Shape.Interface: Swift.Hashable {}
+#endif

@@ -17,6 +17,6 @@
             case generator(Algebra.Shape.Atom)
         }
     }
-#endif
 
-extension Algebra.Shape.Morphism.Term: Swift.Hashable {}
+    extension Algebra.Shape.Morphism.Term: Swift.Hashable {}
+#endif

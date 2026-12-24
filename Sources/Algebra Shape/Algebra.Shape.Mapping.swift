@@ -69,6 +69,6 @@
             }
         }
     }
-#endif
 
-extension Algebra.Shape.Mapping: Swift.Hashable {}
+    extension Algebra.Shape.Mapping: Swift.Hashable {}
+#endif

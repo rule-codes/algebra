@@ -36,8 +36,8 @@
     extension Algebra.Shape.Syntax.Record.Field {
         var isSettled: Bool { !mutable && initial != nil }
     }
-#endif
 
-extension Algebra.Shape.Syntax.Record.Field: Swift.Sendable {}
-extension Algebra.Shape.Syntax.Record.Field: Swift.Equatable {}
-extension Algebra.Shape.Syntax.Record.Field: Swift.Hashable {}
+    extension Algebra.Shape.Syntax.Record.Field: Swift.Sendable {}
+    extension Algebra.Shape.Syntax.Record.Field: Swift.Equatable {}
+    extension Algebra.Shape.Syntax.Record.Field: Swift.Hashable {}
+#endif

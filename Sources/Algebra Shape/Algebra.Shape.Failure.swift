@@ -7,6 +7,6 @@
             public init(_ description: String) { self.description = description }
         }
     }
-#endif
 
-extension Algebra.Shape.Failure: Swift.Hashable {}
+    extension Algebra.Shape.Failure: Swift.Hashable {}
+#endif

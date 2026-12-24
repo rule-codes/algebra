@@ -16,6 +16,6 @@
             return field.type
         }
     }
-#endif
 
-extension Algebra.Shape.Family: Swift.Hashable {}
+    extension Algebra.Shape.Family: Swift.Hashable {}
+#endif

@@ -6,6 +6,6 @@
             public let projection: Algebra.Shape.Morphism
         }
     }
-#endif
 
-extension Algebra.Shape.Record.Selection: Swift.Hashable {}
+    extension Algebra.Shape.Record.Selection: Swift.Hashable {}
+#endif

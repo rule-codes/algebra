@@ -28,6 +28,6 @@
             .product([inputs, .exponential(domain: outputs, codomain: result)])
         }
     }
-#endif
 
-extension Algebra.Shape.Program.Batch: Swift.Hashable {}
+    extension Algebra.Shape.Program.Batch: Swift.Hashable {}
+#endif

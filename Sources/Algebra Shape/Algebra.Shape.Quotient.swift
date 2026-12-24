@@ -9,6 +9,6 @@
             }
         }
     }
-#endif
 
-extension Algebra.Shape.Quotient: Swift.Hashable {}
+    extension Algebra.Shape.Quotient: Swift.Hashable {}
+#endif

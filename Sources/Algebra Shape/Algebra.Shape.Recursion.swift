@@ -39,6 +39,6 @@
             return try Self(.greatest, variable: variable, body: .product([result, layer]))
         }
     }
-#endif
 
-extension Algebra.Shape.Recursion: Swift.Hashable {}
+    extension Algebra.Shape.Recursion: Swift.Hashable {}
+#endif

@@ -9,6 +9,6 @@
             }
         }
     }
-#endif
 
-extension Algebra.Shape.Record.Field: Swift.Hashable {}
+    extension Algebra.Shape.Record.Field: Swift.Hashable {}
+#endif

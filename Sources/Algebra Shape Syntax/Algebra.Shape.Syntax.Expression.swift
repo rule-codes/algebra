@@ -221,6 +221,6 @@
             return visitor.names
         }
     }
-#endif
 
-extension Algebra.Shape.Syntax.Expression: Swift.Sendable {}
+    extension Algebra.Shape.Syntax.Expression: Swift.Sendable {}
+#endif

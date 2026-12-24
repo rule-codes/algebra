@@ -39,6 +39,6 @@
             )
         }
     }
-#endif
 
-extension Algebra.Shape.Signature: Swift.Hashable {}
+    extension Algebra.Shape.Signature: Swift.Hashable {}
+#endif

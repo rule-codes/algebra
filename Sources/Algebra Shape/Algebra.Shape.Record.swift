@@ -68,6 +68,6 @@
             return try labels.map { labels throws(Algebra.Shape.Failure) in try selecting(labels) }
         }
     }
-#endif
 
-extension Algebra.Shape.Record: Swift.Hashable {}
+    extension Algebra.Shape.Record: Swift.Hashable {}
+#endif

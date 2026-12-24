@@ -12,6 +12,6 @@
             }
         }
     }
-#endif
 
-extension Algebra.Shape.Equation: Swift.Hashable {}
+    extension Algebra.Shape.Equation: Swift.Hashable {}
+#endif

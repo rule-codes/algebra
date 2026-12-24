@@ -15,6 +15,6 @@
         public var isMutable: Bool { declaration.bindingSpecifier.tokenKind == .keyword(.var) }
         public var initial: ExprSyntax? { binding.initializer?.value }
     }
-#endif
 
-extension Algebra.Shape.Syntax.Properties.Field: Swift.Sendable {}
+    extension Algebra.Shape.Syntax.Properties.Field: Swift.Sendable {}
+#endif

@@ -37,6 +37,6 @@
             return Self(forward: selected.projection, backward: inverse.projection)
         }
     }
-#endif
 
-extension Algebra.Shape.Isomorphism: Swift.Hashable {}
+    extension Algebra.Shape.Isomorphism: Swift.Hashable {}
+#endif

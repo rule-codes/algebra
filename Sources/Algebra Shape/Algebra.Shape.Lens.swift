@@ -28,6 +28,6 @@
             )
         }
     }
-#endif
 
-extension Algebra.Shape.Lens: Swift.Hashable {}
+    extension Algebra.Shape.Lens: Swift.Hashable {}
+#endif

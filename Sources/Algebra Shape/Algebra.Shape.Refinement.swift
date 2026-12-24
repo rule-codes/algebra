@@ -9,6 +9,6 @@
             }
         }
     }
-#endif
 
-extension Algebra.Shape.Refinement: Swift.Hashable {}
+    extension Algebra.Shape.Refinement: Swift.Hashable {}
+#endif

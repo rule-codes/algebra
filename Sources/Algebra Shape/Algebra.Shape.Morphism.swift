@@ -141,6 +141,6 @@
             }
         }
     }
-#endif
 
-extension Algebra.Shape.Morphism: Swift.Hashable {}
+    extension Algebra.Shape.Morphism: Swift.Hashable {}
+#endif
