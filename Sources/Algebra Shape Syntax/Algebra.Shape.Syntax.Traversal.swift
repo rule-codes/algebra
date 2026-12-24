@@ -15,10 +15,10 @@
             collection: (Bool, String, String, Output) throws(Algebra.Shape.Failure) -> Output,
             product: (Algebra.Shape.Syntax.Expression, [(String?, Output)], Int) throws(Algebra.Shape.Failure) -> Output
         ) throws(Algebra.Shape.Failure) -> Output {
-            try interpret(
+            try walk(
                 type,
                 value: value,
-                parameters: [parameter],
+                forward: [.init(parameter)],
                 constant: constant,
                 transform: { _, value throws(Algebra.Shape.Failure) in try transform(value) },
                 collection: collection,
@@ -35,12 +35,32 @@
             collection: (Bool, String, String, Output) throws(Algebra.Shape.Failure) -> Output,
             product: (Algebra.Shape.Syntax.Expression, [(String?, Output)], Int) throws(Algebra.Shape.Failure) -> Output
         ) throws(Algebra.Shape.Failure) -> Output {
+            try walk(
+                type,
+                value: value,
+                forward: Set(parameters.lazy.map { .init($0) }),
+                constant: constant,
+                transform: transform,
+                collection: collection,
+                product: product
+            )
+        }
+
+        private static func walk<Output>(
+            _ type: Algebra.Shape.Syntax.Expression,
+            value: String,
+            forward: Set<Algebra.Shape.Variable>,
+            constant: (Algebra.Shape.Syntax.Expression, String) throws(Algebra.Shape.Failure) -> Output,
+            transform: (String, String) throws(Algebra.Shape.Failure) -> Output,
+            collection: (Bool, String, String, Output) throws(Algebra.Shape.Failure) -> Output,
+            product: (Algebra.Shape.Syntax.Expression, [(String?, Output)], Int) throws(Algebra.Shape.Failure) -> Output
+        ) throws(Algebra.Shape.Failure) -> Output {
             guard type.algebra.isTraversable else {
                 throw Algebra.Shape.Failure(
                     "structural traversal requires known, finite traversable positions"
                 )
             }
-            let plan = try Algebra.Shape.Mapping.derive(type.algebra, forward: Set(parameters.map { .init($0) }))
+            let plan = try Algebra.Shape.Mapping.derive(type.algebra, forward: forward)
             func emit(
                 _ plan: Algebra.Shape.Mapping,
                 _ shape: Algebra.Shape.Syntax.Expression,

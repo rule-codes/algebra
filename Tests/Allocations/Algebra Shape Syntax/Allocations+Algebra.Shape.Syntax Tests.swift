@@ -12,6 +12,8 @@
         nonisolated(unsafe) static let forward: [Swift.String: Swift.String] = [Self.name: Self.name]
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
         nonisolated(unsafe) static let one: Swift.Int = 1
+        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
+        nonisolated(unsafe) static let names: Swift.Set<Swift.String> = [Self.name]
 
         @Test
         func `Algebra.Shape.Syntax.Expression.algebra builds its expression`() {
@@ -73,6 +75,26 @@
                             parameter: Self.name,
                             constant: { _, _ in Self.one },
                             transform: { _ in Self.one },
+                            collection: { _, _, _, _ in Self.one },
+                            product: { _, _, _ in Self.one }
+                        )
+                    )
+                } catch {}
+            }
+        }
+
+        @Test
+        func `Algebra.Shape.Syntax.Traversal.interpret(_:value:parameters:constant:transform:collection:product:) derives its plan`() {
+            // CEILING: The syntax is turned into its algebra expression first, a tree of heap values. The traversal plan is derived from it.
+            Self.record("Algebra.Shape.Syntax.Traversal.interpret(_:value:parameters:constant:transform:collection:product:)", expected: 4) {
+                do {
+                    Benchmark.consume(
+                        try Algebra.Shape.Syntax.Traversal.interpret(
+                            Self.shape,
+                            value: Self.name,
+                            parameters: Self.names,
+                            constant: { _, _ in Self.one },
+                            transform: { _, _ in Self.one },
                             collection: { _, _, _, _ in Self.one },
                             product: { _, _, _ in Self.one }
                         )

@@ -20,9 +20,10 @@
             in declaration: some DeclGroupSyntax,
             avoiding reserved: Set<String> = []
         ) -> String {
-            let taken = Set(declaration.tokens(viewMode: .sourceAccurate).map(\.text)).union(reserved)
             var candidate = name
-            while taken.contains(candidate) { candidate += "_" }
+            while reserved.contains(candidate)
+                || declaration.tokens(viewMode: .sourceAccurate).contains(where: { $0.text == candidate })
+            { candidate += "_" }
             return candidate
         }
 

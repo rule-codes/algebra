@@ -46,7 +46,7 @@
         }
 
         private static func availabilities(of element: EnumCaseElementSyntax) -> [AvailabilityArgumentListSyntax] {
-            let attributes = element.parent?.parent?.as(EnumCaseDeclSyntax.self)?.attributes ?? []
+            guard let attributes = element.parent?.parent?.as(EnumCaseDeclSyntax.self)?.attributes else { return [] }
             return attributes.compactMap { attribute in
                 guard case .attribute(let attribute) = attribute,
                     attribute.attributeName.trimmedDescription == "available",

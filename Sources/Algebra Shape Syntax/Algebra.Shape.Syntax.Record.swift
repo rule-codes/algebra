@@ -67,9 +67,10 @@
             prelude: String = ""
         ) throws(Algebra.Shape.Failure) -> String {
             let record = try selected.map(selecting) ?? self
-            let assignments = record.assignable.map { "self.\($0.name) = \(record.internalName(of: $0))" }.joined(
-                separator: "\n"
-            )
+            let assignments = record.assignable.reduce(into: "") { lines, field in
+                if !lines.isEmpty { lines += "\n" }
+                lines += "self.\(field.name) = \(record.internalName(of: field))"
+            }
             return
                 "\(access)init(\(record.parameters)) {\n\(prelude.isEmpty ? "" : prelude + "\n")\(assignments)\n}"
         }
