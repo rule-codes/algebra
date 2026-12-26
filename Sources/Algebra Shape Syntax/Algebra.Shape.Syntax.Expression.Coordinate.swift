@@ -13,4 +13,7 @@
     }
 
     extension Algebra.Shape.Syntax.Expression.Coordinate: Swift.Sendable {}
+
+    extension Algebra.Shape.Syntax.Expression.Coordinate: Swift.Equatable {}
+    extension Algebra.Shape.Syntax.Expression.Coordinate: Swift.Hashable {}
 #endif

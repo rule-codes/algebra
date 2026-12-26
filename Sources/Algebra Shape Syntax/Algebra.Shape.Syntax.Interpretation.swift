@@ -233,4 +233,7 @@
     }
 
     extension Algebra.Shape.Syntax.Interpretation: Swift.Sendable {}
+
+    extension Algebra.Shape.Syntax.Interpretation: Swift.Equatable {}
+    extension Algebra.Shape.Syntax.Interpretation: Swift.Hashable {}
 #endif

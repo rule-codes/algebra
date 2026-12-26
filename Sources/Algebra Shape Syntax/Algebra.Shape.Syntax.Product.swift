@@ -59,4 +59,7 @@
     }
 
     extension Algebra.Shape.Syntax.Product: Swift.Sendable {}
+
+    extension Algebra.Shape.Syntax.Product: Swift.Equatable {}
+    extension Algebra.Shape.Syntax.Product: Swift.Hashable {}
 #endif

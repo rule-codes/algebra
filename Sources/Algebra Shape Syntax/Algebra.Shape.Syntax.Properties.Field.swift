@@ -17,4 +17,7 @@
     }
 
     extension Algebra.Shape.Syntax.Properties.Field: Swift.Sendable {}
+
+    extension Algebra.Shape.Syntax.Properties.Field: Swift.Equatable {}
+    extension Algebra.Shape.Syntax.Properties.Field: Swift.Hashable {}
 #endif
