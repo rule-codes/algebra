@@ -202,23 +202,26 @@
 
     extension Algebra.Shape.Syntax.Expression {
         public static func references(in syntax: TypeSyntax, parameters: Set<String>) -> Set<String> {
-            final class References: SyntaxVisitor {
-                let parameters: Set<String>
-                var names: Set<String> = []
-                init(_ parameters: Set<String>) {
-                    self.parameters = parameters
-                    super.init(viewMode: .sourceAccurate)
-                }
-                override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
-                    if node.moduleSelector == nil && parameters.contains(node.name.text) {
-                        names.insert(node.name.text)
-                    }
-                    return .visitChildren
-                }
-            }
             let visitor = References(parameters)
             visitor.walk(syntax)
             return visitor.names
+        }
+
+        private final class References: SyntaxVisitor {
+            let parameters: Set<String>
+            var names: Set<String> = []
+
+            init(_ parameters: Set<String>) {
+                self.parameters = parameters
+                super.init(viewMode: .sourceAccurate)
+            }
+
+            override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
+                if node.moduleSelector == nil && parameters.contains(node.name.text) {
+                    names.insert(node.name.text)
+                }
+                return .visitChildren
+            }
         }
     }
 

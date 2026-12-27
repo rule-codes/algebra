@@ -1,4 +1,5 @@
 #if Syntax
+    import Standard_Library_Extensions
     public import Algebra_Shape
 
     extension Algebra.Shape.Syntax {
@@ -28,7 +29,7 @@
     extension Algebra.Shape.Syntax.Record {
         public func selecting(_ labels: [String]) throws(Algebra.Shape.Failure) -> Self {
             let selection = try algebra.selecting(labels)
-            return Self(algebra: selection.record, fields: selection.indices.map { fields[$0] })
+            return Self(algebra: selection.record, fields: selection.indices.compactMap { fields.element(at: $0) })
         }
         public var spelling: String {
             fields.isEmpty

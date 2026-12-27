@@ -8,46 +8,28 @@
             do { return try make() } catch { return nil }
         }
 
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeFields: [Algebra.Shape.Record.Field] = [Algebra.Shape.Record.Field("a", .unit), Algebra.Shape.Record.Field("b", .atom(Algebra.Shape.Atom("b")))]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeRecord: Algebra.Shape.Record? = Self.shaped { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Record(Self.shapeFields) }
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeChildren: Algebra.Shape.Record? = Self.shaped { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Record([Algebra.Shape.Record.Field("c", .unit)]) }
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeFamily: Algebra.Shape.Family? = Self.shapeRecord.map(Algebra.Shape.Family.init)
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeOperations: [Algebra.Shape.Operation] = [Algebra.Shape.Operation("get", input: .unit, output: .atom(Algebra.Shape.Atom("b")))]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeSignature: Algebra.Shape.Signature? = Self.shaped { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Signature(Self.shapeOperations) }
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeInterface: Algebra.Shape.Interface? = Self.shapeSignature.flatMap { signature in
+        static let shapeFields: [Algebra.Shape.Record.Field] = [Algebra.Shape.Record.Field("a", .unit), Algebra.Shape.Record.Field("b", .atom(Algebra.Shape.Atom("b")))]
+        static let shapeRecord: Algebra.Shape.Record? = Self.shaped { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Record(Self.shapeFields) }
+        static let shapeChildren: Algebra.Shape.Record? = Self.shaped { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Record([Algebra.Shape.Record.Field("c", .unit)]) }
+        static let shapeFamily: Algebra.Shape.Family? = Self.shapeRecord.map(Algebra.Shape.Family.init)
+        static let shapeOperations: [Algebra.Shape.Operation] = [Algebra.Shape.Operation("get", input: .unit, output: .atom(Algebra.Shape.Atom("b")))]
+        static let shapeSignature: Algebra.Shape.Signature? = Self.shaped { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Signature(Self.shapeOperations) }
+        static let shapeInterface: Algebra.Shape.Interface? = Self.shapeSignature.flatMap { signature in
             Self.shapeChildren.flatMap { children in Self.shaped { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Interface(signature: signature, children: children) } }
         }
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeBatch: Algebra.Shape.Program.Batch? = Self.shapeSignature.flatMap { signature in
+        static let shapeBatch: Algebra.Shape.Program.Batch? = Self.shapeSignature.flatMap { signature in
             Self.shaped { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Program.Batch(Self.shapeNames, in: signature, returning: .unit) }
         }
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeNames: [Swift.String] = ["get"]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeLabels: [Swift.String] = ["b", "a"]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeLabel: Swift.String = "a"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeOperation: Swift.String = "get"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeType: Algebra.Shape.Expression = Algebra.Shape.Expression.unit
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeFree: Algebra.Shape.Variable = Algebra.Shape.Variable("x")
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeIdentity: Algebra.Shape.Morphism = Algebra.Shape.Morphism.identity(.unit)
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeMaps: [Algebra.Shape.Morphism] = [Self.shapeIdentity]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeEquations: [Algebra.Shape.Equation] = []
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shapeLimit: Cardinal = Cardinal(UInt(16))
+        static let shapeNames: [Swift.String] = ["get"]
+        static let shapeLabels: [Swift.String] = ["b", "a"]
+        static let shapeLabel: Swift.String = "a"
+        static let shapeOperation: Swift.String = "get"
+        static let shapeType: Algebra.Shape.Expression = Algebra.Shape.Expression.unit
+        static let shapeFree: Algebra.Shape.Variable = Algebra.Shape.Variable("x")
+        static let shapeIdentity: Algebra.Shape.Morphism = Algebra.Shape.Morphism.identity(.unit)
+        static let shapeMaps: [Algebra.Shape.Morphism] = [Self.shapeIdentity]
+        static let shapeEquations: [Algebra.Shape.Equation] = []
+        static let shapeLimit: Cardinal = Cardinal(UInt(16))
 
         @Test
         func `Algebra.Shape.Morphism.elimination(to:_:) builds its term`() {

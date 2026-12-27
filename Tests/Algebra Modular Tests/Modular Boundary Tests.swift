@@ -63,6 +63,29 @@
                 #expect(Algebra.Modular.predecessor(Ordinal(UInt(5)), modulus: large).rawValue == 4)
                 #expect(Algebra.Modular.predecessor(Ordinal.zero, modulus: large).rawValue == UInt.max - 2)
             }
+
+            @Test
+            func `sums, differences and products agree with wide arithmetic at every boundary`() throws {
+                let moduli: [UInt] = [1, 2, 7, UInt(1) << 63, UInt.max - 58, UInt.max - 1, UInt.max]
+                let values: [UInt] = [0, 1, 6, 1_234_567_890_123, UInt(1) << 63, UInt.max - 1, UInt.max]
+                for m in moduli {
+                    let modulus = try Algebra.Modular.Modulus(Cardinal(m))
+                    #expect(modulus.cardinal == Cardinal(m))
+                    let wide = UInt128(m)
+                    for a in values {
+                        #expect(
+                            UInt128(Algebra.Modular.negate(Ordinal(a), modulus: modulus).rawValue)
+                                == (wide - UInt128(a) % wide) % wide
+                        )
+                        for b in values {
+                            let sum = Algebra.Modular.add(Ordinal(a), Ordinal(b), modulus: modulus)
+                            #expect(UInt128(sum.rawValue) == (UInt128(a) + UInt128(b)) % wide)
+                            let difference = Algebra.Modular.subtract(Ordinal(a), Ordinal(b), modulus: modulus)
+                            #expect(UInt128(difference.rawValue) == (UInt128(a) + wide - UInt128(b) % wide) % wide)
+                        }
+                    }
+                }
+            }
         }
     }
 #endif

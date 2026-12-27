@@ -1,4 +1,6 @@
 #if Shape || Syntax
+    import Standard_Library_Extensions
+
     extension Algebra.Shape {
         public indirect enum Value: Equatable, Sendable {
             case unit
@@ -22,7 +24,7 @@
                     && zip(values, types).allSatisfy { $0.inhabits($1) }
 
             case (.sum(let index, let value), .sum(let types)):
-                return types.indices.contains(index) && value.inhabits(types[index])
+                return types.element(at: index).map(value.inhabits) == true
 
             case (.list(let values), .list(let type)):
                 return values.allSatisfy { $0.inhabits(type) }

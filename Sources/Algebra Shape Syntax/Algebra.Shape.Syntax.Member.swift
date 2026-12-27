@@ -8,7 +8,7 @@
 
     extension Algebra.Shape.Syntax.Member {
         public static func unescaped(_ name: String) -> String {
-            guard name.count > 2, name.hasPrefix("`"), name.hasSuffix("`") else { return name }
+            guard name.hasPrefix("`"), name.hasSuffix("`") else { return name }
             let bare = String(name.dropFirst().dropLast())
             let isWord =
                 bare.first?.isNumber == false && bare.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" }
@@ -102,37 +102,38 @@
             let owner = declaration.asProtocol((any NamedDeclSyntax).self)?.name.text
             var result = type
             for _ in 0...aliases.count {
-                result = Expansion(aliases, owner: owner).rewrite(result).cast(TypeSyntax.self)
+                result = Expansion(aliases, owner: owner).visit(result)
             }
             return result
         }
 
         static func references(in type: TypeSyntax, to names: Set<String>, through owner: String?) -> Set<String> {
-            final class References: SyntaxVisitor {
-                let names: Set<String>
-                let owner: String?
-                var found: Set<String> = []
-                init(_ names: Set<String>, owner: String?) {
-                    self.names = names
-                    self.owner = owner
-                    super.init(viewMode: .sourceAccurate)
-                }
-                override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
-                    if node.moduleSelector == nil && names.contains(node.name.text) { found.insert(node.name.text) }
-                    return .visitChildren
-                }
-                override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind {
-                    if let base = node.baseType.as(IdentifierTypeSyntax.self), base.moduleSelector == nil,
-                        base.name.text == "Self" || base.name.text == owner, names.contains(node.name.text)
-                    {
-                        found.insert(node.name.text)
-                    }
-                    return .visitChildren
-                }
-            }
             let visitor = References(names, owner: owner)
             visitor.walk(type)
             return visitor.found
+        }
+
+        private final class References: SyntaxVisitor {
+            let names: Set<String>
+            let owner: String?
+            var found: Set<String> = []
+            init(_ names: Set<String>, owner: String?) {
+                self.names = names
+                self.owner = owner
+                super.init(viewMode: .sourceAccurate)
+            }
+            override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
+                if node.moduleSelector == nil && names.contains(node.name.text) { found.insert(node.name.text) }
+                return .visitChildren
+            }
+            override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind {
+                if let base = node.baseType.as(IdentifierTypeSyntax.self), base.moduleSelector == nil,
+                    base.name.text == "Self" || base.name.text == owner, names.contains(node.name.text)
+                {
+                    found.insert(node.name.text)
+                }
+                return .visitChildren
+            }
         }
 
         private final class Expansion: SyntaxRewriter {

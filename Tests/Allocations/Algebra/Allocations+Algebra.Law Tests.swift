@@ -4,40 +4,44 @@
     import Testing
 
     extension Allocations {
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let elements: [Swift.Int] = [0, 1, 2, 3]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let group: Algebra.Group<Swift.Int> = .init(
-            identity: 0,
-            combining: { $0 &+ $1 },
-            inverting: { 0 &- $0 }
-        )
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let semigroup: Algebra.Semigroup<Swift.Int> = Self.group.semigroup
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let additive: Algebra.Monoid<Swift.Int> = Self.group.monoid
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let integers: Algebra.Ring<Swift.Int> = .init(
-            additive: .init(group: Self.group),
-            multiplicative: .init(identity: 1, combining: { $0 &* $1 })
-        )
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let module: Algebra.Module<Swift.Int, Swift.Int> = .init(
-            scalars: Self.integers,
-            vectors: .init(group: Self.group),
-            scaling: { $0 &* $1 }
-        )
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let field: Algebra.Field<Swift.Double> = .init(
-            additive: .init(group: .init(identity: 0, combining: { $0 + $1 }, inverting: { -$0 })),
-            multiplicative: .init(monoid: .init(identity: 1, combining: { $0 * $1 })),
-            reciprocal: { element throws(Algebra.Field<Swift.Double>.Error) in
-                guard element != 0 else { throw .nonInvertible }
-                return 1 / element
-            }
-        )
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let reals: [Swift.Double] = [1, 2, 4]
+        static let elements: [Swift.Int] = [0, 1, 2, 3]
+        static var group: Algebra.Group<Swift.Int> {
+            .init(
+                identity: 0,
+                combining: { $0 &+ $1 },
+                inverting: { 0 &- $0 }
+            )
+        }
+        static var semigroup: Algebra.Semigroup<Swift.Int> {
+            Self.group.semigroup
+        }
+        static var additive: Algebra.Monoid<Swift.Int> {
+            Self.group.monoid
+        }
+        static var integers: Algebra.Ring<Swift.Int> {
+            .init(
+                additive: .init(group: Self.group),
+                multiplicative: .init(identity: 1, combining: { $0 &* $1 })
+            )
+        }
+        static var module: Algebra.Module<Swift.Int, Swift.Int> {
+            .init(
+                scalars: Self.integers,
+                vectors: .init(group: Self.group),
+                scaling: { $0 &* $1 }
+            )
+        }
+        static var field: Algebra.Field<Swift.Double> {
+            .init(
+                additive: .init(group: .init(identity: 0, combining: { $0 + $1 }, inverting: { -$0 })),
+                multiplicative: .init(monoid: .init(identity: 1, combining: { $0 * $1 })),
+                reciprocal: { element throws(Algebra.Field<Swift.Double>.Error) in
+                    guard element != 0 else { throw .nonInvertible }
+                    return 1 / element
+                }
+            )
+        }
+        static let reals: [Swift.Double] = [1, 2, 4]
 
         @Test
         func `Algebra.Law.Action.identity(of:over:) holds`() {

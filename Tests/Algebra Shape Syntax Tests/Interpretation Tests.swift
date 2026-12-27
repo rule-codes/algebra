@@ -173,4 +173,73 @@
             try renamed.selecting(["second"]).algebra == selection.record.excluding(["first"]).record
         )
     }
+
+    @Suite struct `Interpreted maps` {
+        static let number = Algebra.Shape.Atom("Number")
+
+        static func text(
+            _ map: Algebra.Shape.Morphism,
+            representations: [Algebra.Shape.Expression: TypeSyntax] = [:]
+        ) throws -> String {
+            let interpreter = Algebra.Shape.Syntax.Interpretation(
+                atoms: [number: "Int"],
+                variables: [.init("X"): "Text"],
+                representations: representations
+            )
+            return try interpreter.expression(map, appliedTo: "input") { .identifier($0) }.trimmedDescription
+        }
+
+        @Test
+        func `a variable is spelled as its binding, and one without a binding is an error`() throws {
+            #expect(try Self.text(.identity(.variable(.init("X")))) == "({ (value: Text) -> Text in return value })(input)")
+            #expect(throws: Algebra.Shape.Failure.self) { try Self.text(.identity(.variable(.init("Y")))) }
+        }
+
+        @Test
+        func `a pairing of one map is that map`() throws {
+            let value = Algebra.Shape.Expression.atom(Self.number)
+            let map = try Algebra.Shape.Morphism.pairing(from: value, [.identity(value)])
+            #expect(
+                try Self.text(map)
+                    == "({ (value: Int) -> Int in return ({ (value: Int) -> Int in return value })(value) })(input)"
+            )
+        }
+
+        @Test
+        func `an attributed function type escapes as a plain one does`() throws {
+            let action = Algebra.Shape.Atom("Action")
+            let interpreter = Algebra.Shape.Syntax.Interpretation(atoms: [action: "@Sendable (Int) -> Int"])
+            let map = Algebra.Shape.Morphism.identity(.atom(action))
+            let text = try interpreter.expression(map, appliedTo: "input") { .identifier($0) }.trimmedDescription
+            #expect(text.hasPrefix("({ (value: @escaping @Sendable (Int) -> Int) -> "))
+        }
+
+        @Test
+        func `the empty type and a distribution are switched over, case by case`() throws {
+            let value = Algebra.Shape.Expression.atom(Self.number)
+            #expect(try Self.text(.initial(to: value)) == "({ (value: Swift.Never) -> Int in switch value {} })(input)")
+            let distribution = Algebra.Shape.Morphism.distribution(value, over: [value, .unit])
+            #expect(
+                try Self.text(
+                    distribution,
+                    representations: [.sum([value, .unit]): "Choice", distribution.codomain: "Distributed"]
+                ) == """
+                    ({ (value: (Int, Choice)) -> Distributed in switch value.1 { \
+                    case .branch0(let payload): return .branch0((value.0, payload))
+                    case .branch1(let payload): return .branch1((value.0, payload)) } })(input)
+                    """
+            )
+        }
+
+        @Test
+        func `the terminal map gives the empty tuple, and currying a function input annotates it as escaping`() throws {
+            let value = Algebra.Shape.Expression.atom(Self.number)
+            #expect(try Self.text(.terminal(from: value)) == "({ (value: Int) -> Swift.Void in return () })(input)")
+            let function = Algebra.Shape.Expression.exponential(domain: value, codomain: value)
+            let curried = try Algebra.Shape.Morphism.projection([value, function], at: 0).curried()
+            #expect(try Self.text(curried).contains("return { (argument: @escaping (Int) -> Int) in ({ "))
+            let plain = try Algebra.Shape.Morphism.projection([value, value], at: 0).curried()
+            #expect(try Self.text(plain).contains("return { argument in ({ "))
+        }
+    }
 #endif

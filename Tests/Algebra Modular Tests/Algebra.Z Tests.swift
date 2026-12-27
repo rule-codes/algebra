@@ -68,7 +68,7 @@
 
         @Test
         func `ring witnesses use modular identities`() throws {
-            let ring = Algebra.Z<6>.ring
+            let ring = try Algebra.Z<6>.ring
             let value = try Algebra.Z<6>(Ordinal(UInt(4)))
 
             #expect(ring.ring.additive.combining(value, ring.ring.additive.identity).underlying.rawValue == 4)
@@ -94,19 +94,18 @@
 
     extension `Algebra.Z Tests`.`Edge Case` {
 
-        @Test(.timeLimit(.minutes(1)))
-        func `a residue class with a zero modulus traps`() async {
-            await #expect(processExitsWith: .failure) {
-                _ = Algebra.Z<0>.zero
-            }
-        }
-
-        @Test(.timeLimit(.minutes(1)))
-        func `a residue class with a negative modulus traps`() async {
-            await #expect(processExitsWith: .failure) {
-                // swift-format-ignore
-                _ = Algebra.Z< -3>.one
-            }
+        @Test
+        func `a class modulo zero or less holds no residue, so each element asked of it is an error`() {
+            #expect(Algebra.Residue<0>.capacity == Cardinal.zero)
+            // swift-format-ignore
+            #expect(Algebra.Residue< -3>.capacity == Cardinal.zero)
+            #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z<0>.zero }
+            #expect(throws: Algebra.Modular.Error.bounds(Ordinal(UInt(1)))) { try Algebra.Z<0>.one }
+            // swift-format-ignore
+            #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z< -3>.zero }
+            #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z<0>.ring }
+            #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z<0>.semiring }
+            #expect(Algebra.Z<0>.field() == nil)
         }
     }
 
@@ -133,11 +132,11 @@
 
         @Test
         func `the residue ring multiplies modulo n and negates additively`() throws {
-            let ring = Algebra.Z<5>.ring
+            let ring = try Algebra.Z<5>.ring
             let three = try Algebra.Z<5>(Ordinal(UInt(3)))
             let four = try Algebra.Z<5>(Ordinal(UInt(4)))
             #expect(ring.multiplying(three, four).underlying.rawValue == 2)
-            #expect(ring.adding(three, ring.negating(three)) == .zero)
+            #expect(ring.adding(three, ring.negating(three)) == ring.zero)
         }
 
         @Test

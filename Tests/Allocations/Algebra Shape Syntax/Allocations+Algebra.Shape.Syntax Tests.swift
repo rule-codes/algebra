@@ -4,16 +4,11 @@
     import Testing
 
     extension Allocations {
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let name: Swift.String = "a"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let shape: Algebra.Shape.Syntax.Expression = .parameter(Self.name)
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let forward: [Swift.String: Swift.String] = [Self.name: Self.name]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let one: Swift.Int = 1
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let names: Swift.Set<Swift.String> = [Self.name]
+        static let name: Swift.String = "a"
+        static let shape: Algebra.Shape.Syntax.Expression = .parameter(Self.name)
+        static let forward: [Swift.String: Swift.String] = [Self.name: Self.name]
+        static let one: Swift.Int = 1
+        static let names: Swift.Set<Swift.String> = [Self.name]
 
         @Test
         func `Algebra.Shape.Syntax.Expression.algebra builds its expression`() {

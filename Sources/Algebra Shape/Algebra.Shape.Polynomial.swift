@@ -84,19 +84,19 @@
                 let product: Bool
                 product = if case .product = self { true } else { false }
                 let counts = try values.map { value throws(Algebra.Shape.Failure) in
-                    Int(clamping: try value.cardinality(atoms: atoms, variables: variables))
+                    Int(clamping: try value.cardinality(atoms: atoms, variables: variables)).magnitude
                 }
                 if product && counts.contains(0) { return .zero }
-                var total = product ? 1 : 0
+                var total: UInt = product ? 1 : 0
                 for next in counts {
                     let result =
                         product
                         ? total.multipliedReportingOverflow(by: next)
                         : total.addingReportingOverflow(next)
-                    guard !result.overflow else { throw Algebra.Shape.Failure("finite cardinality exceeds Int") }
+                    guard !result.overflow, result.partialValue <= Int.max.magnitude else { throw Algebra.Shape.Failure("finite cardinality exceeds Int") }
                     total = result.partialValue
                 }
-                return Cardinal(UInt(total))
+                return Cardinal(total)
             }
         }
 
@@ -115,7 +115,7 @@
                             Context(
                                 alternative: alternative,
                                 position: position,
-                                remainder: Array(fields[..<position] + fields[(position + 1)...])
+                                remainder: Array(fields[..<position] + fields.dropFirst(position + 1))
                             )
                         )
                         continue

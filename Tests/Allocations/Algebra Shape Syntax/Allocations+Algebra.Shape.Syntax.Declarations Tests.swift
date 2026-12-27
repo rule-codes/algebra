@@ -10,68 +10,38 @@
             do { return try make() } catch { return nil }
         }
 
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxName: Swift.String = "a"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxType: TypeSyntax = "A"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxTuple: Algebra.Shape.Syntax.Expression = Algebra.Shape.Syntax.Expression.array(.parameter(Self.syntaxName))
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxParameters: Swift.Set<Swift.String> = ["A"]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxReplacing: [Swift.String: Swift.String] = [Self.syntaxName: "Int"]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxInterpretation: Algebra.Shape.Syntax.Interpretation = Algebra.Shape.Syntax.Interpretation()
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxAlternatives: [Algebra.Shape.Expression] = [.unit, .zero]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxToken: TokenSyntax = TokenSyntax.identifier("Choice")
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxAccess: Swift.String = ""
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxUnit: Algebra.Shape.Expression = Algebra.Shape.Expression.unit
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxMorphism: Algebra.Shape.Morphism = Algebra.Shape.Morphism.identity(.unit)
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxValue: ExprSyntax = "x"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxStruct: StructDeclSyntax? = StructDeclSyntax(DeclSyntax("struct Box<A>: Equatable { var a: A }"))
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxEnum: EnumDeclSyntax? = EnumDeclSyntax(DeclSyntax("enum List { case empty\n case node(Int, List) }"))
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxNamespace: EnumDeclSyntax? = EnumDeclSyntax(DeclSyntax("enum Namespace { enum List { case empty\n case node(Int, List) } }"))
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxCase: EnumCaseElementSyntax? = Self.syntaxEnum.flatMap { Algebra.Shape.Syntax.Recursion.elements(of: $0).last }
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxListType: TypeSyntax = "List"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxArity: Cardinal = 1
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxVariable: Algebra.Shape.Variable = Algebra.Shape.Variable("X")
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxMappings: [Algebra.Shape.Syntax.Mapping.Parameter] = [Algebra.Shape.Syntax.Mapping.Parameter("B")]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxMethod: Swift.String = "map"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxConformance: Swift.String = "Equatable"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxFields: [Algebra.Shape.Syntax.Record.Field] = [
+        static let syntaxName: Swift.String = "a"
+        static let syntaxType: TypeSyntax = "A"
+        static let syntaxTuple: Algebra.Shape.Syntax.Expression = Algebra.Shape.Syntax.Expression.array(.parameter(Self.syntaxName))
+        static let syntaxParameters: Swift.Set<Swift.String> = ["A"]
+        static let syntaxReplacing: [Swift.String: Swift.String] = [Self.syntaxName: "Int"]
+        static let syntaxInterpretation: Algebra.Shape.Syntax.Interpretation = Algebra.Shape.Syntax.Interpretation()
+        static let syntaxAlternatives: [Algebra.Shape.Expression] = [.unit, .zero]
+        static let syntaxToken: TokenSyntax = TokenSyntax.identifier("Choice")
+        static let syntaxAccess: Swift.String = ""
+        static let syntaxUnit: Algebra.Shape.Expression = Algebra.Shape.Expression.unit
+        static let syntaxMorphism: Algebra.Shape.Morphism = Algebra.Shape.Morphism.identity(.unit)
+        static let syntaxValue: ExprSyntax = "x"
+        static let syntaxStruct: StructDeclSyntax? = StructDeclSyntax(DeclSyntax("struct Box<A>: Equatable { var a: A }"))
+        static let syntaxEnum: EnumDeclSyntax? = EnumDeclSyntax(DeclSyntax("enum List { case empty\n case node(Int, List) }"))
+        static let syntaxNamespace: EnumDeclSyntax? = EnumDeclSyntax(DeclSyntax("enum Namespace { enum List { case empty\n case node(Int, List) } }"))
+        static let syntaxCase: EnumCaseElementSyntax? = Self.syntaxEnum.flatMap { Algebra.Shape.Syntax.Recursion.elements(of: $0).last }
+        static let syntaxListType: TypeSyntax = "List"
+        static let syntaxArity: Cardinal = 1
+        static let syntaxVariable: Algebra.Shape.Variable = Algebra.Shape.Variable("X")
+        static let syntaxMappings: [Algebra.Shape.Syntax.Mapping.Parameter] = [Algebra.Shape.Syntax.Mapping.Parameter("B")]
+        static let syntaxMethod: Swift.String = "map"
+        static let syntaxConformance: Swift.String = "Equatable"
+        static let syntaxFields: [Algebra.Shape.Syntax.Record.Field] = [
             Algebra.Shape.Syntax.Record.Field("a", type: "Int"), Algebra.Shape.Syntax.Record.Field("b", type: "String", initial: "\"\""),
         ]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxRecord: Algebra.Shape.Syntax.Record? = Self.syntaxed { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Syntax.Record(Self.syntaxFields) }
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxAlgebraRecord: Algebra.Shape.Record? = Self.syntaxRecord?.algebra
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxLabels: [Swift.String] = ["b"]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxEscaping: Swift.Set<Swift.String> = []
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxProperty: Algebra.Shape.Syntax.Properties.Field? = Self.syntaxStruct.flatMap { Algebra.Shape.Syntax.Properties($0).fields.first }
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxProduct: Algebra.Shape.Syntax.Interpretation.Product? = Self.syntaxRecord?.projecting(Self.syntaxName)
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let syntaxPrelude: Swift.String = ""
+        static let syntaxRecord: Algebra.Shape.Syntax.Record? = Self.syntaxed { () throws(Algebra.Shape.Failure) in try Algebra.Shape.Syntax.Record(Self.syntaxFields) }
+        static let syntaxAlgebraRecord: Algebra.Shape.Record? = Self.syntaxRecord?.algebra
+        static let syntaxLabels: [Swift.String] = ["b"]
+        static let syntaxEscaping: Swift.Set<Swift.String> = []
+        static let syntaxProperty: Algebra.Shape.Syntax.Properties.Field? = Self.syntaxStruct.flatMap { Algebra.Shape.Syntax.Properties($0).fields.first }
+        static let syntaxProduct: Algebra.Shape.Syntax.Interpretation.Product? = Self.syntaxRecord?.projecting(Self.syntaxName)
+        static let syntaxPrelude: Swift.String = ""
 
         @Test
         func `Algebra.Shape.Syntax.Expression.init(_:parameters:) reads its type`() {

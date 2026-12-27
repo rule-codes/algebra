@@ -1,4 +1,5 @@
 #if Syntax
+    import Standard_Library_Extensions
     public import Algebra_Shape
 
     extension Algebra.Shape.Syntax.Interpretation {
@@ -28,11 +29,11 @@
 
             case .projection(let index):
                 guard case .product(let fields) = self, case .product(let factors) = map.domain,
-                    fields.count == factors.count, fields.indices.contains(index)
+                    fields.count == factors.count, let field = fields.element(at: index)
                 else {
                     throw Algebra.Shape.Failure("product representation does not match projection")
                 }
-                return fields[index]
+                return field
 
             case .pairing(let maps): return .product(try maps.map { map throws(Algebra.Shape.Failure) in try applying(map) })
             case .terminal: return .product([])

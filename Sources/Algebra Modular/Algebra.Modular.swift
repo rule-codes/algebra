@@ -12,7 +12,7 @@
 
         @inlinable
         public static func add(_ a: Ordinal, _ b: Ordinal, modulus: Modulus) -> Ordinal {
-            Ordinal(a, plus: b, modulo: modulus.cardinal)
+            Ordinal(a, plus: b, modulo: modulus)
         }
     }
 
@@ -20,7 +20,7 @@
 
         @inlinable
         public static func negate(_ a: Ordinal, modulus: Modulus) -> Ordinal {
-            Ordinal(negating: a, modulo: modulus.cardinal)
+            Ordinal(negating: a, modulo: modulus)
         }
     }
 
@@ -36,7 +36,7 @@
 
         @inlinable
         public static func reduce(_ a: Ordinal, modulus: Modulus) -> Ordinal {
-            a % modulus.cardinal
+            Ordinal(a, modulo: modulus)
         }
     }
 
@@ -44,7 +44,7 @@
 
         @inlinable
         public static func subtract(_ a: Ordinal, _ b: Ordinal, modulus: Modulus) -> Ordinal {
-            Ordinal(a, minus: b, modulo: modulus.cardinal)
+            Ordinal(a, minus: b, modulo: modulus)
         }
     }
 

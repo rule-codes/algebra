@@ -14,108 +14,88 @@
             forward: [String: String],
             backward: [String: String] = [:]
         ) throws(Algebra.Shape.Failure) -> String {
-            let plan = try Algebra.Shape.Mapping.derive(
-                type.algebra,
-                forward: Set(forward.keys.map(Algebra.Shape.Variable.init)),
-                backward: Set(backward.keys.map(Algebra.Shape.Variable.init))
-            )
-            return try emit(
-                plan,
-                shape: type,
-                value: value,
-                forward: forward,
-                backward: backward,
-                depth: 0
-            )
+            try emit(type, value: value, forward: forward, backward: backward, direction: .forward, depth: 0)
         }
 
         private static func emit(
-            _ plan: Algebra.Shape.Mapping,
-            shape: Algebra.Shape.Syntax.Expression,
+            _ shape: Algebra.Shape.Syntax.Expression,
             value: String,
             forward: [String: String],
             backward: [String: String],
+            direction: Algebra.Shape.Mapping.Direction,
             depth: Int
         ) throws(Algebra.Shape.Failure) -> String {
-            switch (plan, shape) {
-            case (.identity, _): return value
-
-            case (.transform(let variable, let direction), _):
-                guard let transform = (direction == .forward ? forward : backward)[variable.name]
-                else {
-                    throw Algebra.Shape.Failure("missing Swift representation of a mapping")
-                }
+            switch shape {
+            case .constant, .parameter, .unsupported:
+                let plan = try Algebra.Shape.Mapping.derive(
+                    shape.algebra,
+                    forward: Set(forward.keys.map(Algebra.Shape.Variable.init)),
+                    backward: Set(backward.keys.map(Algebra.Shape.Variable.init)),
+                    direction: direction
+                )
+                guard case .transform(let variable, _) = plan,
+                    let transform = (direction == .forward ? forward : backward)[variable.name]
+                else { return value }
                 return "\(transform)(\(value))"
 
-            case (.list(let child), .array(let element)):
+            case .array(let element), .optional(let element):
                 let variable = bound("element\(depth)", avoiding: Set(forward.values).union(backward.values))
-                return
-                    "(\(value)).map { \(variable) in \(try emit(child, shape: element, value: variable, forward: forward, backward: backward, depth: depth + 1)) }"
+                let mapped = try emit(
+                    element,
+                    value: variable,
+                    forward: forward,
+                    backward: backward,
+                    direction: direction,
+                    depth: depth &+ 1
+                )
+                return "(\(value)).map { \(variable) in \(mapped) }"
 
-            case (.sum(let children), .optional(let element)):
-                guard children.count == 2 else {
-                    throw Algebra.Shape.Failure("optional mapping must have two alternatives")
-                }
-                let variable = bound("element\(depth)", avoiding: Set(forward.values).union(backward.values))
-                return
-                    "(\(value)).map { \(variable) in \(try emit(children[1], shape: element, value: variable, forward: forward, backward: backward, depth: depth + 1)) }"
-
-            case (.product(let children), .tuple(let coordinates)):
-                guard children.count == coordinates.count else {
-                    throw Algebra.Shape.Failure("tuple mapping arity mismatch")
-                }
+            case .tuple(let coordinates):
                 let fields = try coordinates.enumerated().map { index, coordinate throws(Algebra.Shape.Failure) in
-                    let label = coordinate.label.map { $0 == "_" ? "" : "\($0): " } ?? ""
-                    return label
+                    (coordinate.label.map { $0 == "_" ? "" : "\($0): " } ?? "")
                         + (try emit(
-                            children[index],
-                            shape: coordinate.type,
+                            coordinate.type,
                             value: "(\(value)).\(index)",
                             forward: forward,
                             backward: backward,
-                            depth: depth + 1
+                            direction: direction,
+                            depth: depth &+ 1
                         ))
                 }
                 return "(\(fields.joined(separator: ", ")))"
 
-            case (.exponential(let domain, let codomain), .arrow(let inputs, let output)):
-                guard case .product(let children) = domain, children.count == inputs.count else {
-                    throw Algebra.Shape.Failure("function mapping arity mismatch")
-                }
+            case .arrow(let inputs, let output):
                 let functions = Set(forward.values).union(backward.values)
                 let arguments = inputs.indices.map { bound("argument\(depth)_\($0)", avoiding: functions) }
-                let mapped = try inputs.enumerated().map { index, input throws(Algebra.Shape.Failure) in
+                let mapped = try zip(inputs, arguments).map { input, argument throws(Algebra.Shape.Failure) in
                     try emit(
-                        children[index],
-                        shape: input,
-                        value: arguments[index],
+                        input,
+                        value: argument,
                         forward: forward,
                         backward: backward,
-                        depth: depth + 1
+                        direction: direction == .forward ? .backward : .forward,
+                        depth: depth &+ 1
                     )
                 }
                 let call = "(\(value))(\(mapped.joined(separator: ", ")))"
-                let returnsValueOnce =
+                let binds =
                     switch output {
                     case .tuple, .arrow: true
                     default: false
                     }
-                let binds = returnsValueOnce && codomain != .identity
                 let kept = bound("output\(depth)", avoiding: functions)
                 let result = try emit(
-                    codomain,
-                    shape: output,
+                    output,
                     value: binds ? kept : call,
                     forward: forward,
                     backward: backward,
-                    depth: depth + 1
+                    direction: direction,
+                    depth: depth &+ 1
                 )
                 let head = arguments.isEmpty ? "" : arguments.joined(separator: ", ") + " in "
                 return binds
                     ? "{ \(head)let \(kept) = \(call)\nreturn \(result) }"
                     : "{ \(head)\(result) }"
-
-            default: throw Algebra.Shape.Failure("Swift representation does not match the derived mapping")
             }
         }
 
@@ -126,25 +106,31 @@
         }
 
         private static func stores(_ name: String, in type: TypeSyntax) -> Bool {
-            final class Stored: SyntaxVisitor {
-                let name: String
-                var found = false
-                init(_ name: String) {
-                    self.name = name
-                    super.init(viewMode: .sourceAccurate)
-                }
-                override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
-                    if node.moduleSelector == nil, node.genericArgumentClause == nil,
-                        node.name.text == name || node.name.text == "Self"
-                    {
-                        found = true
-                    }
-                    return .visitChildren
-                }
-            }
             let visitor = Stored(name)
             visitor.walk(type)
             return visitor.found
+        }
+
+        private enum Source {
+            case product(Algebra.Shape.Syntax.Product)
+            case sum(EnumDeclSyntax, [EnumCaseElementSyntax])
+        }
+
+        private final class Stored: SyntaxVisitor {
+            let name: String
+            var found = false
+            init(_ name: String) {
+                self.name = name
+                super.init(viewMode: .sourceAccurate)
+            }
+            override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
+                if node.moduleSelector == nil, node.genericArgumentClause == nil,
+                    node.name.text == name || node.name.text == "Self"
+                {
+                    found = true
+                }
+                return .visitChildren
+            }
         }
 
         public static func members(
@@ -161,8 +147,7 @@
             let parameters: [String]
             let name: String
             let fields: [Algebra.Shape.Syntax.Expression]
-            let structure: Algebra.Shape.Syntax.Product?
-            let cases: [EnumCaseElementSyntax]
+            let source: Source
             if let value = declaration.as(StructDeclSyntax.self) {
                 let shape = try Algebra.Shape.Syntax.Product(value, arity: Cardinal(UInt(mappings.count)))
                 if !mappings.isEmpty {
@@ -173,11 +158,10 @@
                         )
                     }
                 }
-                structure = shape
+                source = .product(shape)
                 parameters = shape.parameters
                 name = value.name.text
                 fields = shape.fields
-                cases = []
             } else if let value = declaration.as(EnumDeclSyntax.self) {
                 guard let generics = value.genericParameterClause,
                     generics.parameters.count == mappings.count,
@@ -189,8 +173,8 @@
                 try Algebra.Shape.Syntax.Recursion.validate(value)
                 parameters = generics.parameters.map(\.name.text)
                 name = value.name.text
-                structure = nil
-                cases = Algebra.Shape.Syntax.Recursion.elements(of: value)
+                let cases = Algebra.Shape.Syntax.Recursion.elements(of: value)
+                source = .sum(value, cases)
                 fields = try cases.flatMap { Algebra.Shape.Syntax.Recursion.parameters(of: $0) }.map {
                     payload throws(Algebra.Shape.Failure) in
                     Algebra.Shape.Syntax.Expression(
@@ -201,19 +185,14 @@
             } else {
                 throw Algebra.Shape.Failure("mapping requires a struct or enum")
             }
+            guard Set(parameters).count == parameters.count else {
+                throw Algebra.Shape.Failure("does not support two generic parameters of one name")
+            }
             let escaping =
                 mappings.contains { $0.backward != nil } || fields.contains { $0.hasArrow }
                 ? "@escaping " : ""
-            let forward = Dictionary(
-                uniqueKeysWithValues: zip(parameters, mappings).compactMap { name, map in
-                    map.forward.map { (name, $0) }
-                }
-            )
-            let backward = Dictionary(
-                uniqueKeysWithValues: zip(parameters, mappings).compactMap { name, map in
-                    map.backward.map { (name, $0) }
-                }
-            )
+            let forward: [String: String] = zip(parameters, mappings).reduce(into: [:]) { $0[$1.0] = $1.1.forward }
+            let backward: [String: String] = zip(parameters, mappings).reduce(into: [:]) { $0[$1.0] = $1.1.backward }
             let arguments = zip(parameters, mappings).flatMap { name, map in
                 [
                     map.forward.map { "_ \($0): \(escaping)(\(name)) -> \(map.target)" },
@@ -224,38 +203,39 @@
             let target = "\(name)<\(generics)>"
             let body: String
             let functions = Set(forward.values).union(backward.values)
-            if let structure {
-                let values = try structure.properties.fields.enumerated().map { index, field throws(Algebra.Shape.Failure) in
+            switch source {
+            case .product(let structure):
+                let values = try zip(structure.properties.fields, fields).map { field, shape throws(Algebra.Shape.Failure) in
                     Algebra.Shape.Syntax.Member.unescaped(field.name) + ": "
                         + (try apply(
-                            fields[index],
+                            shape,
                             to: "self.\(Algebra.Shape.Syntax.Member.unescaped(field.name))",
                             forward: forward,
                             backward: backward
                         ))
                 }
                 body = ".init(\(values.joined(separator: ", ")))"
-            } else if let enumeration = declaration.as(EnumDeclSyntax.self) {
+
+            case .sum(let enumeration, let cases):
                 let names = mappings.flatMap { [$0.forward, $0.backward].compactMap { $0 } }.joined(separator: ", ")
                 let branches = try cases.filter { !Algebra.Shape.Syntax.Recursion.isUnavailable($0) }.map { item throws(Algebra.Shape.Failure) in
                     let element = Algebra.Shape.Syntax.Member.unescaped(item.name.text)
                     let payloads = Algebra.Shape.Syntax.Recursion.parameters(of: item)
                     if payloads.isEmpty { return "case .\(element): return .\(element)" }
-                    let labels = payloads.map {
-                        Algebra.Shape.Syntax.Recursion.label(of: $0).map { Algebra.Shape.Syntax.Recursion.argument($0) + ": " } ?? ""
-                    }
                     let values = payloads.indices.map { Self.bound("value\($0)", avoiding: functions) }
                     let bound = values.joined(separator: ", ")
-                    let mapped = try payloads.enumerated().map { index, payload throws(Algebra.Shape.Failure) in
-                        labels[index]
+                    let mapped = try zip(payloads, values).map { payload, value throws(Algebra.Shape.Failure) in
+                        let label =
+                            Algebra.Shape.Syntax.Recursion.label(of: payload).map { Algebra.Shape.Syntax.Recursion.argument($0) + ": " } ?? ""
+                        return label
                             + (Algebra.Shape.Syntax.Recursion.isRecursive(payload.type, in: enumeration)
-                                ? "\(values[index]).\(method)(\(names))"
+                                ? "\(value).\(method)(\(names))"
                                 : try apply(
                                     Algebra.Shape.Syntax.Expression(
                                         try Algebra.Shape.Syntax.Member.resolving(payload.type, in: enumeration),
                                         parameters: Set(parameters)
                                     ),
-                                    to: values[index],
+                                    to: value,
                                     forward: forward,
                                     backward: backward
                                 ))
@@ -263,16 +243,14 @@
                     return "case let .\(element)(\(bound)): return .\(element)(\(mapped.joined(separator: ", ")))"
                 }
                 body = "switch self { \(branches.joined(separator: "\n")) }"
-            } else {
-                throw Algebra.Shape.Failure("mapping requires a struct or enum")
             }
             return [
-                DeclSyntax(
-                    stringLiteral: """
-                        \(Algebra.Shape.Syntax.Recursion.access(of: declaration))func \(method)<\(generics)>(\(arguments)) -> \(target) {
-                            \(body)
-                        }
-                        """
+                Algebra.Shape.Syntax.parsed(
+                    """
+                    \(Algebra.Shape.Syntax.Recursion.access(of: declaration))func \(method)<\(generics)>(\(arguments)) -> \(target) {
+                        \(body)
+                    }
+                    """
                 )
             ]
         }

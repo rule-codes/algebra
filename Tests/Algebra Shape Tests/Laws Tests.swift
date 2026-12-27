@@ -423,5 +423,76 @@
             #expect(values.inhabits(.list(.unit)))
             #expect(!values.inhabits(.list(.zero)))
         }
+
+        @Test
+        func `a projection or injection past the last place is an error, also at the largest position`() {
+            for position in [Ordinal(UInt(2)), Ordinal(UInt(Int.max)), Ordinal(UInt.max)] {
+                #expect(throws: Algebra.Shape.Failure.self) {
+                    try Algebra.Shape.Morphism.projection([Self.first, Self.second], at: position)
+                }
+                #expect(throws: Algebra.Shape.Failure.self) {
+                    try Algebra.Shape.Morphism.injection([Self.first, Self.second], at: position)
+                }
+            }
+        }
+
+        @Test
+        func `a value of an alternative that the sum lacks does not inhabit it`() {
+            #expect(Algebra.Shape.Value.sum(1, .unit).inhabits(.sum([Self.first, .unit])))
+            for index in [-1, 2, Int.max, Int.min] {
+                #expect(!Algebra.Shape.Value.sum(index, .unit).inhabits(.sum([.unit, .unit])))
+            }
+        }
+
+        @Test
+        func `a cardinality reaches the largest Int and not one more`() throws {
+            let largest = Cardinal(UInt(Int.max))
+            let below = Cardinal(UInt(Int.max) - 1)
+            let sum = Algebra.Shape.Polynomial.sum([.atom(a), .unit])
+            #expect(try sum.cardinality(atoms: [a: below]) == largest)
+            #expect(throws: Algebra.Shape.Failure.self) { try sum.cardinality(atoms: [a: largest]) }
+            let product = Algebra.Shape.Polynomial.product([.atom(a), .unit])
+            #expect(try product.cardinality(atoms: [a: largest]) == largest)
+        }
+
+        @Test
+        func `a variable is strictly positive in a list, and beside an effect or opaque type that does not hold it`() {
+            #expect(Algebra.Shape.Expression.list(.variable(x)).isStrictlyPositive(in: x))
+            #expect(!Algebra.Shape.Expression.list(.effect(a, .variable(x))).isStrictlyPositive(in: x))
+            #expect(Algebra.Shape.Expression.effect(a, .variable(y)).isStrictlyPositive(in: x))
+            #expect(Algebra.Shape.Expression.opaque(a, [y]).isStrictlyPositive(in: x))
+        }
+
+        @Test
+        func `an absent variable has no polarity, and an unknown one stays unknown under a function's domain`() {
+            #expect(Algebra.Shape.Expression.variable(y).polarity(of: x) == [])
+            #expect(Algebra.Shape.Expression.opaque(a, [y]).polarity(of: x) == [])
+            #expect(Algebra.Shape.Expression.unit.polarity(of: x) == [])
+            let function = Algebra.Shape.Expression.exponential(domain: .opaque(a, [x]), codomain: .unit)
+            #expect(function.polarity(of: x) == .unknown)
+        }
+
+        @Test
+        func `a function inside a list or an effect makes the whole exponential`() {
+            let function = Algebra.Shape.Expression.exponential(domain: .unit, codomain: .unit)
+            #expect(Algebra.Shape.Expression.list(function).hasExponential)
+            #expect(Algebra.Shape.Expression.effect(a, function).hasExponential)
+        }
+
+        @Test
+        func `substitution leaves a shape without variables and maps a list along its element`() throws {
+            #expect(try Algebra.Shape.Expression.product([.zero, .unit, Self.first]).substituting([x: .unit]) == .product([.zero, .unit, Self.first]))
+            #expect(Algebra.Shape.Expression.product([.zero, .unit, Self.first]).variables.isEmpty)
+            #expect(try Algebra.Shape.Mapping.derive(.list(.variable(x)), forward: [x]) == .list(.transform(x, .forward)))
+        }
+
+        @Test
+        func `a permutation names every coordinate, a lens an existing one, and a limit is positive`() throws {
+            let record = try Self.record()
+            #expect(throws: Algebra.Shape.Failure.self) { try Algebra.Shape.Isomorphism.permutation(of: record, order: ["a"]) }
+            #expect(throws: Algebra.Shape.Failure.self) { try Algebra.Shape.Lens.coordinate("c", in: record) }
+            #expect(throws: Algebra.Shape.Failure.self) { try record.selections(limit: 0 as Cardinal) }
+            #expect(try Algebra.Shape.Record([]).selections(limit: 1 as Cardinal).count == 1)
+        }
     }
 #endif

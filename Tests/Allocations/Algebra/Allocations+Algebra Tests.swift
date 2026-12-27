@@ -4,14 +4,16 @@
     import Testing
 
     extension Allocations {
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let element: Swift.Int = 1
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let semilattice: Algebra.Semilattice<Swift.Int> = .init(identity: 0, combining: { $0 | $1 })
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let boolean: Algebra.Boolean<Swift.Int> = .init(lattice: .init(join: Self.semilattice, meet: Self.semilattice), complementing: { ~$0 })
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let monoid: Algebra.Monoid<Swift.Int> = .init(identity: 0, combining: { $0 &+ $1 })
+        static let element: Swift.Int = 1
+        static var semilattice: Algebra.Semilattice<Swift.Int> {
+            .init(identity: 0, combining: { $0 | $1 })
+        }
+        static var boolean: Algebra.Boolean<Swift.Int> {
+            .init(lattice: .init(join: Self.semilattice, meet: Self.semilattice), complementing: { ~$0 })
+        }
+        static var monoid: Algebra.Monoid<Swift.Int> {
+            .init(identity: 0, combining: { $0 &+ $1 })
+        }
 
         @Test
         func `Algebra.Boolean.ring keeps its operations in closures`() {

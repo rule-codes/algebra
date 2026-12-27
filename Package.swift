@@ -42,6 +42,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/symmetry", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -71,12 +72,22 @@ let package = Package(
                 .target(name: "Algebra"),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Shape", "Syntax"])),
                 .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Shape", "Syntax"])),
+                .product(
+                    name: "Standard Library Extensions",
+                    package: "standard-library-extensions",
+                    condition: .when(traits: ["Shape", "Syntax"])
+                ),
             ]
         ),
         .target(
             name: "Algebra Shape Syntax",
             dependencies: [
                 .target(name: "Algebra Shape"),
+                .product(
+                    name: "Standard Library Extensions",
+                    package: "standard-library-extensions",
+                    condition: .when(traits: ["Syntax"])
+                ),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
             ]

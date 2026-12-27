@@ -1,4 +1,6 @@
 #if Shape || Syntax
+    import Standard_Library_Extensions
+
     extension Algebra.Shape {
         public struct Morphism: Equatable, Sendable {
             public let domain: Expression
@@ -45,10 +47,13 @@
             return Self(domain, next.codomain, .composition(self, next))
         }
         public static func projection(_ factors: [Algebra.Shape.Expression], at position: Ordinal) throws(Algebra.Shape.Failure) -> Self {
-            guard let index = Int(exactly: position), factors.indices.contains(index) else {
+            try projection(factors, index: Int(exactly: position) ?? factors.endIndex)
+        }
+        static func projection(_ factors: [Algebra.Shape.Expression], index: Int) throws(Algebra.Shape.Failure) -> Self {
+            guard let factor = factors.element(at: index) else {
                 throw Algebra.Shape.Failure("projection index is outside the product")
             }
-            return Self(.product(factors), factors[index], .projection(index))
+            return Self(.product(factors), factor, .projection(index))
         }
         public static func pairing(from domain: Algebra.Shape.Expression, _ maps: [Self]) throws(Algebra.Shape.Failure) -> Self {
             guard maps.allSatisfy({ $0.domain == domain }) else {
@@ -57,10 +62,10 @@
             return Self(domain, .product(maps.map { $0.codomain }), .pairing(maps))
         }
         public static func injection(_ alternatives: [Algebra.Shape.Expression], at position: Ordinal) throws(Algebra.Shape.Failure) -> Self {
-            guard let index = Int(exactly: position), alternatives.indices.contains(index) else {
+            guard let index = Int(exactly: position), let alternative = alternatives.element(at: index) else {
                 throw Algebra.Shape.Failure("injection index is outside the coproduct")
             }
-            return Self(alternatives[index], .sum(alternatives), .injection(index))
+            return Self(alternative, .sum(alternatives), .injection(index))
         }
         public static func elimination(to codomain: Algebra.Shape.Expression, _ maps: [Self]) throws(Algebra.Shape.Failure) -> Self {
             guard maps.allSatisfy({ $0.codomain == codomain }) else {
@@ -104,41 +109,39 @@
             guard value.inhabits(domain) else {
                 throw Algebra.Shape.Failure("value does not inhabit the map's domain")
             }
-            switch term {
-            case .identity: return value
-            case .composition(let first, let second): return try second.apply(first.apply(value))
-
-            case .projection(let index):
-                guard case .product(let values) = value else { throw Algebra.Shape.Failure("expected product") }
-                return values[index]
-
-            case .pairing(let maps): return .product(try maps.map { map throws(Algebra.Shape.Failure) in try map.apply(value) })
-            case .injection(let index): return .sum(index, value)
-
-            case .elimination(let maps):
-                guard case .sum(let index, let payload) = value else {
-                    throw Algebra.Shape.Failure("expected sum")
-                }
-                return try maps[index].apply(payload)
-
-            case .terminal: return .unit
-            case .initial: throw Algebra.Shape.Failure("the empty type has no values")
-
-            case .distribution:
-                guard case .product(let values) = value, case .sum(let index, let payload) = values[1]
-                else { throw Algebra.Shape.Failure("expected distributive product") }
-                return .sum(index, .product([values[0], payload]))
-
-            case .factorization:
-                guard case .sum(let index, let payload) = value, case .product(let values) = payload
-                else { throw Algebra.Shape.Failure("expected distributive sum") }
-                return .product([values[0], .sum(index, values[1])])
-
-            case .generator: throw Algebra.Shape.Failure("a generator requires a supplied interpretation")
-
-            case .evaluation, .curry, .uncurry:
+            guard let image = try image(of: value) else {
                 throw Algebra.Shape.Failure("function interpretation requires a model of exponentials")
             }
+            return image
+        }
+
+        private func image(of value: Algebra.Shape.Value) throws(Algebra.Shape.Failure) -> Algebra.Shape.Value? {
+            switch (term, value) {
+            case (.identity, _): return value
+            case (.composition(let first, let second), _): return try second.apply(first.apply(value))
+            case (.projection(let index), .product(let values)): return values.element(at: index)
+
+            case (.pairing(let maps), _):
+                return .product(try maps.map { map throws(Algebra.Shape.Failure) in try map.apply(value) })
+
+            case (.injection(let index), _): return .sum(index, value)
+            case (.elimination(let maps), .sum(let index, let payload)): return try maps.element(at: index)?.apply(payload)
+            case (.terminal, _): return .unit
+
+            case (.distribution, .product(let values)):
+                if let factor = values.first, case .sum(let index, let payload)? = values.last {
+                    return .sum(index, .product([factor, payload]))
+                }
+
+            case (.factorization, .sum(let index, .product(let values))):
+                if let factor = values.first, let payload = values.last {
+                    return .product([factor, .sum(index, payload)])
+                }
+
+            case (.generator, _): throw Algebra.Shape.Failure("a generator requires a supplied interpretation")
+            default: break
+            }
+            return nil
         }
     }
 

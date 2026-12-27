@@ -61,30 +61,31 @@
             let five = try Algebra.Z<7>(Ordinal(UInt(5)))
             #expect(two < five)
             #expect(!(five < two))
-            let semiring = Algebra.Z<7>.semiring.semiring
-            #expect(semiring.multiplicative.combining(semiring.additive.combining(two, five), five) == .zero)
+            let semiring = try Algebra.Z<7>.semiring.semiring
+            #expect(semiring.multiplicative.combining(semiring.additive.combining(two, five), five) == (try .zero))
         }
 
         @Test
-        func `One is one reduced modulo n, so in Z of one it equals zero`() {
-            #expect(Algebra.Z<1>.one == Algebra.Z<1>.zero)
-            #expect(Algebra.Z<5>.one.underlying.rawValue == 1)
+        func `One is one reduced modulo n, so in Z of one it equals zero`() throws {
+            #expect(try Algebra.Z<1>.one == Algebra.Z<1>.zero)
+            #expect(try Algebra.Z<5>.one.underlying.rawValue == 1)
         }
 
         @Test
         func `Multiplying reduces the full-width product, so a large modulus never fails`() throws {
             typealias Residue = Algebra.Modular.Element<Mersenne>
-            let minusOne = -Residue.one
-            #expect(minusOne * minusOne == Residue.one)
+            let one = try Residue.one
+            let minusOne = -one
+            #expect(minusOne * minusOne == one)
             let large = try Algebra.Modular.Element<Capacity<62>>(Ordinal(UInt(1) << 32))
-            #expect(large * large == .zero)
+            #expect(try large * large == .zero)
         }
 
         @Test
         func `Every capacity has a ring that multiplies as the operator does`() throws {
             typealias Residue = Algebra.Modular.Element<Successor<32>>
             let largest = try Residue(Ordinal(UInt(4_294_967_296)))
-            #expect(Residue.ring.multiplying(largest, largest) == largest * largest)
+            #expect(try Residue.ring.multiplying(largest, largest) == largest * largest)
             #expect((largest * largest).underlying.rawValue == 1)
         }
 
@@ -108,7 +109,7 @@
             typealias Residue = Algebra.Modular.Element<Largest>
             let field = try #require(Residue.field())
             let element = try Residue(Ordinal(UInt(1_234_567_890_123)))
-            #expect(element * (try field.reciprocal(element)) == .one)
+            #expect(try element * field.reciprocal(element) == .one)
         }
 
         @Test
@@ -119,7 +120,7 @@
         @Test
         func `The field's reciprocal of zero fails and every other reciprocal multiplies to one`() throws {
             let field = try #require(Algebra.Z<7>.field())
-            #expect(throws: Algebra.Field<Algebra.Z<7>>.Error.nonInvertible) { try field.reciprocal(.zero) }
+            #expect(throws: Algebra.Field<Algebra.Z<7>>.Error.nonInvertible) { try field.reciprocal(field.zero) }
             for raw in UInt(1)..<7 {
                 let element = try Algebra.Z<7>(Ordinal(raw))
                 #expect(field.multiplying(element, try field.reciprocal(element)) == field.one)

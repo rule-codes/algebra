@@ -60,59 +60,32 @@
                     "structural traversal requires known, finite traversable positions"
                 )
             }
-            let plan = try Algebra.Shape.Mapping.derive(type.algebra, forward: forward)
             func emit(
-                _ plan: Algebra.Shape.Mapping,
                 _ shape: Algebra.Shape.Syntax.Expression,
                 _ value: String,
                 _ depth: Int
             ) throws(Algebra.Shape.Failure) -> Output {
-                switch (plan, shape) {
-                case (.identity, _): return try constant(shape, value)
-                case (.transform(let variable, _), _): return try transform(variable.name, value)
+                let binding = "element\(depth)"
+                switch shape {
+                case .array(let element):
+                    return try collection(false, value, binding, emit(element, binding, depth &+ 1))
 
-                case (.list(let child), .array(let element)):
-                    let binding = "element\(depth)"
-                    return try collection(
-                        false,
-                        value,
-                        binding,
-                        emit(child, element, binding, depth + 1)
-                    )
+                case .optional(let element):
+                    return try collection(true, value, binding, emit(element, binding, depth &+ 1))
 
-                case (.sum(let children), .optional(let element)):
-                    guard children.count == 2 else {
-                        throw Algebra.Shape.Failure("invalid optional traversal")
-                    }
-                    let binding = "element\(depth)"
-                    return try collection(
-                        true,
-                        value,
-                        binding,
-                        emit(children[1], element, binding, depth + 1)
-                    )
-
-                case (.product(let children), .tuple(let coordinates)):
-                    guard children.count == coordinates.count else {
-                        throw Algebra.Shape.Failure("invalid product traversal")
-                    }
+                case .tuple(let coordinates):
                     let parts = try coordinates.enumerated().map { index, coordinate throws(Algebra.Shape.Failure) in
-                        (
-                            coordinate.label,
-                            try emit(
-                                children[index],
-                                coordinate.type,
-                                "(\(value)).\(index)",
-                                depth + 1
-                            )
-                        )
+                        (coordinate.label, try emit(coordinate.type, "(\(value)).\(index)", depth &+ 1))
                     }
                     return try product(shape, parts, depth)
 
-                default: throw Algebra.Shape.Failure("Swift representation does not match traversal plan")
+                case .constant, .parameter, .arrow, .unsupported:
+                    guard case .transform(let variable, _) = try Algebra.Shape.Mapping.derive(shape.algebra, forward: forward)
+                    else { return try constant(shape, value) }
+                    return try transform(variable.name, value)
                 }
             }
-            return try emit(plan, type, value, 0)
+            return try emit(type, value, 0)
         }
     }
 #endif

@@ -80,7 +80,7 @@
         }
 
         static func argument(_ label: String) -> String {
-            guard label.count > 2, label.hasPrefix("`"), label.hasSuffix("`") else { return label }
+            guard label.hasPrefix("`"), label.hasSuffix("`") else { return label }
             let bare = String(label.dropFirst().dropLast())
             let isWord =
                 bare.first?.isNumber == false && bare.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" }
@@ -177,43 +177,44 @@
         }
 
         private static func mentions(_ name: String, within path: [String]?, in type: TypeSyntax) -> Bool {
-            final class Mentions: SyntaxVisitor {
-                let name: String
-                let path: [String]?
-                var scopes: Set<SyntaxIdentifier> = []
-                var found = false
-                init(_ name: String, path: [String]?) {
-                    self.name = name
-                    self.path = path
-                    super.init(viewMode: .sourceAccurate)
-                }
-                private func encloses(_ base: [String]) -> Bool {
-                    guard let path else { return base != ["Swift"] }
-                    guard !path.isEmpty, !base.isEmpty else { return false }
-                    return path.suffix(base.count).elementsEqual(base) || base.dropFirst().elementsEqual(path)
-                }
-                private func isItself(_ type: TypeSyntax) -> Bool {
-                    if let value = type.as(IdentifierTypeSyntax.self) {
-                        return value.moduleSelector?.moduleName.text != "Swift"
-                            && ["Self", name].contains(value.name.text)
-                    }
-                    guard let value = type.as(MemberTypeSyntax.self) else { return false }
-                    return value.name.text == name
-                        && encloses(Algebra.Shape.Syntax.Recursion.components(of: value.baseType))
-                }
-                override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
-                    if !scopes.contains(node.id) && isItself(TypeSyntax(node)) { found = true }
-                    return .visitChildren
-                }
-                override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind {
-                    if !scopes.contains(node.id) && isItself(TypeSyntax(node)) { found = true }
-                    if scopes.contains(node.id) || path != nil && isItself(node.baseType) { scopes.insert(node.baseType.id) }
-                    return .visitChildren
-                }
-            }
             let visitor = Mentions(name, path: path)
             visitor.walk(type)
             return visitor.found
+        }
+
+        private final class Mentions: SyntaxVisitor {
+            let name: String
+            let path: [String]?
+            var scopes: Set<SyntaxIdentifier> = []
+            var found = false
+            init(_ name: String, path: [String]?) {
+                self.name = name
+                self.path = path
+                super.init(viewMode: .sourceAccurate)
+            }
+            private func encloses(_ base: [String]) -> Bool {
+                guard let path else { return base != ["Swift"] }
+                guard !path.isEmpty, !base.isEmpty else { return false }
+                return path.suffix(base.count).elementsEqual(base) || base.dropFirst().elementsEqual(path)
+            }
+            private func isItself(_ type: TypeSyntax) -> Bool {
+                if let value = type.as(IdentifierTypeSyntax.self) {
+                    return value.moduleSelector?.moduleName.text != "Swift"
+                        && ["Self", name].contains(value.name.text)
+                }
+                return type.as(MemberTypeSyntax.self).map {
+                    $0.name.text == name && encloses(Algebra.Shape.Syntax.Recursion.components(of: $0.baseType))
+                } == true
+            }
+            override func visit(_ node: IdentifierTypeSyntax) -> SyntaxVisitorContinueKind {
+                if !scopes.contains(node.id) && isItself(TypeSyntax(node)) { found = true }
+                return .visitChildren
+            }
+            override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind {
+                if !scopes.contains(node.id) && isItself(TypeSyntax(node)) { found = true }
+                if scopes.contains(node.id) || path != nil && isItself(node.baseType) { scopes.insert(node.baseType.id) }
+                return .visitChildren
+            }
         }
     }
 
@@ -239,8 +240,8 @@
                     reaches($0, target: target, visited: visited.union([current]))
                 } == true
             }
-            for (name, referenced) in graph {
-                if referenced.contains(where: { reaches($0, target: name, visited: []) }) {
+            for name in declarations.map(\.name.text) {
+                if graph[name]?.contains(where: { reaches($0, target: name, visited: []) }) == true {
                     throw Algebra.Shape.Failure(
                         "mutually recursive enums require an explicit multi-sorted fixed-point representation"
                     )

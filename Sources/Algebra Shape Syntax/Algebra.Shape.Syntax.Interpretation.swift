@@ -69,7 +69,7 @@
             case .effect, .opaque:
                 throw Algebra.Shape.Failure("this constructor requires an explicit Swift representation")
             }
-            return TypeSyntax(stringLiteral: result)
+            return Algebra.Shape.Syntax.parsed(result)
         }
 
         public func record(
@@ -92,13 +92,13 @@
                     )
                 }
             )
-            return DeclSyntax(
-                stringLiteral: """
-                    \(access)struct \(name.trimmedDescription) {
-                    \(representation.declarations(access: access).joined(separator: "\n"))
-                    \(try representation.initializer(access: access))
-                    }
-                    """
+            return Algebra.Shape.Syntax.parsed(
+                """
+                \(access)struct \(name.trimmedDescription) {
+                \(representation.declarations(access: access).joined(separator: "\n"))
+                \(try representation.initializer(access: access))
+                }
+                """
             )
         }
 
@@ -110,9 +110,8 @@
             let cases = try alternatives.enumerated().map { alternative throws(Algebra.Shape.Failure) in
                 "case branch\(alternative.offset)(\(try type(alternative.element)))"
             }
-            return DeclSyntax(
-                stringLiteral:
-                    "\(access)enum \(name.trimmedDescription) {\n\(cases.joined(separator: "\n"))\n}"
+            return Algebra.Shape.Syntax.parsed(
+                "\(access)enum \(name.trimmedDescription) {\n\(cases.joined(separator: "\n"))\n}"
             )
         }
 
@@ -123,9 +122,8 @@
         ) throws(Algebra.Shape.Failure) -> ExprSyntax {
             let argument = fresh("value").text
             let body = try body(map, value: argument, fresh: fresh)
-            return ExprSyntax(
-                stringLiteral:
-                    "({ (\(argument): \(try parameter(map.domain))) -> \(try type(map.codomain)) in \(body) })(\(value))"
+            return Algebra.Shape.Syntax.parsed(
+                "({ (\(argument): \(try parameter(map.domain))) -> \(try type(map.codomain)) in \(body) })(\(value))"
             )
         }
 
@@ -148,7 +146,7 @@
             _ value: String,
             fresh: (String) -> TokenSyntax
         ) throws(Algebra.Shape.Failure) -> String {
-            try expression(map, appliedTo: ExprSyntax(stringLiteral: value), fresh: fresh)
+            try expression(map, appliedTo: Algebra.Shape.Syntax.parsed(value), fresh: fresh)
                 .trimmedDescription
         }
 
@@ -167,10 +165,8 @@
                 return "return \(try call(second, call(first, value, fresh: fresh), fresh: fresh))"
 
             case .projection(let index):
-                guard case .product(let factors) = map.domain else {
-                    throw Algebra.Shape.Failure("invalid product representation")
-                }
-                return "return \(factors.count == 1 ? value : "\(value).\(index)")"
+                if case .product(let factors) = map.domain, factors.count == 1 { return "return \(value)" }
+                return "return \(value).\(index)"
 
             case .pairing(let maps):
                 return "return \(tuple(try maps.map { map throws(Algebra.Shape.Failure) in try call(map, value, fresh: fresh) }))"
@@ -186,7 +182,7 @@
                 return "switch \(value) { \(branches.joined(separator: "\n")) }"
 
             case .terminal: return "return ()"
-            case .initial: return "switch \(value) {}"
+            case .initial: return branches(on: value, of: map.domain, fresh: fresh) { $1 }
             case .evaluation: return "return \(value).0(\(value).1)"
 
             case .curry(let uncurried):
@@ -208,27 +204,27 @@
                 return "return (\(function))(\(value))"
 
             case .distribution:
-                guard case .sum(let alternatives) = map.codomain else {
-                    throw Algebra.Shape.Failure("invalid distribution")
-                }
-                let branches = alternatives.indices.map { index in
-                    let payload = fresh("payload").text
-                    return
-                        "case .branch\(index)(let \(payload)): return .branch\(index)((\(value).0, \(payload)))"
-                }
-                return "switch \(value).1 { \(branches.joined(separator: "\n")) }"
+                return branches(on: "\(value).1", of: map.codomain, fresh: fresh) { ".branch\($0)((\(value).0, \($1)))" }
 
             case .factorization:
-                guard case .sum(let alternatives) = map.domain else {
-                    throw Algebra.Shape.Failure("invalid factorization")
-                }
-                let branches = alternatives.indices.map { index in
-                    let payload = fresh("payload").text
-                    return
-                        "case .branch\(index)(let \(payload)): return (\(payload).0, .branch\(index)(\(payload).1))"
-                }
-                return "switch \(value) { \(branches.joined(separator: "\n")) }"
+                return branches(on: value, of: map.domain, fresh: fresh) { "(\($1).0, .branch\($0)(\($1).1))" }
             }
+        }
+
+        private func branches(
+            on subject: String,
+            of expression: Algebra.Shape.Expression,
+            fresh: (String) -> TokenSyntax,
+            returning result: (Int, String) -> String
+        ) -> String {
+            var branches: [String] = []
+            if case .sum(let alternatives) = expression {
+                branches = alternatives.indices.map { index in
+                    let payload = fresh("payload").text
+                    return "case .branch\(index)(let \(payload)): return \(result(index, payload))"
+                }
+            }
+            return branches.isEmpty ? "switch \(subject) {}" : "switch \(subject) { \(branches.joined(separator: "\n")) }"
         }
     }
 

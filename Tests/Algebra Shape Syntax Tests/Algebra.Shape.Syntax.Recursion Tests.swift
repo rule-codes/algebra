@@ -1,6 +1,7 @@
 #if Syntax
     import SwiftParser
     import SwiftSyntax
+    import SwiftSyntaxBuilder
     import Testing
     import Algebra_Shape_Syntax
 
@@ -35,6 +36,73 @@
             )
             #expect(elements.map(Recursion.isUnavailable) == [false, true, false, false, false])
             #expect(elements.map(Recursion.conditions) == [[], [], [], ["#available(macOS 99, iOS 98, *)"], ["#available(macOS 99, *)"]])
+        }
+
+        @Test
+        func `a condition is read past the other arguments, and needs an introduced version`() throws {
+            let elements = try Self.elements(
+                """
+                enum T {
+                    @available(iOS, deprecated: 9, introduced: 8) case kept
+                    @available(iOS, unavailable) case none
+                    @objc case other
+                }
+                """
+            )
+            #expect(elements.map(Recursion.conditions) == [["#available(iOS 8, *)"], [], []])
+        }
+
+        @Test
+        func `a case without its declaration has no availability`() {
+            #expect(!Recursion.isUnavailable(EnumCaseElementSyntax(name: "alone")))
+        }
+
+        @Test
+        func `cases are found in an if inside an if, and an empty if holds none`() throws {
+            func hasCases(_ members: String) throws -> Bool {
+                let file = Parser.parse(source: "enum T {\n\(members)\n}")
+                return Recursion.hasConditionalCases(try #require(file.statements.first?.item.as(EnumDeclSyntax.self)))
+            }
+            #expect(try hasCases("#if A\n#if B\ncase a\n#endif\n#endif"))
+            #expect(try !hasCases("#if A\n#endif"))
+            #expect(try !hasCases("#if A\nvar a: Int { 1 }\n#endif"))
+        }
+
+        @Test
+        func `the scope of an enum is read from the extension that holds it, and an unnamed one adds nothing`() throws {
+            func declaration(_ source: String) throws -> DeclSyntax {
+                try #require(Parser.parse(source: source).statements.first?.item.as(DeclSyntax.self))
+            }
+            let enumeration = try #require(try declaration("indirect enum T { case a(NS.Inner.T) }").as(EnumDeclSyntax.self))
+            let scope = SwiftSyntax.Syntax(try declaration("extension NS.Inner {}"))
+            #expect(throws: Algebra.Shape.Failure.self) { try Recursion.validate(enumeration, in: [scope]) }
+            let other = SwiftSyntax.Syntax(try declaration("extension Other {}"))
+            #expect(throws: Never.self) { try Recursion.validate(enumeration, in: [other]) }
+            let unnamed = SwiftSyntax.Syntax(ExprSyntax("{ }"))
+            #expect(throws: Algebra.Shape.Failure.self) { try Recursion.validate(enumeration, in: [unnamed, scope]) }
+            let array = SwiftSyntax.Syntax(try declaration("extension [Int] {}"))
+            #expect(throws: Never.self) { try Recursion.validate(enumeration, in: [array]) }
+        }
+
+        @Test
+        func `a circle that an enum only leads into is found, and a chain is none`() throws {
+            func validate(_ members: String) throws {
+                let file = Parser.parse(source: "enum N { \(members) }")
+                try Recursion.validate(namespace: try #require(file.statements.first?.item.as(EnumDeclSyntax.self)))
+            }
+            #expect(throws: Algebra.Shape.Failure.self) {
+                try validate("enum A { case b(B) }; enum B { case c(C) }; enum C { case b(B) }")
+            }
+            #expect(throws: Never.self) { try validate("enum A { case b(B) }; enum B { case c(C) }; enum C { case end }") }
+        }
+
+        @Test
+        func `an enum that recurses inside another type has no polynomial`() throws {
+            let file = Parser.parse(source: "indirect enum T { case node([T]) }")
+            let enumeration = try #require(file.statements.first?.item.as(EnumDeclSyntax.self))
+            #expect(throws: Algebra.Shape.Failure.self) {
+                try Recursion.polynomial(of: enumeration, variable: .init("X"))
+            }
         }
     }
 #endif

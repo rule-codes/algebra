@@ -12,8 +12,7 @@
 
         @inlinable
         public static var capacity: Cardinal {
-            precondition(n > 0)
-            return Cardinal(UInt(n))
+            Cardinal(UInt(clamping: n))
         }
     }
 #endif

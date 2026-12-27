@@ -34,19 +34,22 @@
             guard Set(labels).count == labels.count else {
                 throw Algebra.Shape.Failure("a field selection cannot repeat labels")
             }
-            let firstIndex = Dictionary(uniqueKeysWithValues: fields.enumerated().map { ($0.element.name, $0.offset) })
-            let indices = try labels.map { label throws(Algebra.Shape.Failure) in
-                guard let index = firstIndex[label] else {
+            let coordinates = fields.enumerated().reduce(
+                into: [String: (offset: Int, element: Field)](minimumCapacity: fields.count)
+            ) { $0[$1.element.name] = $1 }
+            let selected = try labels.map { label throws(Algebra.Shape.Failure) in
+                guard let coordinate = coordinates[label] else {
                     throw Algebra.Shape.Failure("unknown coordinate `\(label)`")
                 }
-                return index
+                return coordinate
             }
-            let maps = try indices.map { index throws(Algebra.Shape.Failure) in
-                try Algebra.Shape.Morphism.projection(fields.map { $0.type }, at: Ordinal(UInt(index)))
+            let types = fields.map { $0.type }
+            let maps = try selected.map { coordinate throws(Algebra.Shape.Failure) in
+                try Algebra.Shape.Morphism.projection(types, index: coordinate.offset)
             }
             return Selection(
-                record: try Algebra.Shape.Record(indices.map { fields[$0] }),
-                indices: indices,
+                record: try Algebra.Shape.Record(selected.map { $0.element }),
+                indices: selected.map { $0.offset },
                 projection: try .pairing(from: expression, maps)
             )
         }

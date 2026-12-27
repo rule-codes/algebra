@@ -200,4 +200,32 @@ extension `Algebra.Law.Check Tests`.`A law check walks its samples in order and 
         #expect(Algebra.Law.Identity.left(of: inverse, over: [0, 2, 4]) == nil)
         #expect(Algebra.Law.Associativity.check(of: inverse.semigroup, over: [0, 2, 4]) == nil)
     }
+
+    @Test
+    func `a law that holds on the left alone is violated on the right`() {
+        let right = Algebra.Monoid<Int>(identity: 0, combining: { $1 })
+        #expect(Algebra.Law.Identity.left(of: right, over: [3]) == nil)
+        #expect(Algebra.Law.Identity.right(of: right, over: [3])?.law == "identity-right")
+
+        let group = Algebra.Group<Int>(identity: 0, combining: { $0 &+ 2 &* $1 }, inverting: { -2 &* $0 })
+        #expect(Algebra.Law.Inverse.left(of: group, over: [3]) == nil)
+        #expect(Algebra.Law.Inverse.right(of: group, over: [3])?.law == "inverse-right")
+
+        let first = Self.ring(multiplying: { lhs, _ in lhs })
+        #expect(Algebra.Law.Annihilation.zero(of: first, over: [3])?.law == "annihilation-right")
+
+        let square = Self.ring(multiplying: { $0 &* $0 &* $1 })
+        #expect(Algebra.Law.Distributivity.left(of: square, over: [1, 2]) == nil)
+        #expect(Algebra.Law.Distributivity.right(of: square, over: [1, 2])?.law == "distributivity-right")
+    }
+
+    @Test
+    func `a module whose one does not keep a vector violates the identity of its action`() {
+        let doubling = Algebra.Module<Int, Int>(
+            scalars: Self.ring(multiplying: { $0 &* $1 }),
+            vectors: .init(group: .init(identity: 0, combining: { $0 &+ $1 }, inverting: { 0 &- $0 })),
+            scaling: { 2 &* $0 &* $1 }
+        )
+        #expect(Algebra.Law.Action.identity(of: doubling, over: [0, 3])?.elements == [3])
+    }
 }

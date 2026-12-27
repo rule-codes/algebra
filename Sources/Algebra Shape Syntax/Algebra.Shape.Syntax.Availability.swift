@@ -17,21 +17,16 @@
         }
 
         private static func element(of element: AttributeListSyntax.Element) -> AttributeListSyntax.Element? {
-            switch element {
-            case .attribute(let attribute):
-                let name = attribute.attributeName.as(IdentifierTypeSyntax.self)?.name
-                guard name?.tokenKind == .identifier("available") else { return nil }
-                return .attribute(attribute)
-
-            case .ifConfigDecl(let conditional):
+            if case .ifConfigDecl(let conditional) = element {
                 guard let kept = self.conditional(of: conditional) else { return nil }
                 return .ifConfigDecl(kept)
                     .with(\.leadingTrivia, element.leadingTrivia)
                     .with(\.trailingTrivia, .newline)
-
-            @unknown default:
-                return nil
             }
+            guard case .attribute(let attribute) = element,
+                attribute.attributeName.as(IdentifierTypeSyntax.self)?.name.tokenKind == .identifier("available")
+            else { return nil }
+            return element
         }
 
         private static func conditional(of conditional: IfConfigDeclSyntax) -> IfConfigDeclSyntax? {

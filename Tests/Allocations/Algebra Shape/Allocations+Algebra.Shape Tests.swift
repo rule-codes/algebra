@@ -4,20 +4,13 @@
     import Testing
 
     extension Allocations {
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let name: Swift.String = "a"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let value: Algebra.Shape.Expression = .atom(Algebra.Shape.Atom(Self.name))
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let terms: [Algebra.Shape.Expression] = [.unit, Self.value]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let variable: Algebra.Shape.Variable = Algebra.Shape.Variable(Self.name)
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let operation: Algebra.Shape.Operation = Algebra.Shape.Operation(Self.name, input: Self.value, output: Self.value)
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let fields: [Algebra.Shape.Record.Field] = [Algebra.Shape.Record.Field(Self.name, Self.value)]
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let operations: [Algebra.Shape.Operation] = [Self.operation]
+        static let name: Swift.String = "a"
+        static let value: Algebra.Shape.Expression = .atom(Algebra.Shape.Atom(Self.name))
+        static let terms: [Algebra.Shape.Expression] = [.unit, Self.value]
+        static let variable: Algebra.Shape.Variable = Algebra.Shape.Variable(Self.name)
+        static let operation: Algebra.Shape.Operation = Algebra.Shape.Operation(Self.name, input: Self.value, output: Self.value)
+        static let fields: [Algebra.Shape.Record.Field] = [Algebra.Shape.Record.Field(Self.name, Self.value)]
+        static let operations: [Algebra.Shape.Operation] = [Self.operation]
 
         @Test
         func `Algebra.Shape.Construction.predicate(on:) builds its expression`() {

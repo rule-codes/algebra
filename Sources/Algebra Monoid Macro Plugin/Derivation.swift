@@ -43,12 +43,12 @@
                 return "\(label): \($0.name).combining(\(left).\($0.name), \(right).\($0.name))"
             }.joined(separator: ", ")
             return [
-                DeclSyntax(
-                    stringLiteral: """
-                        \(Algebra.Shape.Syntax.Recursion.access(of: structure))static func monoid(\(parameters)) -> Algebra::Algebra.Monoid<Self> {
-                            .init(identity: Self(\(identity)), combining: { \(left), \(right) in Self(\(combine)) })
-                        }
-                        """
+                Algebra.Shape.Syntax.parsed(
+                    """
+                    \(Algebra.Shape.Syntax.Recursion.access(of: structure))static func monoid(\(parameters)) -> Algebra::Algebra.Monoid<Self> {
+                        .init(identity: Self(\(identity)), combining: { \(left), \(right) in Self(\(combine)) })
+                    }
+                    """
                 )
             ]
         }
