@@ -114,8 +114,12 @@
         private static func isConditionalCase(_ declaration: DeclSyntax) -> Bool {
             guard let condition = declaration.as(IfConfigDeclSyntax.self) else { return false }
             return condition.clauses.contains { clause in
-                guard case .decls(let members) = clause.elements else { return false }
-                return members.contains { $0.decl.is(EnumCaseDeclSyntax.self) || isConditionalCase($0.decl) }
+                if case .decls(let members) = clause.elements,
+                    members.contains(where: { $0.decl.is(EnumCaseDeclSyntax.self) || isConditionalCase($0.decl) })
+                {
+                    return true
+                }
+                return false
             }
         }
         public static func hasConditionalCases(_ declaration: EnumDeclSyntax) -> Bool {

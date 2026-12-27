@@ -182,7 +182,7 @@
                 return "switch \(value) { \(branches.joined(separator: "\n")) }"
 
             case .terminal: return "return ()"
-            case .initial: return branches(on: value, of: map.domain, fresh: fresh) { $1 }
+            case .initial: return "switch \(value) {}"
             case .evaluation: return "return \(value).0(\(value).1)"
 
             case .curry(let uncurried):
@@ -224,7 +224,7 @@
                     return "case .branch\(index)(let \(payload)): return \(result(index, payload))"
                 }
             }
-            return branches.isEmpty ? "switch \(subject) {}" : "switch \(subject) { \(branches.joined(separator: "\n")) }"
+            return "switch \(subject) { \(branches.joined(separator: "\n")) }"
         }
     }
 

@@ -84,8 +84,9 @@
                     nested.insert(value.name.text)
                 } else if let condition = member.decl.as(IfConfigDeclSyntax.self) {
                     for clause in condition.clauses {
-                        guard case .decls(let inner) = clause.elements else { continue }
-                        collect(inner, conditional: true, nested: &nested, aliases: &aliases)
+                        if case .decls(let inner) = clause.elements {
+                            collect(inner, conditional: true, nested: &nested, aliases: &aliases)
+                        }
                     }
                 }
             }

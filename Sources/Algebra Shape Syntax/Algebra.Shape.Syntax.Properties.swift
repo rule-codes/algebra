@@ -96,23 +96,25 @@
             if declaration.is(InitializerDeclSyntax.self) { return true }
             guard let condition = declaration.as(IfConfigDeclSyntax.self) else { return false }
             return condition.clauses.contains { clause in
-                guard case .decls(let members) = clause.elements else { return false }
-                return members.contains { declaresInitializer($0.decl) }
+                if case .decls(let members) = clause.elements, members.contains(where: { declaresInitializer($0.decl) }) {
+                    return true
+                }
+                return false
             }
         }
 
         private static func isConditionalStorage(_ declaration: DeclSyntax) -> Bool {
             guard let condition = declaration.as(IfConfigDeclSyntax.self) else { return false }
             return condition.clauses.contains { clause in
-                guard case .decls(let members) = clause.elements else { return false }
-                return members.contains { member in
-                    if let variable = member.decl.as(VariableDeclSyntax.self) {
-                        return !variable.modifiers.contains { ["static", "class"].contains($0.name.text) }
-                            && variable.bindings.contains { $0.accessorBlock == nil || isObserved($0) }
-                    }
-                    return isConditionalStorage(member.decl)
-                }
+                if case .decls(let members) = clause.elements, members.contains(where: { isStorage($0.decl) }) { return true }
+                return false
             }
+        }
+
+        private static func isStorage(_ declaration: DeclSyntax) -> Bool {
+            guard let variable = declaration.as(VariableDeclSyntax.self) else { return isConditionalStorage(declaration) }
+            return !variable.modifiers.contains { ["static", "class"].contains($0.name.text) }
+                && variable.bindings.contains { $0.accessorBlock == nil || isObserved($0) }
         }
     }
 
