@@ -185,7 +185,7 @@
             } else {
                 throw Algebra.Shape.Failure("mapping requires a struct or enum")
             }
-            guard Set(parameters).count == parameters.count else {
+            for index in parameters.indices where parameters[..<index].contains(parameters[index]) {
                 throw Algebra.Shape.Failure("does not support two generic parameters of one name")
             }
             let escaping =

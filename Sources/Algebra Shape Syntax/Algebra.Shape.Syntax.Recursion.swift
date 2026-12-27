@@ -244,7 +244,8 @@
                     reaches($0, target: target, visited: visited.union([current]))
                 } == true
             }
-            for name in declarations.map(\.name.text) {
+            for declaration in declarations {
+                let name = declaration.name.text
                 if graph[name]?.contains(where: { reaches($0, target: name, visited: []) }) == true {
                     throw Algebra.Shape.Failure(
                         "mutually recursive enums require an explicit multi-sorted fixed-point representation"
