@@ -22,7 +22,7 @@
             let monoid = Cardinal.monoid
             let a = Cardinal(UInt(3))
             let b = Cardinal(UInt(5))
-            #expect(monoid.combining(a, b) == a + b)
+            #expect(monoid.combining(a, b) == Cardinal(UInt(8)))
         }
 
         @Test
@@ -47,13 +47,13 @@
             #expect(monoid.combining(a, b) == monoid.combining(b, a))
         }
 
-        #if os(macOS) || os(Linux)
-            @Test(.timeLimit(.minutes(1)))
-            func `combining traps when the sum overflows`() async {
-                await #expect(processExitsWith: .failure) {
-                    _ = Cardinal.monoid.combining(Cardinal(UInt.max), Cardinal.one)
-                }
-            }
-        #endif
+        @Test
+        func `a sum past the greatest count is the greatest count, however the terms are grouped`() {
+            let monoid = Cardinal.monoid
+            let (large, one) = (Cardinal(UInt.max - 1), Cardinal.one)
+            #expect(monoid.combining(large, one) == .max)
+            #expect(monoid.combining(.max, one) == .max)
+            #expect(monoid.combining(monoid.combining(large, one), one) == monoid.combining(large, monoid.combining(one, one)))
+        }
     }
 #endif

@@ -9,7 +9,7 @@
             .init(
                 monoid: .init(
                     identity: Cardinal(UInt.zero),
-                    combining: { $0 + $1 }
+                    combining: { $0.add.saturating($1) }
                 )
             )
         }
