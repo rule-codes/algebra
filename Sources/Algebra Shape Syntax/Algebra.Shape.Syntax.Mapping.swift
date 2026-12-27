@@ -221,7 +221,9 @@
                 let branches = try cases.filter { !Algebra.Shape.Syntax.Recursion.isUnavailable($0) }.map { item throws(Algebra.Shape.Failure) in
                     let element = Algebra.Shape.Syntax.Member.unescaped(item.name.text)
                     let payloads = Algebra.Shape.Syntax.Recursion.parameters(of: item)
-                    if payloads.isEmpty { return "case .\(element): return .\(element)" }
+                    if payloads.isEmpty {
+                        return "case .\(element): \(Algebra.Shape.Syntax.Recursion.guarded("return .\(element)", by: item))"
+                    }
                     let values = payloads.indices.map { Self.bound("value\($0)", avoiding: functions) }
                     let bound = values.joined(separator: ", ")
                     let mapped = try zip(payloads, values).map { payload, value throws(Algebra.Shape.Failure) in

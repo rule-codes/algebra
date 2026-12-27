@@ -36,6 +36,10 @@
             )
             #expect(elements.map(Recursion.isUnavailable) == [false, true, false, false, false])
             #expect(elements.map(Recursion.conditions) == [[], [], [], ["#available(macOS 99, iOS 98, *)"], ["#available(macOS 99, *)"]])
+            #expect(
+                elements.map(Recursion.introductions)
+                    == [[], [], [], ["@available(macOS 99, iOS 98, *)"], ["@available(macOS, introduced: 99)"]]
+            )
         }
 
         @Test

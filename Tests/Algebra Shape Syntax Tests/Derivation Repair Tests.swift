@@ -255,6 +255,19 @@
                 try Self.swift("\(source)\nextension E {\n\(members)\n}\n")
             }
 
+            @Test
+            func `a case introduced later is mapped behind its availability`() throws {
+                let source = "enum E<A> { case value(A)\n@available(macOS 99, *)\ncase future }"
+                let members = try Self.members(of: try Self.enumeration(source))
+                #expect(
+                    members.contains(
+                        "case .future: if #available(macOS 99, *) {\n    return .future\n} else {\n    fatalError(\"the case future is not available on this system\")\n}"
+                    ),
+                    "\(members)"
+                )
+                try Self.swift("\(source)\nextension E {\n\(members)\n}\n")
+            }
+
             @Test(arguments: [
                 "struct S<A> { let Score: A }",
                 "struct transform<A> { let value: A }",

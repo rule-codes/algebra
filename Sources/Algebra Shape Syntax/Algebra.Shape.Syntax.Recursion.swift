@@ -22,38 +22,60 @@
         }
 
         public static func isUnavailable(_ element: EnumCaseElementSyntax) -> Bool {
-            availabilities(of: element).contains { arguments in
+            availabilities(of: element).map(\.arguments).contains { arguments in
                 arguments.first?.argument.trimmedDescription == "*"
                     && arguments.contains { $0.argument.trimmedDescription == "unavailable" }
             }
         }
 
         public static func conditions(of element: EnumCaseElementSyntax) -> [String] {
-            availabilities(of: element).compactMap { arguments in
-                let texts = arguments.map { $0.argument.trimmedDescription }
-                guard let first = texts.first, first != "*", first.lowercased() != "swift" else { return nil }
-                if first.contains(where: \.isWhitespace) {
-                    return "#available(\(texts.joined(separator: ", ")))"
-                }
-                for argument in arguments.dropFirst() {
-                    guard case .availabilityLabeledArgument(let labeled) = argument.argument,
-                        labeled.label.text == "introduced"
-                    else { continue }
-                    return "#available(\(first) \(labeled.value.trimmedDescription), *)"
-                }
-                return nil
+            availabilities(of: element).compactMap { condition(of: $0.arguments) }
+        }
+
+        public static func introductions(of element: EnumCaseElementSyntax) -> [String] {
+            availabilities(of: element).compactMap { availability in
+                condition(of: availability.arguments).map { _ in availability.attribute.trimmedDescription }
             }
         }
 
-        private static func availabilities(of element: EnumCaseElementSyntax) -> [AvailabilityArgumentListSyntax] {
+        private static func condition(of arguments: AvailabilityArgumentListSyntax) -> String? {
+            let texts = arguments.map { $0.argument.trimmedDescription }
+            guard let first = texts.first, first != "*", first.lowercased() != "swift" else { return nil }
+            if first.contains(where: \.isWhitespace) {
+                return "#available(\(texts.joined(separator: ", ")))"
+            }
+            for argument in arguments.dropFirst() {
+                guard case .availabilityLabeledArgument(let labeled) = argument.argument,
+                    labeled.label.text == "introduced"
+                else { continue }
+                return "#available(\(first) \(labeled.value.trimmedDescription), *)"
+            }
+            return nil
+        }
+
+        private static func availabilities(
+            of element: EnumCaseElementSyntax
+        ) -> [(attribute: AttributeSyntax, arguments: AvailabilityArgumentListSyntax)] {
             guard let attributes = element.parent?.parent?.as(EnumCaseDeclSyntax.self)?.attributes else { return [] }
             return attributes.compactMap { attribute in
                 guard case .attribute(let attribute) = attribute,
                     attribute.attributeName.trimmedDescription == "available",
                     case .availability(let arguments) = attribute.arguments
                 else { return nil }
-                return arguments
+                return (attribute, arguments)
             }
+        }
+
+        public static func guarded(_ result: String, by element: EnumCaseElementSyntax) -> String {
+            let conditions = conditions(of: element)
+            guard !conditions.isEmpty else { return result }
+            return """
+                if \(conditions.joined(separator: ", ")) {
+                    \(result)
+                } else {
+                    fatalError("the case \(element.name.trimmedDescription.filter { $0 != "`" }) is not available on this system")
+                }
+                """
         }
 
         public static func elements(
