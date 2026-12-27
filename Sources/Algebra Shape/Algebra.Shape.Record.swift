@@ -34,11 +34,8 @@
             guard Set(labels).count == labels.count else {
                 throw Algebra.Shape.Failure("a field selection cannot repeat labels")
             }
-            let coordinates = fields.enumerated().reduce(
-                into: [String: (offset: Int, element: Field)](minimumCapacity: fields.count)
-            ) { $0[$1.element.name] = $1 }
             let selected = try labels.map { label throws(Algebra.Shape.Failure) in
-                guard let coordinate = coordinates[label] else {
+                guard let coordinate = fields.enumerated().first(where: { $0.element.name == label }) else {
                     throw Algebra.Shape.Failure("unknown coordinate `\(label)`")
                 }
                 return coordinate

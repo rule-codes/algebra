@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Algebra Modular/Algebra.Modular.Modulus.swift remainder arithmetic",
+    "digest": "0b42964a22759e49-3425c1dba5469719",
+    "claim": "safe",
+    "reason": "order is never zero. Only two initializers write it: init(_:) throws unless order > 0, and init(ofInhabited:) stores Swift.max(capacity.rawValue, 1).",
+    "writer": 9902
+  },
+  {
+    "place": "Sources/Algebra Modular/Ordinal.swift init unseen",
+    "digest": "16ae86928cf278a1-1f8862ec6bd5623d",
+    "claim": "safe",
+    "reason": "dividingFullWidth needs a divisor that is not zero and a high word below it. m is modulus.order, which both initializers of Modulus keep at one or more. The line above multiplies two results of remainder(of:), each at most m - 1, so the product is below m * m and its high word below m.",
+    "writer": 9902
+  }
+]
