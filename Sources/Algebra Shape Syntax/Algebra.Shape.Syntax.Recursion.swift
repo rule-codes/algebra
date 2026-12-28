@@ -22,7 +22,7 @@
         }
 
         public static func isUnavailable(_ element: EnumCaseElementSyntax) -> Bool {
-            availabilities(of: element).map(\.arguments).contains { arguments in
+            availabilities(of: element).lazy.map(\.arguments).contains { arguments in
                 arguments.first?.argument.trimmedDescription == "*"
                     && arguments.contains { $0.argument.trimmedDescription == "unavailable" }
             }
