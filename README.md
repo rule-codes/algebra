@@ -10,11 +10,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/algebra", branch: "main")`
 - `.product(name: "Algebra", package: "algebra")`
-- `.product(name: "Algebra Cardinal", package: "algebra")`
-- `.product(name: "Algebra Modular", package: "algebra")`
+- `.product(name: "Algebra Cardinal", package: "algebra")`, which needs `traits: ["Cardinal"]` on the `.package` line
+- `.product(name: "Algebra Modular", package: "algebra")`, which needs `traits: ["Modular"]` on the `.package` line
 - `.product(name: "Algebra Monoid Macro", package: "algebra")`
-- `.product(name: "Algebra Shape", package: "algebra")`
-- `.product(name: "Algebra Shape Syntax", package: "algebra")`
+- `.product(name: "Algebra Shape", package: "algebra")`, which needs `traits: ["Shape"]` on the `.package` line
+- `.product(name: "Algebra Shape Syntax", package: "algebra")`, which needs `traits: ["Syntax"]` on the `.package` line
 - `.product(name: "Algebra Test Support", package: "algebra")`
 
 ## Products
