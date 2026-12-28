@@ -34,8 +34,9 @@
             guard Set(labels).count == labels.count else {
                 throw Algebra.Shape.Failure("a field selection cannot repeat labels")
             }
+            let coordinates = Dictionary(uniqueKeysWithValues: fields.enumerated().map { ($0.element.name, $0) })
             let selected = try labels.map { label throws(Algebra.Shape.Failure) in
-                guard let coordinate = fields.enumerated().first(where: { $0.element.name == label }) else {
+                guard let coordinate = coordinates[label] else {
                     throw Algebra.Shape.Failure("unknown coordinate `\(label)`")
                 }
                 return coordinate
