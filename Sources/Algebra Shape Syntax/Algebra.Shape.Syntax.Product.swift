@@ -45,10 +45,12 @@
                 }
                 let names = clause.parameters.map(\.name.text)
                 parameters = names
+                let known = Set(names)
+                let scope = Algebra.Shape.Syntax.Member.Scope(declaration)
                 fields = try properties.fields.map { field throws(Algebra.Shape.Failure) in
                     Algebra.Shape.Syntax.Expression(
-                        try Algebra.Shape.Syntax.Member.resolving(field.type, in: declaration),
-                        parameters: Set(names)
+                        try scope.resolving(field.type),
+                        parameters: known
                     )
                 }
                 if let reason = fields.compactMap(\.diagnostic).first { throw Algebra.Shape.Failure(reason) }

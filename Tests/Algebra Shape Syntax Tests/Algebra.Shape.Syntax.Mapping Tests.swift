@@ -18,6 +18,16 @@
             return .init(type, parameters: ["A", "B"])
         }
 
+        @Test
+        func `type parameters asked under one name avoid the declaration and each other`() throws {
+            let written = try Mapping.members(
+                of: Self.declaration("struct S<X, Y, Z> { let x: X; let y: Y; let z: Z; var T_: Int }"),
+                method: "map",
+                parameters: [.init("T", forward: "f"), .init("T", forward: "g"), .init("T_", forward: "h")]
+            ).map(\.description).joined()
+            #expect(written.contains("func map<T, T__, T___>"))
+        }
+
         @Test(arguments: ["struct S<A, A> { let value: A }", "enum E<A, A> { case value(A) }"])
         func `two generic parameters of one name are an error, not a crash of the macro`(_ source: String) throws {
             let failure = #expect(throws: Algebra.Shape.Failure.self) {

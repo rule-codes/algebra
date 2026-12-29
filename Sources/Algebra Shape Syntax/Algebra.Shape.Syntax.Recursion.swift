@@ -119,15 +119,10 @@
 
     extension Algebra.Shape.Syntax.Recursion {
         public static func isRecursive(_ type: TypeSyntax, in declaration: EnumDeclSyntax) -> Bool {
-            let text = unparenthesized(Algebra.Shape.Syntax.Member.expanded(type, in: declaration)).trimmedDescription
-            let parameters = declaration.genericParameterClause?.parameters.map(\.name.text) ?? []
-            let applied =
-                declaration.name.text
-                + (parameters.isEmpty ? "" : "<" + parameters.joined(separator: ",") + ">")
-            return text == "Self" || text == declaration.name.text || text.filter { !$0.isWhitespace } == applied
+            Itself(declaration).matches(type)
         }
 
-        private static func unparenthesized(_ type: TypeSyntax) -> TypeSyntax {
+        static func unparenthesized(_ type: TypeSyntax) -> TypeSyntax {
             let elements = type.as(TupleTypeSyntax.self)?.elements
             guard elements?.count == 1, let element = elements?.first, element.firstName == nil else { return type }
             return unparenthesized(element.type)
@@ -171,15 +166,16 @@
             guard Set(names).count == names.count else {
                 throw Algebra.Shape.Failure("does not support two enum cases of one name")
             }
+            let itself = Itself(declaration)
             for item in elements(of: declaration) {
                 for parameter in parameters(of: item) {
                     let text = parameter.type.trimmedDescription
                     let mentionsSelf = mentions(
                         declaration.name.text,
                         within: lexicalContext.map(path(of:)),
-                        in: Algebra.Shape.Syntax.Member.expanded(parameter.type, in: declaration)
+                        in: itself.scope.expanded(parameter.type)
                     )
-                    if mentionsSelf && !isRecursive(parameter.type, in: declaration) {
+                    if mentionsSelf && !itself.matches(parameter.type) {
                         throw Algebra.Shape.Failure(
                             "recursive occurrences must be direct regular payloads of Self, not `\(text)`; nested, nonuniform, and mutually recursive forms require an explicit derivation"
                         )
