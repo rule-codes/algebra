@@ -4,7 +4,7 @@ Use this package when an algebraic structure over a type is a value you choose a
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -82,6 +82,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Algebra_Modular
 
 - `Algebra.Modular` (enum)
+- `Algebra.Modular.Element` (struct)
 - `Algebra.Modular.Error` (enum)
 - `Algebra.Modular.Modulus` (struct)
 - `Algebra.Modular.Modulus.Error` (enum)
@@ -130,6 +131,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Algebra_Shape_Syntax
 
 - `Algebra.Shape.Syntax` (enum)
+- `Algebra.Shape.Syntax.Access` (enum)
+- `Algebra.Shape.Syntax.Availability` (enum)
 - `Algebra.Shape.Syntax.Conformance` (enum)
 - `Algebra.Shape.Syntax.Expression` (enum)
 - `Algebra.Shape.Syntax.Expression.Coordinate` (struct)
@@ -138,6 +141,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Algebra.Shape.Syntax.Interpretation.Product` (enum)
 - `Algebra.Shape.Syntax.Mapping` (enum)
 - `Algebra.Shape.Syntax.Mapping.Parameter` (struct)
+- `Algebra.Shape.Syntax.Member` (enum)
 - `Algebra.Shape.Syntax.Product` (struct)
 - `Algebra.Shape.Syntax.Properties` (struct)
 - `Algebra.Shape.Syntax.Properties.Field` (struct)
