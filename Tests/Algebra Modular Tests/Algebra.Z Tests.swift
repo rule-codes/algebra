@@ -94,6 +94,10 @@
 
     extension `Algebra.Z Tests`.`Edge Case` {
 
+        private func expectNoZero<Residue: Algebra.Residual>(_: Algebra.Modular.Element<Residue>.Type) {
+            #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Modular.Element<Residue>.zero }
+        }
+
         @Test
         func `a class modulo zero or less holds no residue, so each element asked of it is an error`() {
             #expect(Algebra.Residue<0>.capacity == Cardinal.zero)
@@ -102,7 +106,7 @@
             #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z<0>.zero }
             #expect(throws: Algebra.Modular.Error.bounds(Ordinal(UInt(1)))) { try Algebra.Z<0>.one }
             // swift-format-ignore
-            #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z< -3>.zero }
+            expectNoZero(Algebra.Z< -3>.self)
             #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z<0>.ring }
             #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z<0>.semiring }
             #expect(Algebra.Z<0>.field() == nil)
