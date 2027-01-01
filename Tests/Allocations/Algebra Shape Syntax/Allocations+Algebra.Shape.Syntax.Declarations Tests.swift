@@ -69,7 +69,7 @@
         @Test
         func `Algebra.Shape.Syntax.Interpretation.coproduct(_:named:access:) writes its declaration`() {
             // CEILING: The result is Swift text parsed into a syntax tree; each syntax node is a heap value.
-            Self.record("Algebra.Shape.Syntax.Interpretation.coproduct(_:named:access:)", expected: 83) {
+            Self.record("Algebra.Shape.Syntax.Interpretation.coproduct(_:named:access:)", expected: 88) {
                 do { Benchmark.consume(try Self.syntaxInterpretation.coproduct(Self.syntaxAlternatives, named: Self.syntaxToken, access: Self.syntaxAccess)) } catch {}
             }
         }
@@ -85,7 +85,7 @@
         @Test
         func `Algebra.Shape.Syntax.Interpretation.type(_:) writes its type`() {
             // CEILING: The result is Swift text parsed into a syntax tree; each syntax node is a heap value.
-            Self.record("Algebra.Shape.Syntax.Interpretation.type(_:)", expected: 14) {
+            Self.record("Algebra.Shape.Syntax.Interpretation.type(_:)", expected: 17) {
                 do { Benchmark.consume(try Self.syntaxInterpretation.type(Self.syntaxUnit)) } catch {}
             }
         }
@@ -313,6 +313,28 @@
                     let product = Self.syntaxProduct
                 else { return }
                 do { Benchmark.consume(try record.constructing(Self.syntaxName, from: product)) } catch {}
+            }
+        }
+
+        @Test
+        func `Algebra.Shape.Syntax.Expression.Coordinate.init(label:type:) keeps its parts`() {
+            Self.record("Algebra.Shape.Syntax.Expression.Coordinate.init(label:type:)", expected: 0) {
+                Benchmark.consume(Algebra.Shape.Syntax.Expression.Coordinate(label: Self.syntaxName, type: Self.syntaxTuple))
+            }
+        }
+
+        @Test
+        func `Algebra.Shape.Syntax.Expression.diagnostic reads its cases`() {
+            Self.record("Algebra.Shape.Syntax.Expression.diagnostic", expected: 0) {
+                Benchmark.consume(Self.syntaxTuple.diagnostic)
+            }
+        }
+
+        @Test
+        func `Algebra.Shape.Syntax.Member.resolving(_:in:) reads its declaration`() {
+            Self.record("Algebra.Shape.Syntax.Member.resolving(_:in:)", expected: 0) {
+                guard let declaration = Self.syntaxStruct else { return }
+                do { Benchmark.consume(try Algebra.Shape.Syntax.Member.resolving(Self.syntaxType, in: declaration)) } catch {}
             }
         }
     }

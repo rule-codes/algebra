@@ -7,13 +7,13 @@
 
     extension Algebra.Shape.Syntax.Availability {
         public static func attributes(of attributes: AttributeListSyntax) -> AttributeListSyntax? {
-            var elements = AttributeListSyntax()
+            var elements: [AttributeListSyntax.Element] = []
             for attribute in attributes {
                 if let kept = element(of: attribute) {
                     elements.append(kept)
                 }
             }
-            return elements.isEmpty ? nil : elements
+            return elements.isEmpty ? nil : AttributeListSyntax(elements)
         }
 
         private static func element(of element: AttributeListSyntax.Element) -> AttributeListSyntax.Element? {
