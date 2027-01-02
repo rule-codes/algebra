@@ -4,9 +4,9 @@
     import Testing
 
     extension Allocations {
-        static let ordinal: Ordinal = Ordinal(UInt(3))
+        static let ordinal: Ordinal = 3
         static let three: Algebra.Z<5>? = Self.residue(Self.ordinal)
-        static let four: Algebra.Z<5>? = Self.residue(Ordinal(UInt(4)))
+        static let four: Algebra.Z<5>? = Self.residue(Ordinal(4))
 
         static func residue(_ ordinal: Ordinal) -> Algebra.Z<5>? {
             do { return try Algebra.Z<5>(ordinal) } catch { return nil }

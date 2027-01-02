@@ -207,7 +207,7 @@
                     .cardinality(atoms: [Self.a: Cardinal(UInt(Int.max))])
             }
             #expect(throws: Algebra.Shape.Failure.self) {
-                try Algebra.Shape.Polynomial.atom(Self.a).cardinality(atoms: [Self.a: Cardinal(UInt.max)])
+                try Algebra.Shape.Polynomial.atom(Self.a).cardinality(atoms: [Self.a: Cardinal.max])
             }
             #expect(throws: Algebra.Shape.Failure.self) {
                 try Algebra.Shape.Polynomial.variable(Self.x).cardinality(variables: [Self.x: Cardinal(UInt(Int.max) + 1)])

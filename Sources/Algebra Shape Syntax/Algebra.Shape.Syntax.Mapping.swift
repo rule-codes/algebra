@@ -153,7 +153,7 @@
             let fields: [Algebra.Shape.Syntax.Expression]
             let source: Source
             if let value = declaration.as(StructDeclSyntax.self) {
-                let shape = try Algebra.Shape.Syntax.Product(value, arity: Cardinal(UInt(requested.count)))
+                let shape = try Algebra.Shape.Syntax.Product(value, arity: Cardinal(counting: requested))
                 if !requested.isEmpty {
                     let scope = Algebra.Shape.Syntax.Member.Scope(value)
                     for property in shape.properties.fields

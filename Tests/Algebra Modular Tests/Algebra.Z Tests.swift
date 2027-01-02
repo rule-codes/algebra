@@ -15,28 +15,28 @@
             let modulus = try Algebra.Modular.Modulus(Cardinal(7))
 
             #expect(
-                Algebra.Modular.add(Ordinal(UInt(5)), Ordinal(UInt(4)), modulus: modulus).rawValue
+                Algebra.Modular.add(Ordinal(5), Ordinal(4), modulus: modulus).rawValue
                     == 2
             )
             #expect(
-                Algebra.Modular.subtract(Ordinal(UInt(1)), Ordinal(UInt(3)), modulus: modulus)
+                Algebra.Modular.subtract(Ordinal(1), Ordinal(3), modulus: modulus)
                     .rawValue == 5
             )
-            #expect(Algebra.Modular.negate(Ordinal(UInt(2)), modulus: modulus).rawValue == 5)
+            #expect(Algebra.Modular.negate(Ordinal(2), modulus: modulus).rawValue == 5)
         }
 
         @Test
         func `runtime successor and predecessor wrap`() throws {
             let modulus = try Algebra.Modular.Modulus(Cardinal(7))
 
-            #expect(Algebra.Modular.successor(Ordinal(UInt(6)), modulus: modulus).rawValue == 0)
+            #expect(Algebra.Modular.successor(Ordinal(6), modulus: modulus).rawValue == 0)
             #expect(Algebra.Modular.predecessor(Ordinal.zero, modulus: modulus).rawValue == 6)
         }
 
         @Test
         func `typed residue arithmetic stays in its class`() throws {
-            let a = try Algebra.Z<5>(Ordinal(UInt(3)))
-            let b = try Algebra.Z<5>(Ordinal(UInt(4)))
+            let a = try Algebra.Z<5>(Ordinal(3))
+            let b = try Algebra.Z<5>(Ordinal(4))
 
             #expect((a + b).underlying.rawValue == 2)
             #expect((a - b).underlying.rawValue == 4)
@@ -56,7 +56,7 @@
 
         @Test
         func `typed residue rejects its upper bound`() {
-            let bound = Ordinal(UInt(5))
+            let bound = Ordinal(5)
 
             #expect(throws: Algebra.Modular.Error.bounds(bound)) {
                 try Algebra.Z<5>(bound)
@@ -69,7 +69,7 @@
         @Test
         func `ring witnesses use modular identities`() throws {
             let ring = try Algebra.Z<6>.ring
-            let value = try Algebra.Z<6>(Ordinal(UInt(4)))
+            let value = try Algebra.Z<6>(Ordinal(4))
 
             #expect(ring.ring.additive.combining(value, ring.ring.additive.identity).underlying.rawValue == 4)
             #expect(
@@ -81,7 +81,7 @@
         @Test
         func `prime modulus exposes reciprocal witness`() throws {
             let field = try #require(Algebra.Z<5>.field())
-            let value = try Algebra.Z<5>(Ordinal(UInt(4)))
+            let value = try Algebra.Z<5>(Ordinal(4))
             let reciprocal = try field.reciprocal(value)
 
             #expect(reciprocal.underlying.rawValue == 4)
@@ -104,7 +104,7 @@
             // swift-format-ignore
             #expect(Algebra.Residue< -3>.capacity == Cardinal.zero)
             #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z<0>.zero }
-            #expect(throws: Algebra.Modular.Error.bounds(Ordinal(UInt(1)))) { try Algebra.Z<0>.one }
+            #expect(throws: Algebra.Modular.Error.bounds(Ordinal(1))) { try Algebra.Z<0>.one }
             // swift-format-ignore
             expectNoZero(Algebra.Z< -3>.self)
             #expect(throws: Algebra.Modular.Error.bounds(.zero)) { try Algebra.Z<0>.ring }
@@ -124,8 +124,8 @@
 
         @Test
         func `compound assignment wraps as the operator it names does`() throws {
-            var value = try Algebra.Z<5>(Ordinal(UInt(3)))
-            let four = try Algebra.Z<5>(Ordinal(UInt(4)))
+            var value = try Algebra.Z<5>(Ordinal(3))
+            let four = try Algebra.Z<5>(Ordinal(4))
             value += four
             #expect(value.underlying.rawValue == 2)
             value -= four
@@ -137,8 +137,8 @@
         @Test
         func `the residue ring multiplies modulo n and negates additively`() throws {
             let ring = try Algebra.Z<5>.ring
-            let three = try Algebra.Z<5>(Ordinal(UInt(3)))
-            let four = try Algebra.Z<5>(Ordinal(UInt(4)))
+            let three = try Algebra.Z<5>(Ordinal(3))
+            let four = try Algebra.Z<5>(Ordinal(4))
             #expect(ring.multiplying(three, four).underlying.rawValue == 2)
             #expect(ring.adding(three, ring.negating(three)) == ring.zero)
         }

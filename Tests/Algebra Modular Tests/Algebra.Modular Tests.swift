@@ -19,11 +19,11 @@
         }
 
         enum Prime: Algebra.Residual {
-            static var capacity: Cardinal { Cardinal(UInt(4_294_967_311)) }
+            static var capacity: Cardinal { Cardinal(4_294_967_311) }
         }
 
         enum Mersenne: Algebra.Residual {
-            static var capacity: Cardinal { Cardinal(UInt(2_305_843_009_213_693_951)) }
+            static var capacity: Cardinal { Cardinal(2_305_843_009_213_693_951) }
         }
 
         enum Largest: Algebra.Residual {
@@ -31,34 +31,34 @@
         }
 
         enum Carmichael: Algebra.Residual {
-            static var capacity: Cardinal { Cardinal(UInt(561)) }
+            static var capacity: Cardinal { Cardinal(561) }
         }
 
         enum Pseudoprime: Algebra.Residual {
-            static var capacity: Cardinal { Cardinal(UInt(3_215_031_751)) }
+            static var capacity: Cardinal { Cardinal(3_215_031_751) }
         }
 
         @Test
         func `Adding, subtracting and reducing accept any ordinal and reduce it first`() throws {
             let seven = try Algebra.Modular.Modulus(Cardinal(7))
-            let top = Ordinal(UInt.max)
+            let top = Ordinal.max
             let residue = UInt.max % 7
             #expect(Algebra.Modular.add(top, top, modulus: seven).rawValue == (residue * 2) % 7)
-            #expect(Algebra.Modular.subtract(Ordinal(UInt(3)), top, modulus: seven).rawValue == (3 + 7 - residue) % 7)
+            #expect(Algebra.Modular.subtract(Ordinal(3), top, modulus: seven).rawValue == (3 + 7 - residue) % 7)
             #expect(Algebra.Modular.reduce(top, modulus: seven).rawValue == residue)
         }
 
         @Test
         func `Under modulus one, successor and predecessor are zero`() throws {
             let one = try Algebra.Modular.Modulus(Cardinal.one)
-            #expect(Algebra.Modular.successor(Ordinal(UInt(5)), modulus: one).rawValue == 0)
+            #expect(Algebra.Modular.successor(Ordinal(5), modulus: one).rawValue == 0)
             #expect(Algebra.Modular.predecessor(Ordinal.zero, modulus: one).rawValue == 0)
         }
 
         @Test
         func `Residues are ordered as their representatives and form a semiring`() throws {
-            let two = try Algebra.Z<7>(Ordinal(UInt(2)))
-            let five = try Algebra.Z<7>(Ordinal(UInt(5)))
+            let two = try Algebra.Z<7>(Ordinal(2))
+            let five = try Algebra.Z<7>(Ordinal(5))
             #expect(two < five)
             #expect(!(five < two))
             let semiring = try Algebra.Z<7>.semiring.semiring
@@ -84,7 +84,7 @@
         @Test
         func `Every capacity has a ring that multiplies as the operator does`() throws {
             typealias Residue = Algebra.Modular.Element<Successor<32>>
-            let largest = try Residue(Ordinal(UInt(4_294_967_296)))
+            let largest = try Residue(Ordinal(4_294_967_296))
             #expect(try Residue.ring.multiplying(largest, largest) == largest * largest)
             #expect((largest * largest).underlying.rawValue == 1)
         }
@@ -108,7 +108,7 @@
         func `The reciprocal under a large prime multiplies to one`() throws {
             typealias Residue = Algebra.Modular.Element<Largest>
             let field = try #require(Residue.field())
-            let element = try Residue(Ordinal(UInt(1_234_567_890_123)))
+            let element = try Residue(Ordinal(1_234_567_890_123))
             #expect(try element * field.reciprocal(element) == .one)
         }
 

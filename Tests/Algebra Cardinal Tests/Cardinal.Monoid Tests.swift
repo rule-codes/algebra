@@ -14,36 +14,36 @@
         @Test
         func `identity is zero`() {
             let monoid = Cardinal.monoid
-            #expect(monoid.identity == Cardinal(UInt(0)))
+            #expect(monoid.identity == Cardinal.zero)
         }
 
         @Test
         func `combining matches addition`() {
             let monoid = Cardinal.monoid
-            let a = Cardinal(UInt(3))
-            let b = Cardinal(UInt(5))
-            #expect(monoid.combining(a, b) == Cardinal(UInt(8)))
+            let a = Cardinal(3)
+            let b = Cardinal(5)
+            #expect(monoid.combining(a, b) == Cardinal(8))
         }
 
         @Test
         func `identity left`() {
             let monoid = Cardinal.monoid
-            let a = Cardinal(UInt(7))
+            let a = Cardinal(7)
             #expect(monoid.combining(monoid.identity, a) == a)
         }
 
         @Test
         func `identity right`() {
             let monoid = Cardinal.monoid
-            let a = Cardinal(UInt(7))
+            let a = Cardinal(7)
             #expect(monoid.combining(a, monoid.identity) == a)
         }
 
         @Test
         func `commutativity`() {
             let monoid = Cardinal.monoid
-            let a = Cardinal(UInt(3))
-            let b = Cardinal(UInt(5))
+            let a = Cardinal(3)
+            let b = Cardinal(5)
             #expect(monoid.combining(a, b) == monoid.combining(b, a))
         }
 

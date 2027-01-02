@@ -29,7 +29,7 @@
         static let shapeIdentity: Algebra.Shape.Morphism = Algebra.Shape.Morphism.identity(.unit)
         static let shapeMaps: [Algebra.Shape.Morphism] = [Self.shapeIdentity]
         static let shapeEquations: [Algebra.Shape.Equation] = []
-        static let shapeLimit: Cardinal = Cardinal(UInt(16))
+        static let shapeLimit: Cardinal = 16
 
         @Test
         func `Algebra.Shape.Morphism.elimination(to:_:) builds its term`() {

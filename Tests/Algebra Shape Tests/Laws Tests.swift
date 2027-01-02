@@ -159,7 +159,7 @@
                     try Algebra.Shape.Polynomial(.exponential(domain: .variable(x), codomain: .unit))
                 }
                 #expect(throws: Algebra.Shape.Failure.self) {
-                    try Algebra.Shape.Polynomial.product([.atom(a), .atom(b)]).cardinality(atoms: [a: Cardinal(UInt.max), b: 2])
+                    try Algebra.Shape.Polynomial.product([.atom(a), .atom(b)]).cardinality(atoms: [a: Cardinal.max, b: 2])
                 }
             }
 
@@ -426,7 +426,7 @@
 
         @Test
         func `a projection or injection past the last place is an error, also at the largest position`() {
-            for position in [Ordinal(UInt(2)), Ordinal(UInt(Int.max)), Ordinal(UInt.max)] {
+            for position in [Ordinal(2), Ordinal(UInt(Int.max)), Ordinal.max] {
                 #expect(throws: Algebra.Shape.Failure.self) {
                     try Algebra.Shape.Morphism.projection([Self.first, Self.second], at: position)
                 }
