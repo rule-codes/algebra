@@ -112,7 +112,10 @@ let package = Package(
         .target(
             name: "Algebra Test Support",
             dependencies: [
-                .target(name: "Algebra")
+                .target(name: "Algebra"),
+                .target(name: "Algebra Modular", condition: .when(traits: ["Modular"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Modular"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Modular"])),
             ],
             path: "Tests/Support"
         ),
@@ -132,7 +135,11 @@ let package = Package(
         .testTarget(
             name: "Algebra Modular Tests",
             dependencies: [
-                .target(name: "Algebra Modular")
+                .target(name: "Algebra"),
+                .target(name: "Algebra Modular"),
+                .target(name: "Algebra Test Support"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Modular"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Modular"])),
             ]
         ),
         .testTarget(
