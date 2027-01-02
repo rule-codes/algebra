@@ -7,13 +7,13 @@ extension Algebra {
 
         public var vectors: Algebra.Group<Vector>.Abelian
 
-        public var scaling: (borrowing Scalar, borrowing Vector) -> Vector
+        public var scaling: @Sendable (borrowing Scalar, borrowing Vector) -> Vector
 
         @inlinable
         public init(
             scalars: Algebra.Ring<Scalar>,
             vectors: Algebra.Group<Vector>.Abelian,
-            scaling: @escaping (borrowing Scalar, borrowing Vector) -> Vector
+            scaling: @escaping @Sendable (borrowing Scalar, borrowing Vector) -> Vector
         ) {
             self.scalars = scalars
             self.vectors = vectors
@@ -40,3 +40,5 @@ extension Algebra.Module {
         vectors.inverting(vector)
     }
 }
+
+extension Algebra.Module: Swift.Sendable where Scalar: Swift.Sendable, Vector: Swift.Sendable {}

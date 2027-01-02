@@ -3,11 +3,11 @@ extension Algebra {
     @frozen
     public struct Semigroup<Element: ~Copyable & ~Escapable> {
 
-        public var combining: (borrowing Element, borrowing Element) -> Element
+        public var combining: @Sendable (borrowing Element, borrowing Element) -> Element
 
         @inlinable
         public init(
-            combining: @escaping (borrowing Element, borrowing Element) -> Element
+            combining: @escaping @Sendable (borrowing Element, borrowing Element) -> Element
         ) {
             self.combining = combining
         }
@@ -54,3 +54,5 @@ extension Algebra.Semigroup {
         self.init(combining: semilattice.combining)
     }
 }
+
+extension Algebra.Semigroup: Swift.Sendable where Element: Swift.Sendable & ~Copyable & ~Escapable {}

@@ -5,12 +5,12 @@ extension Algebra {
 
         public var identity: Element
 
-        public var combining: (borrowing Element, borrowing Element) -> Element
+        public var combining: @Sendable (borrowing Element, borrowing Element) -> Element
 
         @inlinable
         public init(
             identity: Element,
-            combining: @escaping (borrowing Element, borrowing Element) -> Element
+            combining: @escaping @Sendable (borrowing Element, borrowing Element) -> Element
         ) {
             self.identity = identity
             self.combining = combining
@@ -40,13 +40,14 @@ extension Algebra.Monoid {
 
 extension Algebra.Monoid {
     public func transported<Other>(
-        to forward: @escaping (Element) -> Other,
-        from backward: @escaping (Other) -> Element
+        to forward: @escaping @Sendable (Element) -> Other,
+        from backward: @escaping @Sendable (Other) -> Element
     ) -> Algebra.Monoid<Other> {
-        .init(
+        let combining = combining
+        return .init(
             identity: forward(identity),
             combining: { lhs, rhs in
-                forward(self.combining(backward(lhs), backward(rhs)))
+                forward(combining(backward(lhs), backward(rhs)))
             }
         )
     }
@@ -69,3 +70,5 @@ extension Algebra.Monoid {
         self.init(identity: abelian.group.identity, combining: abelian.group.combining)
     }
 }
+
+extension Algebra.Monoid: Swift.Sendable where Element: Swift.Sendable {}

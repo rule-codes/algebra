@@ -55,3 +55,5 @@ extension Algebra.Semiring.Commutative {
         semiring.multiplying(lhs, rhs)
     }
 }
+
+extension Algebra.Semiring: Swift.Sendable where Element: Swift.Sendable {}

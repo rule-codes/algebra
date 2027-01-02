@@ -40,13 +40,14 @@
             }.joined(separator: ", ")
             let combine = fields.map {
                 let label = Algebra.Shape.Syntax.Member.unescaped($0.name)
-                return "\(label): \($0.name).combining(\(left).\($0.name), \(right).\($0.name))"
+                return "\(label): \($0.name)(\(left).\($0.name), \(right).\($0.name))"
             }.joined(separator: ", ")
+            let captures = fields.map { "\($0.name) = \($0.name).combining" }.joined(separator: ", ")
             return [
                 Algebra.Shape.Syntax.parsed(
                     """
                     \(Algebra.Shape.Syntax.Recursion.access(of: structure))static func monoid(\(parameters)) -> Algebra::Algebra.Monoid<Self> {
-                        .init(identity: Self(\(identity)), combining: { \(left), \(right) in Self(\(combine)) })
+                        .init(identity: Self(\(identity)), combining: { [\(captures)] \(left), \(right) in Self(\(combine)) })
                     }
                     """
                 )

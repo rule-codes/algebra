@@ -122,23 +122,6 @@ extension Semilattice.`Semilattices preserve idempotent combination bounds and i
 extension Semilattice.`Semilattices preserve idempotent combination bounds and induced ordering` {
 
     @Test
-    func `leq matches Comparable order for max-semilattice`() {
-        let l = Algebra.Semilattice<Int>.maximum(bottom: .min)
-        #expect(l.leq(3, 7) == true)
-        #expect(l.leq(7, 3) == false)
-        #expect(l.leq(5, 5) == true)
-    }
-
-    @Test
-    func `leq matches dual order for min-semilattice`() {
-        let l = Algebra.Semilattice<Int>.minimum(top: .max)
-
-        #expect(l.leq(7, 3) == true)
-        #expect(l.leq(3, 7) == false)
-        #expect(l.leq(5, 5) == true)
-    }
-
-    @Test
     func `The maximum's bottom is an identity only for elements not below it, and nothing checks it`() {
         let atLeastZero = Algebra.Semilattice<Int>.maximum(bottom: 0)
         #expect(atLeastZero(atLeastZero.identity, -5) == 0)

@@ -3,27 +3,45 @@ extension Algebra {
     @frozen
     public struct Field<Element> {
 
-        public var additive: Algebra.Group<Element>.Abelian
+        public var ring: Algebra.Ring<Element>.Commutative
 
-        public var multiplicative: Algebra.Monoid<Element>.Commutative
-
-        public var reciprocal: (borrowing Element) throws(Algebra.Field<Element>.Error) -> Element
+        public var reciprocal: @Sendable (borrowing Element) throws(Algebra.Field<Element>.Error) -> Element
 
         @inlinable
         public init(
-            additive: Algebra.Group<Element>.Abelian,
-            multiplicative: Algebra.Monoid<Element>.Commutative,
+            ring: Algebra.Ring<Element>.Commutative,
             reciprocal:
-                @escaping (borrowing Element) throws(Algebra.Field<Element>.Error) -> Element
+                @escaping @Sendable (borrowing Element) throws(Algebra.Field<Element>.Error) -> Element
         ) {
-            self.additive = additive
-            self.multiplicative = multiplicative
+            self.ring = ring
             self.reciprocal = reciprocal
         }
     }
 }
 
 extension Algebra.Field {
+
+    @inlinable
+    public init(
+        additive: Algebra.Group<Element>.Abelian,
+        multiplicative: Algebra.Monoid<Element>.Commutative,
+        reciprocal:
+            @escaping @Sendable (borrowing Element) throws(Algebra.Field<Element>.Error) -> Element
+    ) {
+        self.init(
+            ring: .init(ring: .init(additive: additive, multiplicative: multiplicative.monoid)),
+            reciprocal: reciprocal
+        )
+    }
+}
+
+extension Algebra.Field {
+
+    @inlinable
+    public var additive: Algebra.Group<Element>.Abelian { ring.additive }
+
+    @inlinable
+    public var multiplicative: Algebra.Monoid<Element>.Commutative { ring.multiplicative }
 
     @inlinable
     public var zero: Element { additive.identity }
@@ -85,14 +103,6 @@ extension Algebra.Field {
             )
         )
     }
-
-    @inlinable
-    public var ring: Algebra.Ring<Element>.Commutative {
-        .init(
-            ring: .init(
-                additive: additive,
-                multiplicative: multiplicative.monoid
-            )
-        )
-    }
 }
+
+extension Algebra.Field: Swift.Sendable where Element: Swift.Sendable {}

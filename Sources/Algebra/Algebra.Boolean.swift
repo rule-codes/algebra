@@ -5,12 +5,12 @@ extension Algebra {
 
         public var lattice: Algebra.Lattice<Element>
 
-        public var complementing: (borrowing Element) -> Element
+        public var complementing: @Sendable (borrowing Element) -> Element
 
         @inlinable
         public init(
             lattice: Algebra.Lattice<Element>,
-            complementing: @escaping (borrowing Element) -> Element
+            complementing: @escaping @Sendable (borrowing Element) -> Element
         ) {
             self.lattice = lattice
             self.complementing = complementing
@@ -23,10 +23,10 @@ extension Algebra.Boolean {
     @inlinable
     public init(
         falsity: Element,
-        disjunction: @escaping (borrowing Element, borrowing Element) -> Element,
+        disjunction: @escaping @Sendable (borrowing Element, borrowing Element) -> Element,
         truth: Element,
-        conjunction: @escaping (borrowing Element, borrowing Element) -> Element,
-        negation: @escaping (borrowing Element) -> Element
+        conjunction: @escaping @Sendable (borrowing Element, borrowing Element) -> Element,
+        negation: @escaping @Sendable (borrowing Element) -> Element
     ) {
         self.init(
             lattice: .init(
@@ -98,12 +98,15 @@ extension Algebra.Boolean {
 
     @inlinable
     public var ring: Algebra.Ring<Element>.Commutative {
-        .init(
+        let join = lattice.join.combining
+        let meet = lattice.meet.combining
+        let complement = complementing
+        return .init(
             ring: .init(
                 additive: .init(
                     group: .init(
                         identity: falsity,
-                        combining: exclusive,
+                        combining: { meet(join($0, $1), complement(meet($0, $1))) },
                         inverting: { $0 }
                     )
                 ),
@@ -112,3 +115,5 @@ extension Algebra.Boolean {
         )
     }
 }
+
+extension Algebra.Boolean: Swift.Sendable where Element: Swift.Sendable {}

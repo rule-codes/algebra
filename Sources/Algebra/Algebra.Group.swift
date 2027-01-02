@@ -5,15 +5,15 @@ extension Algebra {
 
         public var identity: Element
 
-        public var combining: (borrowing Element, borrowing Element) -> Element
+        public var combining: @Sendable (borrowing Element, borrowing Element) -> Element
 
-        public var inverting: (borrowing Element) -> Element
+        public var inverting: @Sendable (borrowing Element) -> Element
 
         @inlinable
         public init(
             identity: Element,
-            combining: @escaping (borrowing Element, borrowing Element) -> Element,
-            inverting: @escaping (borrowing Element) -> Element
+            combining: @escaping @Sendable (borrowing Element, borrowing Element) -> Element,
+            inverting: @escaping @Sendable (borrowing Element) -> Element
         ) {
             self.identity = identity
             self.combining = combining
@@ -44,3 +44,5 @@ extension Algebra.Group {
     @inlinable
     public var magma: Algebra.Magma<Element> { .init(self) }
 }
+
+extension Algebra.Group: Swift.Sendable where Element: Swift.Sendable {}

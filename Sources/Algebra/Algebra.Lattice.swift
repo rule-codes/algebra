@@ -32,9 +32,9 @@ extension Algebra.Lattice {
     @inlinable
     public init(
         bottom: Element,
-        join: @escaping (borrowing Element, borrowing Element) -> Element,
+        join: @escaping @Sendable (borrowing Element, borrowing Element) -> Element,
         top: Element,
-        meet: @escaping (borrowing Element, borrowing Element) -> Element
+        meet: @escaping @Sendable (borrowing Element, borrowing Element) -> Element
     ) {
         self.init(
             join: .init(identity: bottom, combining: join),
@@ -54,7 +54,7 @@ extension Algebra.Lattice {
     }
 }
 
-extension Algebra.Lattice where Element: Comparable {
+extension Algebra.Lattice where Element: Comparable & SendableMetatype {
 
     @inlinable
     public static func ordered(bottom: Element, top: Element) -> Self {
@@ -64,3 +64,5 @@ extension Algebra.Lattice where Element: Comparable {
         )
     }
 }
+
+extension Algebra.Lattice: Swift.Sendable where Element: Swift.Sendable {}

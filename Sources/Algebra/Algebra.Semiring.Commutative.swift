@@ -18,5 +18,7 @@ extension Algebra.Semiring.Commutative {
     public var additive: Algebra.Monoid<Element>.Commutative { semiring.additive }
 
     @inlinable
-    public var multiplicative: Algebra.Monoid<Element> { semiring.multiplicative }
+    public var multiplicative: Algebra.Monoid<Element>.Commutative { .init(monoid: semiring.multiplicative) }
 }
+
+extension Algebra.Semiring.Commutative: Swift.Sendable where Element: Swift.Sendable {}

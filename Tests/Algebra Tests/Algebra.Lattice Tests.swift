@@ -109,6 +109,17 @@ extension Lattice.`Lattices preserve join meet bounds and induced ordering` {
 extension Lattice.`Lattices preserve join meet bounds and induced ordering` {
 
     @Test
+    func `the order is the one where join gives the upper and meet the lower element`() {
+        let l = Algebra.Lattice<Int>.ordered(bottom: .min, top: .max)
+        for a in [1, 2, 3] {
+            for b in [1, 2, 3] {
+                #expect(l.leq(a, b) == (l.join(a, b) == b))
+                #expect(l.leq(a, b) == (l.meet(a, b) == a))
+            }
+        }
+    }
+
+    @Test
     func `An ordered lattice's bottom and top must bound every element, and nothing checks it`() {
         let digits = Algebra.Lattice<Int>.ordered(bottom: 0, top: 10)
         #expect(digits.join(digits.bottom, -1) == 0)

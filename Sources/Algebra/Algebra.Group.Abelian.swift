@@ -18,12 +18,12 @@ extension Algebra.Group.Abelian {
     public var identity: Element { group.identity }
 
     @inlinable
-    public var combining: (borrowing Element, borrowing Element) -> Element {
+    public var combining: @Sendable (borrowing Element, borrowing Element) -> Element {
         group.combining
     }
 
     @inlinable
-    public var inverting: (borrowing Element) -> Element { group.inverting }
+    public var inverting: @Sendable (borrowing Element) -> Element { group.inverting }
 
     @inlinable
     public var monoid: Algebra.Monoid<Element> { .init(self) }
@@ -39,3 +39,5 @@ extension Algebra.Group.Abelian {
         combining(lhs, rhs)
     }
 }
+
+extension Algebra.Group.Abelian: Swift.Sendable where Element: Swift.Sendable {}

@@ -54,3 +54,5 @@ extension Algebra.Ring {
         )
     }
 }
+
+extension Algebra.Ring: Swift.Sendable where Element: Swift.Sendable {}

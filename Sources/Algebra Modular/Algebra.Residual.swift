@@ -4,7 +4,7 @@
 
     extension Algebra {
 
-        public protocol Residual {
+        public protocol Residual: SendableMetatype {
 
             static var capacity: Cardinal { get }
         }

@@ -1,4 +1,5 @@
 import Algebra_Test_Support
+import Synchronization
 import Testing
 
 enum `Algebra.Law.Check Tests` {}
@@ -9,11 +10,17 @@ extension `Algebra.Law.Check Tests` {
 
 extension `Algebra.Law.Check Tests`.`A law check walks its samples in order and reports the first violation` {
 
-    final class Count {
-        var calls = 0
+    final class Count: Sendable {
+        private let tally = Mutex(0)
+
+        var calls: Int { tally.withLock { $0 } }
+
+        func record() { tally.withLock { $0 += 1 } }
+
+        func reset() { tally.withLock { $0 = 0 } }
     }
 
-    static func ring(multiplying: @escaping (borrowing Int, borrowing Int) -> Int) -> Algebra.Ring<Int> {
+    static func ring(multiplying: @escaping @Sendable (borrowing Int, borrowing Int) -> Int) -> Algebra.Ring<Int> {
         .init(
             additive: .init(group: .init(identity: 0, combining: { $0 &+ $1 }, inverting: { 0 &- $0 })),
             multiplicative: .init(identity: 1, combining: multiplying)
@@ -25,7 +32,7 @@ extension `Algebra.Law.Check Tests`.`A law check walks its samples in order and 
             scalars: ring(multiplying: { $0 &* $1 }),
             vectors: .init(group: .init(identity: 0, combining: { $0 &+ $1 }, inverting: { 0 &- $0 })),
             scaling: { scalar, vector in
-                count.calls += 1
+                count.record()
                 return scalar &* vector
             }
         )
@@ -66,29 +73,29 @@ extension `Algebra.Law.Check Tests`.`A law check walks its samples in order and 
     func `Associativity and distributivity try every triple and commutativity every pair`() {
         let count = Count()
         let semigroup = Algebra.Semigroup<Int>(combining: { lhs, rhs in
-            count.calls += 1
+            count.record()
             return lhs &+ rhs
         })
         #expect(Algebra.Law.Associativity.check(of: semigroup, over: [0, 1, 2]) == nil)
         #expect(count.calls == 4 * 27)
 
-        count.calls = 0
+        count.reset()
         let ring = Self.ring(multiplying: { lhs, rhs in
-            count.calls += 1
+            count.record()
             return lhs &* rhs
         })
         #expect(Algebra.Law.Distributivity.left(of: ring, over: [0, 1, 2]) == nil)
         #expect(count.calls == 3 * 27)
 
-        count.calls = 0
+        count.reset()
         #expect(Algebra.Law.Distributivity.right(of: ring, over: [0, 1, 2]) == nil)
         #expect(count.calls == 3 * 27)
 
-        count.calls = 0
+        count.reset()
         #expect(
             Algebra.Law.Commutativity.check(
                 of: { lhs, rhs in
-                    count.calls += 1
+                    count.record()
                     return lhs &+ rhs
                 },
                 over: [0, 1, 2]
@@ -107,11 +114,11 @@ extension `Algebra.Law.Check Tests`.`A law check walks its samples in order and 
         #expect(Algebra.Law.Compatibility.scalar(of: module, over: scalars, vectors) == nil)
         #expect(count.calls == 3 * 9 * 2)
 
-        count.calls = 0
+        count.reset()
         #expect(Algebra.Law.Distributivity.addition(of: module, over: scalars, vectors) == nil)
         #expect(count.calls == 3 * 9 * 2)
 
-        count.calls = 0
+        count.reset()
         #expect(Algebra.Law.Distributivity.scalar(of: module, over: scalars, vectors) == nil)
         #expect(count.calls == 3 * 3 * 4)
     }

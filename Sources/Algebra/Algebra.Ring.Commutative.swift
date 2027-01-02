@@ -18,7 +18,7 @@ extension Algebra.Ring.Commutative {
     public var additive: Algebra.Group<Element>.Abelian { ring.additive }
 
     @inlinable
-    public var multiplicative: Algebra.Monoid<Element> { ring.multiplicative }
+    public var multiplicative: Algebra.Monoid<Element>.Commutative { .init(monoid: ring.multiplicative) }
 
     @inlinable
     public var zero: Element { ring.zero }
@@ -51,3 +51,5 @@ extension Algebra.Ring.Commutative {
         .init(semiring: ring.semiring)
     }
 }
+
+extension Algebra.Ring.Commutative: Swift.Sendable where Element: Swift.Sendable {}

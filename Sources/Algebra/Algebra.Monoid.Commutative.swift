@@ -18,7 +18,7 @@ extension Algebra.Monoid.Commutative {
     public var identity: Element { monoid.identity }
 
     @inlinable
-    public var combining: (borrowing Element, borrowing Element) -> Element {
+    public var combining: @Sendable (borrowing Element, borrowing Element) -> Element {
         monoid.combining
     }
 
@@ -45,7 +45,7 @@ extension Algebra.Monoid.Commutative {
 
     @inlinable
     public init(_ commutativeRing: Algebra.Ring<Element>.Commutative) {
-        self.init(monoid: commutativeRing.ring.multiplicative)
+        self = commutativeRing.multiplicative
     }
 }
 
@@ -56,3 +56,5 @@ extension Algebra.Monoid.Commutative {
         self = semiring.additive
     }
 }
+
+extension Algebra.Monoid.Commutative: Swift.Sendable where Element: Swift.Sendable {}

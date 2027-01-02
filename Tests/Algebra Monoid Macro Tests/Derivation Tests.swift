@@ -30,7 +30,7 @@
             #expect(members.contains("Self(count: count.identity, label: label.identity)"))
             #expect(
                 members.contains(
-                    "Self(count: count.combining(lhs.count, rhs.count), label: label.combining(lhs.label, rhs.label))"
+                    "Self(count: count(lhs.count, rhs.count), label: label(lhs.label, rhs.label))"
                 )
             )
         }
